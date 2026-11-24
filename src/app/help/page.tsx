@@ -1,0 +1,153 @@
+import type { Metadata } from "next";
+import { InquiryForm } from "@/components/inquiry-form";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Customer care",
+  description:
+    "ResearchPX help for pack sizes, lot reports, tracking, damaged items, and order inquiries. Laboratory research use only.",
+  alternates: { canonical: "/help/" },
+};
+
+const faqs = [
+  {
+    id: "packs",
+    question: "What comes in each pack?",
+    body: (
+      <>
+        <p>
+          Vial size is the amount in each vial. Pack size is the number of vials in the order. For GHK-Cu, one 50 mg
+          vial is $34. The $64 two-pack contains two separate 50 mg vials at $32 each. Choose your pack on the product
+          page before adding it to your bag.
+        </p>
+        <Link href="/catalog/" className="underline underline-offset-4">
+          View catalog
+        </Link>
+      </>
+    ),
+  },
+  {
+    id: "documents",
+    question: "How do I check a lot report?",
+    body: (
+      <>
+        <p>
+          Find the lot or batch number on your vial label. When reviewing a certificate of analysis (COA), match the
+          compound name and lot number to the label, then check the issuing laboratory, report date, and tests listed.
+        </p>
+        <p>
+          This catalog has no published ResearchPX lot reports. To prepare a document request, include the product name
+          and lot number if available.
+        </p>
+        <Link href="/documents/" className="underline underline-offset-4">
+          Open the documents page
+        </Link>
+      </>
+    ),
+  },
+  {
+    id: "delivery",
+    question: "Where is my shipment?",
+    body: (
+      <>
+        <p>
+          If you have a tracking number, open the carrier shown on your shipping confirmation and enter the number
+          there.
+        </p>
+        <p className="flex flex-wrap gap-4">
+          <a className="underline underline-offset-4" href="https://www.ups.com/track" target="_blank" rel="noopener noreferrer">
+            UPS tracking
+          </a>
+          <a
+            className="underline underline-offset-4"
+            href="https://tools.usps.com/go/TrackConfirmAction_input"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            USPS tracking
+          </a>
+          <a
+            className="underline underline-offset-4"
+            href="https://www.fedex.com/en-us/tracking.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            FedEx tracking
+          </a>
+        </p>
+        <p>
+          If tracking is missing or the package shows delivered and you cannot locate it, include the order number and
+          the last carrier update in your inquiry.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "damaged",
+    question: "What if an item arrives damaged or incorrect?",
+    body: (
+      <p>
+        Keep the packaging and photograph the shipping box, vial label, and affected item. Record the order number,
+        product, and quantity so the team can identify the shipment. Keep personal address details out of photos shared
+        publicly.
+      </p>
+    ),
+  },
+  {
+    id: "ordering",
+    question: "Can I place an order today?",
+    body: (
+      <p>
+        You can compare variants and build a bag. Ordering and payments are not live. Checkout saves an unpaid request
+        on this device and does not charge a card. Shipping options, delivery estimates, and return terms will be
+        posted for review before purchase.
+      </p>
+    ),
+  },
+];
+
+export default function HelpPage() {
+  return (
+    <div className="mx-auto w-full max-w-[1100px] px-5 py-10 md:px-10">
+      <div className="grid gap-10 lg:grid-cols-[2fr_3fr]">
+        <div>
+          <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">RESEARCHPX CUSTOMER CARE</p>
+          <h1 className="mt-2 text-5xl">How can we help?</h1>
+          <p className="mt-4 max-w-md leading-relaxed text-[#3e574c]">
+            Choose a topic for a quick answer, or prepare a question about a specific item or shipment.
+          </p>
+        </div>
+        <div className="divide-y border-y">
+          {faqs.map((item) => (
+            <details key={item.id} id={item.id} className="group py-2">
+              <summary className="cursor-pointer list-none py-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center justify-between gap-4">
+                  {item.question}
+                  <span aria-hidden="true" className="text-muted-foreground group-open:hidden">
+                    +
+                  </span>
+                  <span aria-hidden="true" className="hidden text-muted-foreground group-open:inline">
+                    –
+                  </span>
+                </span>
+              </summary>
+              <div className="grid gap-3 pb-4 text-[#3e574c]">{item.body}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <section id="inquiry" className="mt-14 grid gap-8 rounded-2xl bg-[#e7eee5] p-5 md:p-10 lg:grid-cols-[2fr_3fr]">
+        <div>
+          <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">ORDER AND PRODUCT QUESTIONS</p>
+          <h2 className="mt-2 text-4xl">Prepare an inquiry</h2>
+          <p className="mt-4 max-w-md leading-relaxed">
+            Create a copy of your question for customer care. This page keeps the draft in your browser. Sending to the
+            support team will be available after a support inbox is connected.
+          </p>
+        </div>
+        <InquiryForm />
+      </section>
+    </div>
+  );
+}

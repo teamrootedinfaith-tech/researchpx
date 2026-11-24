@@ -1,0 +1,113 @@
+import { catalog, type Option, type Product } from "@/data/catalog";
+
+export function money(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function lowestPrice(product: Product) {
+  return Math.min(...product.options.map((option) => option.price));
+}
+
+export function vialCount(pack: string) {
+  const count = Number.parseInt(pack, 10);
+  return Number.isFinite(count) && count > 0 ? count : 1;
+}
+
+export function getProduct(slug: string) {
+  return catalog.find((product) => product.slug === slug);
+}
+
+export function getOption(sku: string) {
+  for (const product of catalog) {
+    const option = product.options.find((item) => item.sku === sku);
+    if (option) return { product, option };
+  }
+  return undefined;
+}
+
+export function productPath(product: Product, sku?: string) {
+  const base = `/products/${product.slug}/`;
+  return sku ? `${base}?sku=${encodeURIComponent(sku)}` : base;
+}
+
+export type SortKey = "featured" | "name" | "price-asc" | "price-desc";
+
+export function filterCatalog(query: string, group: string) {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return catalog.filter((product) => {
+    if (group !== "All" && product.group !== group) return false;
+    if (words.length === 0) return true;
+    const haystack = [
+      product.name,
+      product.kind,
+      product.group,
+      product.overview,
+      ...product.components,
+      ...product.keywords,
+      ...product.options.flatMap((option) => [option.size, option.pack, option.sku]),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+export function sortCatalog(products: Product[], sort: SortKey) {
+  const next = [...products];
+  if (sort === "name") next.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "price-asc") {
+    next.sort((a, b) => lowestPrice(a) - lowestPrice(b) || a.name.localeCompare(b.name));
+  }
+  if (sort === "price-desc") {
+    next.sort((a, b) => lowestPrice(b) - lowestPrice(a) || a.name.localeCompare(b.name));
+  }
+  return next;
+}
+
+export function materialForm(product: Product) {
+  return product.group === "Supplies" ? "Liquid diluent" : "Lyophilized powder";
+}
+
+/** Per-vial composition, using the same pack rules as the preview storefront. */
+export function composition(product: Product, option: Option): Array<[string, string]> {
+  let amounts: string[];
+  if (product.name === "Wolverine") {
+    const each = Number.parseInt(option.size, 10) / 2;
+    amounts = Array(product.components.length).fill(`${each} mg`);
+  } else if (option.size.includes(" / ")) {
+    amounts = option.size.split(" / ");
+  } else if (product.group === "Supplies") {
+    amounts = ["Diluent", "0.9% preservative"];
+  } else if (product.components.length === 1) {
+    amounts = [option.size];
+  } else {
+    amounts = product.components.map(() => "Amount unspecified");
+  }
+  return product.components.map((name, index) => [name, amounts[index] ?? "Amount unspecified"]);
+}
+
+const componentAliases: Record<string, string> = {
+  "C-AMYLIN (supplier label: Cagrilitide)": "Cagrilitide",
+  "CJC-1295 (No DAC)": "Modified GRF (1–29)",
+};
+
+export function componentNote(component: string) {
+  const name = componentAliases[component] ?? component;
+  const related = catalog.find((entry) => entry.name === name);
+  const summary = related
+    ? `${related.overview.split(". ")[0].replace(/\.$/, "")}.`
+    : "The no-DAC component is modified growth hormone-releasing factor (1–29).";
+  return { name, related, summary };
+}
+
+export function relatedProducts(product: Product, limit = 4) {
+  return catalog.filter((entry) => entry.slug !== product.slug && entry.group === product.group).slice(0, limit);
+}
+
+export function optionCount() {
+  return catalog.reduce((total, product) => total + product.options.length, 0);
+}
