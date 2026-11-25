@@ -3,8 +3,10 @@
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { CartOffers } from "@/components/cart-offers";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold } from "@/lib/commerce";
+import { shippingHint } from "@/lib/offers";
 import Link from "next/link";
 
 export function CartSheet() {
@@ -18,7 +20,7 @@ export function CartSheet() {
           <SheetTitle className="font-sans text-2xl tracking-tight">Your cart</SheetTitle>
           <SheetDescription>Sign in at checkout. Orders stay on the researcher account.</SheetDescription>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5">
           {lines.length === 0 ? (
             <p className="py-10 text-muted-foreground">Your cart is empty.</p>
           ) : (
@@ -78,6 +80,17 @@ export function CartSheet() {
               })}
             </ul>
           )}
+          {lines.length > 0 && (
+            <CartOffers
+              bag={bag}
+              subtotal={subtotal}
+              onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
+              onSwitch={(sku, replaceSku) => {
+                setQuantity(replaceSku, 0);
+                setQuantity(sku, 1);
+              }}
+            />
+          )}
         </div>
         <div className="border-t px-5 py-4">
           {lines.length > 0 && (
@@ -88,11 +101,7 @@ export function CartSheet() {
                   style={{ width: `${Math.min(100, (subtotal / freeShippingThreshold) * 100)}%` }}
                 />
               </div>
-              <p className="mt-2 text-sm">
-                {subtotal >= freeShippingThreshold
-                  ? "This cart qualifies for free tracked shipping."
-                  : `Add ${moneyExact(freeShippingThreshold - subtotal)} more for free shipping.`}
-              </p>
+              <p className="mt-2 text-sm">{shippingHint(bag, subtotal)}</p>
             </div>
           )}
           <p className="flex items-baseline justify-between text-lg">

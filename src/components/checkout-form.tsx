@@ -1,5 +1,6 @@
 "use client";
 
+import { CartOffers } from "@/components/cart-offers";
 import { SignInGate } from "@/components/sign-in-gate";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ type Placed = {
 const fieldClass = "h-11 bg-white";
 
 export function CheckoutForm() {
-  const { bag, setQuantity, clear } = useCart();
+  const { bag, setQuantity, clear, subtotal } = useCart();
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   const [stripeOn, setStripeOn] = useState(false);
   const [email, setEmail] = useState("");
@@ -126,8 +127,6 @@ export function CheckoutForm() {
       </div>
     );
   }
-
-  const bacInBag = Boolean(bag.Bacteriostatic_Water_10mL || bag.Bacteriostatic_Water_3mL);
 
   return (
     <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-5 py-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10">
@@ -413,16 +412,17 @@ export function CheckoutForm() {
           </Button>
         </form>
 
-        {!bacInBag && (
-          <div className="mt-4 rounded-lg border p-3">
-            <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">COMPLETE YOUR ORDER</p>
-            <p className="mt-2 text-sm font-medium">Bacteriostatic water, 10 mL</p>
-            <p className="text-sm text-[#4d6558]">Laboratory diluent. {moneyExact(15)}.</p>
-            <Button type="button" variant="outline" className="mt-2 h-9" onClick={() => setQuantity("Bacteriostatic_Water_10mL", 1)}>
-              Add
-            </Button>
-          </div>
-        )}
+        <CartOffers
+          bag={bag}
+          subtotal={subtotal}
+          onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
+          onSwitch={(sku, replaceSku) => {
+            setQuantity(replaceSku, 0);
+            setQuantity(sku, 1);
+          }}
+          heading="Complete your order"
+          showHint
+        />
         <p className="mt-4 text-center text-xs text-[#4d6558]">Discreet shipping · COA on posted lots · Tracked</p>
       </aside>
     </div>

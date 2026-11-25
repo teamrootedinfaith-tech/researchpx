@@ -1,9 +1,10 @@
 "use client";
 
+import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
-import { freeShippingThreshold } from "@/lib/commerce";
+import { shippingHint } from "@/lib/offers";
 import Link from "next/link";
 
 export function CartPage() {
@@ -63,11 +64,18 @@ export function CartPage() {
             <span className="tabular-nums">{moneyExact(subtotal)}</span>
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {subtotal >= freeShippingThreshold
-              ? "This cart qualifies for free tracked shipping."
-              : `Add ${moneyExact(freeShippingThreshold - subtotal)} more for free shipping. Rates are provisional.`}
-            {" "}Bank transfer and crypto take 8% off merchandise at checkout.
+            {shippingHint(bag, subtotal)} Rates are provisional. Bank transfer and crypto take 8% off merchandise at checkout.
           </p>
+          <CartOffers
+            bag={bag}
+            subtotal={subtotal}
+            onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
+            onSwitch={(sku, replaceSku) => {
+              setQuantity(replaceSku, 0);
+              setQuantity(sku, 1);
+            }}
+            heading="Add to this order"
+          />
           <div className="mt-6 flex flex-wrap gap-3">
             <Button className="h-11 px-5" nativeButton={false} render={<Link href="/checkout/" />}>
               Continue to checkout
