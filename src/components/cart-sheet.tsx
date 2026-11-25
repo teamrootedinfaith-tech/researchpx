@@ -3,8 +3,8 @@
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { getOption, money } from "@/lib/catalog";
-import { site } from "@/config";
+import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { freeShippingThreshold } from "@/lib/commerce";
 import Link from "next/link";
 
 export function CartSheet() {
@@ -15,12 +15,12 @@ export function CartSheet() {
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
       <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="font-sans text-2xl tracking-tight">Your bag</SheetTitle>
-          <SheetDescription>Quantities stay in this browser until you clear them.</SheetDescription>
+          <SheetTitle className="font-sans text-2xl tracking-tight">Your cart</SheetTitle>
+          <SheetDescription>Sign in at checkout. Orders stay on the researcher account.</SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto px-5">
           {lines.length === 0 ? (
-            <p className="py-10 text-muted-foreground">Your bag is empty.</p>
+            <p className="py-10 text-muted-foreground">Your cart is empty.</p>
           ) : (
             <ul className="divide-y">
               {lines.map(([sku, quantity]) => {
@@ -44,6 +44,7 @@ export function CartSheet() {
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {option.size} · {option.pack}
+                        {packSavings(product, option) ? ` · Save ${moneyExact(packSavings(product, option)!)}` : ""}
                       </p>
                       <div className="mt-2 flex items-center gap-2">
                         <button
@@ -71,7 +72,7 @@ export function CartSheet() {
                         </button>
                       </div>
                     </div>
-                    <p className="font-medium tabular-nums">{money((option.price ?? 0) * quantity)}</p>
+                    <p className="font-medium tabular-nums">{moneyExact((option.price ?? 0) * quantity)}</p>
                   </li>
                 );
               })}
@@ -79,26 +80,40 @@ export function CartSheet() {
           )}
         </div>
         <div className="border-t px-5 py-4">
+          {lines.length > 0 && (
+            <div className="mb-3">
+              <div className="h-2 overflow-hidden rounded-full bg-[#e4ebe4]">
+                <div
+                  className="h-full bg-[#14342f]"
+                  style={{ width: `${Math.min(100, (subtotal / freeShippingThreshold) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-2 text-sm">
+                {subtotal >= freeShippingThreshold
+                  ? "This cart qualifies for free tracked shipping."
+                  : `Add ${moneyExact(freeShippingThreshold - subtotal)} more for free shipping.`}
+              </p>
+            </div>
+          )}
           <p className="flex items-baseline justify-between text-lg">
-            <span className="font-medium">{lines.length ? "Subtotal" : "Your bag is empty."}</span>
-            {lines.length > 0 && <span className="tabular-nums">{money(subtotal)}</span>}
+            <span className="font-medium">{lines.length ? "Subtotal" : "Your cart is empty."}</span>
+            {lines.length > 0 && <span className="tabular-nums">{moneyExact(subtotal)}</span>}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {lines.length === 0
-              ? "Add a catalog vial to build an order request."
-              : site.paymentsLive
-                ? "Shipping and applicable taxes are calculated at checkout."
-                : "Checkout is not taking payment yet. Shipping and tax are not calculated."}
+              ? "Add a catalog vial to start an order."
+              : "Shipping is chosen at checkout. Bank transfer and crypto take 8% off merchandise."}
           </p>
           {lines.length === 0 ? (
             <Button className="mt-4 h-11 w-full" disabled>
-              Continue to checkout
+              Checkout
             </Button>
           ) : (
             <Button className="mt-4 h-11 w-full" nativeButton={false} render={<Link href="/checkout/" />} onClick={() => setCartOpen(false)}>
-              Continue to checkout
+              Checkout
             </Button>
           )}
+          <p className="mt-3 text-center text-xs text-muted-foreground">Discreet shipping · COA on posted lots · Tracked</p>
         </div>
       </SheetContent>
     </Sheet>

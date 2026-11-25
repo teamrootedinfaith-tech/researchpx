@@ -30,14 +30,17 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <Button variant="ghost" className="h-10 px-3" nativeButton={false} render={<Link href="/account/" />}>
+            Account
+          </Button>
           <Button
             type="button"
             variant="outline"
             className="h-10 bg-white px-3"
-            aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}
+            aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
             onClick={() => setCartOpen(true)}
           >
-            Bag ({count})
+            Cart ({count})
           </Button>
           <Button
             type="button"
@@ -58,6 +61,9 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          <Link href="/account/" className="py-3" onClick={() => setOpen(false)}>
+            Account
+          </Link>
         </nav>
       )}
     </header>

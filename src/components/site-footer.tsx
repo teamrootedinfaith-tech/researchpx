@@ -35,10 +35,10 @@ export function SiteFooter() {
         <div className="grid content-start gap-2 text-sm">
           <p>{site.domainLabel}</p>
           <Link href="/cart/" className="hover:underline">
-            Your bag
+            Your cart
           </Link>
           <EligibilityReset />
-          <p className="text-muted-foreground">Payments are not live.</p>
+          <p className="text-muted-foreground">Cards use Stripe when keys are set. Bank and crypto stay pending.</p>
         </div>
       </div>
     </footer>

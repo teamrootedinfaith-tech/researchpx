@@ -6,7 +6,7 @@ The storefront builds a full catalog and a working bag. Several items are intent
 
 - `url` — done. Confirmed as `https://researchpx.com`. Canonical URLs, Open Graph, and the sitemap use it.
 - `supportEmail` — leave empty until a real inbox exists. The inquiry form only downloads a text draft and does not send mail.
-- `paymentsLive` — keep `false` until `createCheckoutSession()` in `src/lib/payments.ts` returns a hosted payment URL from a server-side function. Do not put processor secret keys in this repository, and do not collect card numbers on these pages.
+- `paymentsLive` — keep `false` while Stripe is in test mode. Card charges go through `src/lib/payments.ts`. Do not commit secret keys.
 - `readyForIndexing` — keep `false` until payments, shipping terms, and document copy are real. While it is false, pages send `noindex` and `robots.txt` disallows crawlers.
 
 ## Filled from Wholesale Peptide Labs
@@ -24,7 +24,8 @@ Filled:
 
 Still open:
 
-- Payments, support email, indexing, shipping rates, handling time, ship-from location, countries served, return window, and refund method.
+- Support email, indexing, confirmed shipping rates, handling time, ship-from location, countries served, return window, and refund method.
+- Stripe test keys, a hosted database, Google OAuth, Twilio, bank details, and crypto wallets. The list is in “What the owner must set up” below.
 - Reconstitution volumes. Do not add them unless the supplier publishes a solvent and a volume that is not a dose.
 - Bacteriostatic water has no certificate. Benzyl alcohol concentration is still unpublished.
 - `front_labels.zip` still could not be opened. Kisspeptin-10 and CJC-1295 (No DAC) use drawn ResearchPX vial illustrations, not supplier photographs.
@@ -42,22 +43,46 @@ Product photos are illustrations. Some labels print sample lot numbers and lines
 
 The photographs were taken from the existing ResearchPX preview. The uploaded label archive could not be opened in the build environment, so the image set is the 37 front labels plus the GHK-Cu two-pack photo referenced by the live catalog. If the archive contains additional vial sizes that are not in `src/data/catalog.ts`, add those products, prices, and files before launch.
 
-## Payments
+## Purchase flow
 
-Checkout saves an unpaid `OrderDraft` in the browser and offers a JSON download. Nothing is transmitted.
+Checkout requires an account. Phone codes, email and password, and Google (when configured) all create the same session cookie. Orders are stored in the database and listed on `/account/`. Posted certificates stay on `/documents/`; the account links there.
 
-To connect a processor later:
+Cards go through the adapter in `src/lib/payments.ts` (`getCardProcessor`). Stripe PaymentIntents use `automatic_payment_methods`, so Apple Pay can appear in the Payment Element when the Stripe account and the browser allow it. Replacing Stripe means replacing that adapter. Bank transfer and crypto do not call a processor: the order is saved as `pending_bank` or `pending_crypto`, merchandise after any promo is reduced by 8%, and the buyer sees `BANK_INSTRUCTIONS` or `CRYPTO_INSTRUCTIONS`. Shipping is not discounted.
 
-1. Add a server or edge function that creates a hosted checkout session from an `OrderDraft`.
-2. Point `createCheckoutSession()` at that function and return `{ ok: true, url }`.
-3. Set `paymentsLive` only after a test payment succeeds.
-4. Calculate shipping and tax in that same step. This static site leaves both as `null`.
+`LAB10` is a sample promo for 10% off merchandise. Replace or remove it in `src/lib/commerce.ts`.
+
+Free shipping at $250, tracked ground at $9.95, and expedited at $24.95 are provisional. Tax is not calculated. Package protection and reward points are hooks in `src/lib/commerce.ts` and are not shown.
+
+The site is a Next.js server app (no static export) so auth cookies, order APIs, and the Stripe webhook can run. SQLite is for local development only.
+
+## What the owner must set up
+
+Create accounts, then put the values in the host’s environment. Names match `.env.example`. Never commit the filled `.env`.
+
+| Variable | Account to create | What to paste |
+| --- | --- | --- |
+| `DATABASE_URL` | Neon, Supabase, or another hosted Postgres. Turso also works if the Prisma provider is changed to match. | Connection string. Then set `provider = "postgresql"` in `prisma/schema.prisma` and run `npx prisma db push`. |
+| `NEXT_PUBLIC_SITE_URL` | — | `https://researchpx.com` |
+| `STRIPE_SECRET_KEY` | [Stripe](https://dashboard.stripe.com/test/apikeys) test mode | Secret key (`sk_test_…`) |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Same Stripe account | Publishable key (`pk_test_…`) |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook endpoint `https://researchpx.com/api/stripe/webhook/` event `payment_intent.succeeded` | Signing secret (`whsec_…`) |
+| `GOOGLE_CLIENT_ID` | Google Cloud OAuth client, redirect `https://researchpx.com/api/auth/google/callback/` | Client id |
+| `GOOGLE_CLIENT_SECRET` | Same OAuth client | Client secret |
+| `TWILIO_ACCOUNT_SID` | [Twilio](https://www.twilio.com/) SMS-capable number | Account SID |
+| `TWILIO_AUTH_TOKEN` | Same Twilio account | Auth token |
+| `TWILIO_FROM_NUMBER` | Same Twilio account | E.164 from number |
+| `BANK_INSTRUCTIONS` | The laboratory’s own bank | Account name, bank, routing number, account number, and the reference buyers should use (the order number). |
+| `CRYPTO_INSTRUCTIONS` | Wallets the owner controls, or a crypto processor | Asset, network, and address for each coin accepted. Do not invent these. |
+
+Until Twilio is set, development shows the phone code on the sign-in screen. Production returns an error instead of the code. Until Stripe keys exist, card checkout is refused and bank or crypto can still be placed as pending. Until `BANK_INSTRUCTIONS` and `CRYPTO_INSTRUCTIONS` are set, the pending order tells the buyer that details are not configured. Do not put account numbers or wallet addresses in the repository.
+
+Deploy on Vercel as a Next.js app. Set the env vars in the Vercel project. Point the Stripe webhook at the production URL. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
 
 ## Copy still open
 
 - Shipping page section “Owner must confirm before launch.”
 - Inquiry form: sending is not connected.
-- Checkout payment panel.
+- Live (non-test) card processor. Test-mode Stripe is wired; keys are still empty.
 - Reconstitution volumes.
 - Bacteriostatic water certificate.
 - Prices for Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg. Both show “Price to be confirmed” and cannot be added to a bag until a number is set.

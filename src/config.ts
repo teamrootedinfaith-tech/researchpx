@@ -14,7 +14,10 @@ export const site = {
   supportEmail: "",
   /** Flip to true only when payments are live and copy has been reviewed. */
   readyForIndexing: false,
-  /** Must stay false until createCheckoutSession() talks to a real processor. */
+  /**
+   * Card checkout uses Stripe when the env keys are set.
+   * This flag stays false until a live (non-test) processor is confirmed.
+   */
   paymentsLive: false,
   description:
     "ResearchPX is a laboratory catalog of research peptides, blends, and supplies. Compare vial sizes and pack counts. For laboratory research only. Not for human or veterinary use.",

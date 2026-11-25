@@ -1,6 +1,6 @@
 # ResearchPX
 
-Laboratory catalog for ResearchPX. Compare research peptides, blends, and supplies, then save a bag in the browser. Payments are not connected.
+Laboratory catalog and checkout for ResearchPX. Compare research peptides, blends, and supplies, sign in, and place an order. Cards go through a Stripe adapter. Bank transfer and crypto are pending manual payments with an 8% merchandise discount.
 
 Materials are for laboratory research only. They are not for human or veterinary use, diagnosis, treatment, or personal consumption.
 
@@ -8,25 +8,20 @@ Materials are for laboratory research only. They are not for human or veterinary
 
 ```bash
 npm install
+npx prisma db push
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000).
+Open [http://127.0.0.1:4317](http://127.0.0.1:4317). Copy `.env.example` to `.env` first. The local database is SQLite at `prisma/dev.db`.
 
-## Static build
+Phone sign-in shows the code on screen until Twilio is configured. Card checkout stays unavailable until Stripe test keys are set. Bank transfer and crypto can still place a pending order.
 
-```bash
-npm run build
-```
+## Deploy
 
-The build checks that every catalog image exists, then writes a static site to `out/`. Serve that folder on any static host:
-
-```bash
-npx serve out
-```
+This is a Next.js server app. Vercel can host it after `DATABASE_URL` points at a hosted Postgres database and `prisma/schema.prisma` uses `provider = "postgresql"`. The full account and env list is in [LAUNCH.md](LAUNCH.md).
 
 ## Before launch
 
-Read [LAUNCH.md](LAUNCH.md). It lists the placeholders the owner has to replace: support email, payment processor, shipping terms, and real certificates of analysis. Do not publish invented lot numbers, purity figures, or reviews.
+Read [LAUNCH.md](LAUNCH.md). Do not publish invented lot numbers, purity figures, reviews, bank details, or wallet addresses.
 
 Indexing is off until `readyForIndexing` is set in `src/config.ts`.

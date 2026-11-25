@@ -12,13 +12,13 @@ const placeholders = [
   ["Ship-from location", "Not published"],
   ["Handling time", "Not published"],
   ["Delivery estimate", "Not published"],
-  ["Shipping rates", "Not published"],
-  ["Free-shipping threshold", "Not published"],
+  ["Shipping rates", "Provisional only: tracked ground $9.95, expedited $24.95. The owner has not confirmed these."],
+  ["Free-shipping threshold", "Provisional at $250 of merchandise. The owner has not confirmed this."],
   ["Temperature control", "Not published. Do not assume cold-chain or ambient."],
   ["Countries served", "Not published"],
   ["Return window", "Not published"],
   ["Opened-vial returns", "Not published. The owner must set this before launch."],
-  ["Refund method", "Not published. Payments are not live, so no refunds can be issued yet."],
+  ["Refund method", "Not published. Card refunds will follow Stripe once it is live. Manual bank and crypto payments are confirmed by the laboratory."],
 ];
 
 export default function ShippingPage() {

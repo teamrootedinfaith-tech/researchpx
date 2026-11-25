@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String?     @unique
+  phone        String?     @unique
+  passwordHash String?
+  name         String?
+  googleSub    String?     @unique
+  createdAt    DateTime    @default(now())
+  orders       Order[]
+  sessions     Session[]
+  phoneCodes   PhoneCode[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model PhoneCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+}
+
+model Order {
+  id                   String      @id @default(cuid())
+  number               String      @unique
+  userId               String
+  user                 User        @relation(fields: [userId], references: [id])
+  status               String
+  email                String
+  phone                String
+  shipName             String
+  organization         String
+  address1             String
+  address2             String
+  city                 String
+  region               String
+  postalCode           String
+  country              String
+  researchPurpose      String
+  shippingMethod       String
+  merchandiseCents     Int
+  promoCode            String
+  promoCents           Int
+  shippingCents        Int
+  paymentMethod        String
+  paymentDiscountCents Int
+  totalCents           Int
+  stripePaymentIntentId String?
+  createdAt            DateTime    @default(now())
+  lines                OrderLine[]
+}
+
+model OrderLine {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sku       String
+  name      String
+  size      String
+  pack      String
+  quantity  Int
+  unitCents Int
+}

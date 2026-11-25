@@ -2,7 +2,8 @@
 
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
-import { getOption, money } from "@/lib/catalog";
+import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { freeShippingThreshold } from "@/lib/commerce";
 import Link from "next/link";
 
 export function CartPage() {
@@ -11,11 +12,11 @@ export function CartPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-10 md:px-10">
-      <h1 className="text-5xl">Your bag</h1>
-      <p className="mt-3 text-muted-foreground">Saved in this browser. Nothing is reserved and nothing is charged.</p>
+      <h1 className="text-5xl">Your cart</h1>
+      <p className="mt-3 text-muted-foreground">Saved in this browser until you sign in and place the order.</p>
       {lines.length === 0 ? (
         <div className="mt-8 rounded-xl border bg-white p-8">
-          <p>Your bag is empty.</p>
+          <p>Your cart is empty.</p>
           <Button className="mt-4 h-11 px-5" nativeButton={false} render={<Link href="/catalog/" />}>
             Browse the catalog
           </Button>
@@ -35,6 +36,9 @@ export function CartPage() {
                     </Link>
                     <p className="text-sm text-muted-foreground">
                       {match.option.size} · {match.option.pack}
+                      {packSavings(match.product, match.option)
+                        ? ` · Save ${moneyExact(packSavings(match.product, match.option)!)}`
+                        : ""}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <button type="button" className="size-8 rounded-md border" aria-label={`Decrease ${match.product.name}`} onClick={() => setQuantity(sku, quantity - 1)}>
@@ -49,22 +53,27 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums">{money((match.option.price ?? 0) * quantity)}</p>
+                  <p className="font-medium tabular-nums">{moneyExact((match.option.price ?? 0) * quantity)}</p>
                 </li>
               );
             })}
           </ul>
           <p className="mt-6 flex justify-between text-lg font-medium">
             <span>Subtotal</span>
-            <span className="tabular-nums">{money(subtotal)}</span>
+            <span className="tabular-nums">{moneyExact(subtotal)}</span>
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">Shipping and tax are not calculated. Payments are not live.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {subtotal >= freeShippingThreshold
+              ? "This cart qualifies for free tracked shipping."
+              : `Add ${moneyExact(freeShippingThreshold - subtotal)} more for free shipping. Rates are provisional.`}
+            {" "}Bank transfer and crypto take 8% off merchandise at checkout.
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button className="h-11 px-5" nativeButton={false} render={<Link href="/checkout/" />}>
               Continue to checkout
             </Button>
             <Button type="button" variant="outline" className="h-11 px-5" onClick={clear}>
-              Clear bag
+              Clear cart
             </Button>
           </div>
         </>

@@ -8,6 +8,14 @@ export function money(amount: number) {
   }).format(amount);
 }
 
+export function moneyExact(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+  }).format(amount);
+}
+
 export function lowestPrice(product: Product) {
   const prices = product.options.map((option) => option.price).filter((price): price is number => price != null);
   return prices.length ? Math.min(...prices) : null;
@@ -67,6 +75,18 @@ export function sortCatalog(products: Product[], sort: SortKey) {
     next.sort((a, b) => (lowestPrice(b) ?? Number.NEGATIVE_INFINITY) - (lowestPrice(a) ?? Number.NEGATIVE_INFINITY) || a.name.localeCompare(b.name));
   }
   return next;
+}
+
+export function packSavings(product: Product, option: Option) {
+  if (option.price == null) return null;
+  const vials = vialCount(option.pack);
+  if (vials <= 1) return null;
+  const single = product.options.find(
+    (item) => item.size === option.size && vialCount(item.pack) === 1 && item.price != null,
+  );
+  if (!single || single.price == null) return null;
+  const saved = single.price * vials - option.price;
+  return saved > 0.009 ? saved : null;
 }
 
 export function materialForm(product: Product) {
