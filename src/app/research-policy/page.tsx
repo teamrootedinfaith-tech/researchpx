@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function PolicyPage() {
   return (
     <div className="mx-auto w-full max-w-[800px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">RESEARCH POLICY</p>
-      <h1 className="mt-2 text-5xl">Research use only.</h1>
+      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">RESEARCH USE ONLY</p>
+      <h1 className="mt-2 text-5xl">Research Use Only Policy</h1>
       <div className="mt-6 grid gap-4 text-lg leading-relaxed text-[#3e574c]">
         <p>
           Research-grade materials. Not for human or veterinary use. Not for diagnosis, treatment, or personal

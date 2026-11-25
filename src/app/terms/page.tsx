@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Terms and conditions",
+  description: "ResearchPX terms. Research use only. Not for human or veterinary use. Visitors confirm they are 21 or older.",
+  alternates: { canonical: "/terms/" },
+};
+
+export default function TermsPage() {
+  return (
+    <div className="mx-auto w-full max-w-[800px] px-4 py-10 md:px-10">
+      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">TERMS</p>
+      <h1 className="mt-2 text-4xl sm:text-5xl">Terms & Conditions</h1>
+      <div className="mt-6 grid gap-4 text-lg leading-relaxed text-[#3e574c]">
+        <p>By entering the site you confirm you are 21 or older.</p>
+        <p>
+          Products are for lawful laboratory research use only. They are not for human or veterinary use, diagnosis,
+          treatment, or personal consumption.
+        </p>
+        <p>No dosing, preparation, or administration guidance is provided. No reviews are published.</p>
+        <p>Orders require an account. Payment is chosen at checkout.</p>
+        <p>
+          The{" "}
+          <Link href="/research-policy/" className="underline underline-offset-4">
+            Research Use Only Policy
+          </Link>{" "}
+          is part of these terms.
+        </p>
+      </div>
+    </div>
+  );
+}
