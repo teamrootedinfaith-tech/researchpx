@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { CartSheet } from "@/components/cart-sheet";
+import { AgeGate } from "@/components/age-gate";
 import { EligibilityDialog } from "@/components/eligibility-dialog";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -71,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="sticky top-0 z-40">
             <div className="bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea]">
               <Link href="/research-policy/">
-                Research use only. Not for human or veterinary use. 18+.
+                Research use only. Not for human or veterinary use. 21+.
               </Link>
             </div>
             <SiteHeader />
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
+          <AgeGate />
           <EligibilityDialog />
           <CartSheet />
         </CartProvider>

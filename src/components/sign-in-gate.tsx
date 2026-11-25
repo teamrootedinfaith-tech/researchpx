@@ -138,7 +138,7 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
           <p className="mt-2 text-xs text-[#4d6558]">Google appears when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set.</p>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-[#4d6558]">
-          Research use only. Not for human or veterinary use. 18+.
+          Research use only. Not for human or veterinary use. 21+.
         </p>
       </section>
     </div>

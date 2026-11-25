@@ -93,7 +93,7 @@ export default function HomePage() {
         {[
           ["Price on the pack", "1 vial, 2 vials, 3 vials, or a box of 10. The per-vial price drops as the count rises."],
           ["COA in hand", "Match the compound and lot on the PDF to the vial you received."],
-          ["RUO. 18+.", "Not for human or veterinary use. An account is required to order."],
+          ["RUO. 21+.", "Not for human or veterinary use. An account is required to order."],
         ].map(([title, body]) => (
           <article key={title} className="rounded-2xl border bg-white p-5">
             <h2 className="text-2xl tracking-tight">{title}</h2>

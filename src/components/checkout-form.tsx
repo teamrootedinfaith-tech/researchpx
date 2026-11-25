@@ -144,7 +144,7 @@ export function CheckoutForm() {
           </p>
           <h1 className="mt-2 text-4xl">Checkout</h1>
           <p className="mt-2 text-sm text-[#4d6558]">
-            Research use only. Not for human or veterinary use. 18+.
+            Research use only. Not for human or veterinary use. 21+.
           </p>
         </div>
 
@@ -245,7 +245,7 @@ export function CheckoutForm() {
           <label className="mt-5 flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
-              I agree to the research-use terms. Research use only. Not for human or veterinary use. I am 18 or older.{" "}
+              I agree to the research-use terms. Research use only. Not for human or veterinary use. I am 21 or older.{" "}
               <Link href="/research-policy/" className="underline">
                 Research policy
               </Link>

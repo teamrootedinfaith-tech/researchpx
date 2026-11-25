@@ -41,7 +41,7 @@ export function EligibilityDialog() {
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-sans text-2xl tracking-tight">Research use. 18+.</DialogTitle>
+          <DialogTitle className="font-sans text-2xl tracking-tight">Research use. 21+.</DialogTitle>
           <DialogDescription className="text-base leading-relaxed">
             Confirm your age and that this order is for laboratory research only.
           </DialogDescription>
@@ -52,8 +52,8 @@ export function EligibilityDialog() {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             const age = ageFromDob(String(data.get("dob") ?? ""));
-            if (!Number.isFinite(age) || age < 18) {
-              setMessage("You must be at least 18 to order.");
+            if (!Number.isFinite(age) || age < 21) {
+              setMessage("You must be at least 21 to order.");
               return;
             }
             if (data.get("research") !== "on") {

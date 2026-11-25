@@ -305,7 +305,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               },
               {
                 q: "Can this be used in people or animals?",
-                a: "No. ResearchPX listings are for laboratory research by adults. They are not for human or veterinary use, diagnosis, treatment, or personal consumption.",
+                a: "No. ResearchPX listings are for laboratory research by people 21 or older. They are not for human or veterinary use, diagnosis, treatment, or personal consumption.",
               },
               {
                 q: "Where are shipping and return terms?",
