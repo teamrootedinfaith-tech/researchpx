@@ -94,13 +94,13 @@ export function ProductView({ product }: { product: Product }) {
           <div ref={galleryRef} className="flex snap-x snap-mandatory contain-paint gap-3 overflow-x-auto" aria-label={`${product.name} photos`}>
             {slides.map((src, index) => (
               <div key={index} className="w-full shrink-0 snap-center">
-                <div className="grid h-[168px] place-items-center overflow-hidden rounded-[12px] bg-[#f6f7f5] sm:h-[420px]">
+                <div className="relative h-[210px] overflow-hidden rounded-[12px] bg-[#f6f7f5] sm:h-[460px]">
                   <BottleImage
                     src={src}
                     alt={index === 0 ? (comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : `${product.name}, ${option.size}`) : ""}
-                    sizes="(max-width: 1024px) 80vw, 480px"
+                    sizes="(max-width: 1024px) 90vw, 480px"
                     priority={index === 0}
-                    className={`h-[88%] w-auto object-contain drop-shadow-[0_12px_16px_rgb(20_52_47/0.16)] ${index === 1 ? "scale-[1.65]" : ""}`}
+                    className={`absolute inset-0 h-full w-full object-contain object-center p-3 drop-shadow-[0_12px_16px_rgb(20_52_47/0.16)] ${index === 1 ? "scale-125" : ""}`}
                   />
                 </div>
               </div>
