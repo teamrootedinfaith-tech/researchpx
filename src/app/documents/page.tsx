@@ -48,7 +48,7 @@ export default function DocumentsPage() {
         <h2 className="text-3xl">Status by size</h2>
         <div className="mt-4 overflow-x-auto rounded-xl border bg-white">
           <table className="w-full min-w-[44rem] text-left text-sm">
-            <thead className="border-b bg-[#f2f5f1] text-[#526559]">
+            <thead className="border-b bg-white text-[#526559]">
               <tr>
                 <th className="px-4 py-3 font-medium">Catalog size</th>
                 <th className="px-4 py-3 font-medium">Certificate</th>

@@ -54,9 +54,7 @@ export function ProductView({ product }: { product: Product }) {
       <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div>
           <div
-            className={`relative isolate grid aspect-square place-items-center overflow-hidden rounded-[1.4rem] bg-[radial-gradient(ellipse_at_center,#fff_8%,#e7eee4_82%)] ${
-              closeup ? "bg-[#e7eee8]" : ""
-            }`}
+            className="relative isolate grid aspect-square place-items-center overflow-hidden rounded-[1.4rem] border bg-white"
           >
             <img
               src={option.image}
@@ -76,7 +74,7 @@ export function ProductView({ product }: { product: Product }) {
               type="button"
               aria-pressed={!closeup}
               onClick={() => setCloseup(false)}
-              className={`rounded-full px-4 py-1.5 text-sm ${!closeup ? "bg-[#e8eee9] ring-1 ring-[#cedad1]" : ""}`}
+              className={`rounded-full px-4 py-1.5 text-sm ${!closeup ? "bg-neutral-100 ring-1 ring-neutral-300" : ""}`}
             >
               Vial view
             </button>
@@ -84,7 +82,7 @@ export function ProductView({ product }: { product: Product }) {
               type="button"
               aria-pressed={closeup}
               onClick={() => setCloseup(true)}
-              className={`rounded-full px-4 py-1.5 text-sm ${closeup ? "bg-[#e8eee9] ring-1 ring-[#cedad1]" : ""}`}
+              className={`rounded-full px-4 py-1.5 text-sm ${closeup ? "bg-neutral-100 ring-1 ring-neutral-300" : ""}`}
             >
               Label detail
             </button>
@@ -291,7 +289,7 @@ export function ProductView({ product }: { product: Product }) {
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d5ddd4] bg-[#f6f7f2] p-3 shadow-[0_-10px_30px_rgba(16,40,32,0.08)] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 shadow-[0_-10px_30px_rgba(16,40,32,0.08)] md:hidden">
         <div className="mx-auto flex max-w-[1260px] items-center gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs text-[#4d6558]">

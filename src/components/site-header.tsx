@@ -17,7 +17,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-b bg-[#f6f7f2]/95 backdrop-blur">
+    <header className="border-b bg-white/95 backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1380px] items-center gap-4 px-5 py-3 md:px-10">
         <Link href="/" className="text-[1.7rem] leading-none font-semibold tracking-[-0.06em]">
           Research<span className="text-[#3d8a62]">PX</span>

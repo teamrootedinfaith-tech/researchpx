@@ -90,7 +90,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
       <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-${tab}`} className="mt-6" tabIndex={0}>
         {tab === "Overview" && (
           <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
-            <div className="rounded-2xl bg-[#f2f5f1] p-5 md:p-6">
+            <div className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-xl">What this listing is</h3>
               <p className="mt-3 leading-relaxed">{facts.overview}</p>
               <p className="mt-4 text-sm text-[#4d6558]">{product.overview}</p>
@@ -113,7 +113,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
 
         {tab === "Chemistry" && (
           <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-2xl bg-[#f2f5f1] p-5 md:p-6">
+            <section className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-xl">Public identifiers</h3>
               <p className="mt-2 text-sm text-[#4d6558]">
                 Taken from the linked record. If a field could not be checked, it is marked as not listed.
@@ -135,7 +135,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 ))}
               </dl>
             </section>
-            <section className="rounded-2xl bg-[#f2f5f1] p-5 md:p-6">
+            <section className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-xl">In this vial</h3>
               <table className="mt-3 w-full text-left text-sm">
                 <caption className="sr-only">Named components for the first catalog size</caption>
@@ -231,7 +231,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 ))}
               </div>
             )}
-            <section className="rounded-2xl bg-[#f2f5f1] p-5 md:p-6">
+            <section className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-xl">Handling</h3>
               <p className="mt-2 text-sm text-[#4d6558]">
                 Taken from Wholesale Peptide Labs’ catalog, FAQ, and shipping policy. No reconstitution protocol is copied from those pages.

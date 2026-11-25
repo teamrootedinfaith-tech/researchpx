@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${dmSans.variable} ${newsreader.variable} ${plex.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-[#f6f7f2] text-[#14342f]">
+      <body className="flex min-h-full flex-col bg-white text-[#14342f]">
         <a className="skip-link" href="#main">
           Skip to content
         </a>

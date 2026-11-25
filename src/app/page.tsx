@@ -47,7 +47,7 @@ export default function HomePage() {
           </ul>
         </div>
         <div
-          className="grid grid-cols-3 items-end gap-2 overflow-hidden rounded-[1.4rem] bg-[radial-gradient(ellipse_at_center,#fff_8%,#e7eee4_82%)] p-4 sm:p-6"
+          className="grid grid-cols-3 items-end gap-2 overflow-hidden rounded-[1.4rem] border bg-white p-4 sm:p-6"
           role="img"
           aria-label="ResearchPX labeled vials of BPC-157, GHK-Cu, and Tirzepatide"
         >
@@ -65,15 +65,15 @@ export default function HomePage() {
       </section>
 
       <nav aria-label="Customer care shortcuts" className="mx-auto grid w-full max-w-[1380px] border-y sm:grid-cols-3">
-        <Link href="/help/#packs" className="grid gap-1 px-5 py-4 hover:bg-[#edf3eb] md:px-10">
+        <Link href="/help/#packs" className="grid gap-1 px-5 py-4 hover:bg-neutral-50 md:px-10">
           <span className="text-sm text-[#496454]">Before you order</span>
           <span className="font-semibold">Compare vial packs</span>
         </Link>
-        <Link href="/documents/" className="grid gap-1 border-y px-5 py-4 hover:bg-[#edf3eb] sm:border-x sm:border-y-0 md:px-10">
+        <Link href="/documents/" className="grid gap-1 border-y px-5 py-4 hover:bg-neutral-50 sm:border-x sm:border-y-0 md:px-10">
           <span className="text-sm text-[#496454]">Product documentation</span>
           <span className="font-semibold">Check a lot report</span>
         </Link>
-        <Link href="/shipping/" className="grid gap-1 px-5 py-4 hover:bg-[#edf3eb] md:px-10">
+        <Link href="/shipping/" className="grid gap-1 px-5 py-4 hover:bg-neutral-50 md:px-10">
           <span className="text-sm text-[#496454]">After you order</span>
           <span className="font-semibold">Shipping and delivery help</span>
         </Link>
@@ -112,7 +112,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto grid w-full max-w-[1380px] items-center gap-8 px-5 pb-14 md:grid-cols-2 md:px-10">
-        <div className="overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_center,#fff_10%,#e7eee4_80%)]">
+        <div className="overflow-hidden rounded-2xl border bg-white">
           <img
             src="/images/GHK-Cu_50mg_two-pack.webp"
             alt="Two ResearchPX GHK-Cu 50 mg vials, the contents of the two-pack"

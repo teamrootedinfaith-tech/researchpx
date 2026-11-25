@@ -137,7 +137,7 @@ export default function HelpPage() {
         </div>
       </div>
 
-      <section id="inquiry" className="mt-14 grid gap-8 rounded-2xl bg-[#e7eee5] p-5 md:p-10 lg:grid-cols-[2fr_3fr]">
+      <section id="inquiry" className="mt-14 grid gap-8 rounded-2xl border bg-white p-5 md:p-10 lg:grid-cols-[2fr_3fr]">
         <div>
           <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">ORDER AND PRODUCT QUESTIONS</p>
           <h2 className="mt-2 text-4xl">Prepare an inquiry</h2>

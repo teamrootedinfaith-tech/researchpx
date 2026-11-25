@@ -3,7 +3,10 @@ import { roundMoney } from "@/lib/commerce";
 
 /**
  * Pack discounts, as a fraction off the single-vial catalog price.
- * Edit `off` here. Pack total = round(single × count × (1 − off)).
+ * Edit `off` here. The raw pack total is single × count × (1 − off).
+ * Multi-pack prices then floor to a whole dollar, so the charged price is
+ * never above that raw total and never above single × count. A raw total
+ * that is already a whole dollar stays there, including GHK-Cu at $64.
  *
  * The 2-vial rate is 4/68 so GHK-Cu 50 mg stays $64 for two vials.
  * The 3-vial rate is that number times 15/8, the same step Onyx uses
@@ -24,9 +27,16 @@ export function vialCount(pack: string) {
   return Number.isFinite(count) && count > 0 ? count : 1;
 }
 
+/** Whole-dollar pack price. Floors so the discount is never smaller than the ladder. */
+export function retailPackPrice(raw: number, singleTimesCount: number) {
+  const priced = roundMoney(raw);
+  const ceiling = roundMoney(singleTimesCount);
+  return Math.min(Math.floor(priced + 1e-6), ceiling);
+}
+
 export function packPrice(single: number, count: number, off: number) {
   if (count === 1 || off === 0) return roundMoney(single);
-  return roundMoney(single * count * (1 - off));
+  return retailPackPrice(single * count * (1 - off), single * count);
 }
 
 export function baseSku(sku: string) {

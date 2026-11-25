@@ -74,7 +74,7 @@ export function CartPage() {
               setQuantity(replaceSku, 0);
               setQuantity(sku, 1);
             }}
-            heading="Add to this order"
+            heading="Recommended for you"
           />
           <div className="mt-6 flex flex-wrap gap-3">
             <Button className="h-11 px-5" nativeButton={false} render={<Link href="/checkout/" />}>

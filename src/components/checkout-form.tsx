@@ -420,7 +420,7 @@ export function CheckoutForm() {
             setQuantity(replaceSku, 0);
             setQuantity(sku, 1);
           }}
-          heading="Complete your order"
+          heading="Recommended for you"
           showHint
         />
         <p className="mt-4 text-center text-xs text-[#4d6558]">Discreet shipping · COA on posted lots · Tracked</p>
@@ -461,7 +461,7 @@ function PayOption({
   badge?: string;
 }) {
   return (
-    <label className={`flex cursor-pointer gap-3 rounded-lg border px-3 py-3 ${checked ? "border-[#14342f] bg-[#f4f7f2]" : ""}`}>
+    <label className={`flex cursor-pointer gap-3 rounded-lg border bg-white px-3 py-3 ${checked ? "border-[#14342f]" : ""}`}>
       <input type="radio" name="payment" className="mt-1" checked={checked} onChange={onSelect} />
       <span>
         <span className="flex flex-wrap items-center gap-2 font-medium">

@@ -10,7 +10,7 @@ export function CartOffers({
   subtotal,
   onAdd,
   onSwitch,
-  heading = "Add to this order",
+  heading = "Recommended for you",
   showHint = false,
 }: {
   bag: Record<string, number>;

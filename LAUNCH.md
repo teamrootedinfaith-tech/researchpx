@@ -47,7 +47,7 @@ Every other catalog size has a matching photograph. No extra sizes were in the u
 
 ## Pack pricing
 
-The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to change every pack. Pack total is the single-vial price times the vial count, times one minus `off`, rounded to the cent. Kisspeptin-10 and CJC-1295 (No DAC) stay unpriced, so they have no packs.
+The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to change every pack. The raw total is the single-vial price times the vial count, times one minus `off`. `retailPackPrice` then floors that to a whole dollar, so the charged price is never higher than the raw discount and never higher than buying the vials one at a time. A raw total that is already a whole dollar stays there. GHK-Cu 50 mg, two vials, stays $64. Kisspeptin-10 and CJC-1295 (No DAC) stay unpriced, so they have no packs.
 
 | Vials | Off the single-vial price |
 | --- | --- |
@@ -58,45 +58,45 @@ The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to ch
 
 | Product | Size | 1 vial | 2 vials | 3 vials | Box of 10 |
 | --- | --- | --- | --- | --- | --- |
-| GHK-Cu | 50 mg | $34.00 | $64.00 | $90.75 | $302.50 |
-| BPC-157 | 10 mg | $45.00 | $84.71 | $120.11 | $400.37 |
-| BPC-157 | 5 mg | $35.00 | $65.88 | $93.42 | $311.40 |
-| MOTS-c | 10 mg | $48.00 | $90.35 | $128.12 | $427.06 |
-| GLOW | 70 mg | $89.00 | $167.53 | $237.55 | $791.84 |
-| KLOW | 80 mg | $85.00 | $160.00 | $226.88 | $756.25 |
-| Wolverine | 10 mg | $57.00 | $107.29 | $152.14 | $507.13 |
-| Wolverine | 20 mg | $90.00 | $169.41 | $240.22 | $800.74 |
-| AOD-9604 | 5 mg | $45.00 | $84.71 | $120.11 | $400.37 |
-| Bacteriostatic Water | 3 mL | $10.00 | $18.82 | $26.69 | $88.97 |
-| Bacteriostatic Water | 10 mL | $15.00 | $28.24 | $40.04 | $133.46 |
-| Cagri/Sema Blend | 5 mg / 5 mg | $64.00 | $120.47 | $170.82 | $569.41 |
-| Cagrilitide | 5 mg | $50.00 | $94.12 | $133.46 | $444.85 |
-| CJC-1295 (No DAC) / Ipamorelin | 5 mg / 5 mg | $65.00 | $122.35 | $173.49 | $578.31 |
-| CJC-1295 with DAC | 5 mg | $55.00 | $103.53 | $146.80 | $489.34 |
+| GHK-Cu | 50 mg | $34 | $64 | $90 | $302 |
+| BPC-157 | 10 mg | $45 | $84 | $120 | $400 |
+| BPC-157 | 5 mg | $35 | $65 | $93 | $311 |
+| MOTS-c | 10 mg | $48 | $90 | $128 | $427 |
+| GLOW | 70 mg | $89 | $167 | $237 | $791 |
+| KLOW | 80 mg | $85 | $160 | $226 | $756 |
+| Wolverine | 10 mg | $57 | $107 | $152 | $507 |
+| Wolverine | 20 mg | $90 | $169 | $240 | $800 |
+| AOD-9604 | 5 mg | $45 | $84 | $120 | $400 |
+| Bacteriostatic Water | 3 mL | $10 | $18 | $26 | $88 |
+| Bacteriostatic Water | 10 mL | $15 | $28 | $40 | $133 |
+| Cagri/Sema Blend | 5 mg / 5 mg | $64 | $120 | $170 | $569 |
+| Cagrilitide | 5 mg | $50 | $94 | $133 | $444 |
+| CJC-1295 (No DAC) / Ipamorelin | 5 mg / 5 mg | $65 | $122 | $173 | $578 |
+| CJC-1295 with DAC | 5 mg | $55 | $103 | $146 | $489 |
 | CJC-1295 (No DAC) | 5 mg | — | — | — | — |
-| DSIP | 5 mg | $35.00 | $65.88 | $93.42 | $311.40 |
-| Epithalon | 10 mg | $35.00 | $65.88 | $93.42 | $311.40 |
-| IGF1-LR3 | 1 mg | $70.00 | $131.76 | $186.84 | $622.79 |
-| Ipamorelin | 5 mg | $34.00 | $64.00 | $90.75 | $302.50 |
-| KPV | 10 mg | $50.00 | $94.12 | $133.46 | $444.85 |
+| DSIP | 5 mg | $35 | $65 | $93 | $311 |
+| Epithalon | 10 mg | $35 | $65 | $93 | $311 |
+| IGF1-LR3 | 1 mg | $70 | $131 | $186 | $622 |
+| Ipamorelin | 5 mg | $34 | $64 | $90 | $302 |
+| KPV | 10 mg | $50 | $94 | $133 | $444 |
 | Kisspeptin-10 | 10 mg | — | — | — | — |
-| Melanotan 2 | 10 mg | $40.00 | $75.29 | $106.76 | $355.88 |
-| NAD+ | 500 mg | $60.00 | $112.94 | $160.15 | $533.82 |
-| Oxytocin | 5 mg | $42.00 | $79.06 | $112.10 | $373.68 |
-| PT-141 | 10 mg | $50.00 | $94.12 | $133.46 | $444.85 |
-| Retatrutide | 10 mg | $75.00 | $141.18 | $200.18 | $667.28 |
-| Retatrutide | 30 mg | $155.00 | $291.76 | $413.71 | $1,379.04 |
-| Selank | 5 mg | $25.00 | $47.06 | $66.73 | $222.43 |
-| Semaglutide | 5 mg | $38.00 | $71.53 | $101.43 | $338.09 |
-| Semaglutide | 10 mg | $55.00 | $103.53 | $146.80 | $489.34 |
-| Semax | 30 mg | $62.00 | $116.71 | $165.49 | $551.62 |
-| Sermorelin | 5 mg | $35.00 | $65.88 | $93.42 | $311.40 |
-| SS-31 | 10 mg | $50.00 | $94.12 | $133.46 | $444.85 |
-| TA-1 | 10 mg | $80.00 | $150.59 | $213.53 | $711.76 |
-| TB-500 | 10 mg | $40.00 | $75.29 | $106.76 | $355.88 |
-| Tesamorelin | 10 mg | $65.00 | $122.35 | $173.49 | $578.31 |
-| Tirzepatide | 10 mg | $65.00 | $122.35 | $173.49 | $578.31 |
-| Tirzepatide | 30 mg | $120.00 | $225.88 | $320.29 | $1,067.65 |
+| Melanotan 2 | 10 mg | $40 | $75 | $106 | $355 |
+| NAD+ | 500 mg | $60 | $112 | $160 | $533 |
+| Oxytocin | 5 mg | $42 | $79 | $112 | $373 |
+| PT-141 | 10 mg | $50 | $94 | $133 | $444 |
+| Retatrutide | 10 mg | $75 | $141 | $200 | $667 |
+| Retatrutide | 30 mg | $155 | $291 | $413 | $1,379 |
+| Selank | 5 mg | $25 | $47 | $66 | $222 |
+| Semaglutide | 5 mg | $38 | $71 | $101 | $338 |
+| Semaglutide | 10 mg | $55 | $103 | $146 | $489 |
+| Semax | 30 mg | $62 | $116 | $165 | $551 |
+| Sermorelin | 5 mg | $35 | $65 | $93 | $311 |
+| SS-31 | 10 mg | $50 | $94 | $133 | $444 |
+| TA-1 | 10 mg | $80 | $150 | $213 | $711 |
+| TB-500 | 10 mg | $40 | $75 | $106 | $355 |
+| Tesamorelin | 10 mg | $65 | $122 | $173 | $578 |
+| Tirzepatide | 10 mg | $65 | $122 | $173 | $578 |
+| Tirzepatide | 30 mg | $120 | $225 | $320 | $1,067 |
 
 ## Purchase flow
 

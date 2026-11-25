@@ -19,7 +19,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
     <article className="flex flex-col overflow-hidden rounded-xl border bg-card">
       <Link
         href={`/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}`}
-        className="grid place-items-center border-b bg-[radial-gradient(ellipse_at_center,#fff_2%,#eef2eb_90%)]"
+        className="grid place-items-center border-b bg-white"
       >
         <img
           src={option.image}

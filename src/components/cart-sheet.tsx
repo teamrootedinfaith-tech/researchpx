@@ -95,7 +95,7 @@ export function CartSheet() {
         <div className="border-t px-5 py-4">
           {lines.length > 0 && (
             <div className="mb-3">
-              <div className="h-2 overflow-hidden rounded-full bg-[#e4ebe4]">
+              <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
                 <div
                   className="h-full bg-[#14342f]"
                   style={{ width: `${Math.min(100, (subtotal / freeShippingThreshold) * 100)}%` }}
