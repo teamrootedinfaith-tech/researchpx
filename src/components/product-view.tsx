@@ -8,7 +8,8 @@ import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
-import { moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
+import { KitThumb, PackVisual } from "@/components/pack-visual";
+import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import Link from "next/link";
@@ -31,6 +32,22 @@ export function ProductView({ product }: { product: Product }) {
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "bacteriostatic-water");
+  const singleTier = tiers.find((item) => vialCount(item.pack) === 1);
+  const vialPhoto = singleTier?.image;
+  const countTiers = tiers.filter((item) => {
+    const vials = vialCount(item.pack);
+    return vials >= 1 && vials <= 3;
+  });
+  const box = tiers.find((item) => vialCount(item.pack) === 10);
+
+  function tierQuote(item: (typeof tiers)[number]) {
+    if (singleTier?.price == null || item.price == null) return null;
+    const vials = vialCount(item.pack);
+    const compare = singleTier.price * vials;
+    const saved = compare - item.price;
+    if (saved <= 0.009) return { compare, saved: 0, percent: 0 };
+    return { compare, saved, percent: Math.round((saved / compare) * 100) };
+  }
 
   function choose(nextSku: string) {
     setQuantity(1);
@@ -52,214 +69,155 @@ export function ProductView({ product }: { product: Product }) {
         <span className="text-foreground">{product.name}</span>
       </nav>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
         <div>
-          <div
-            className="relative isolate grid aspect-square place-items-center overflow-hidden rounded-[1.4rem] border bg-white"
-          >
+          <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl border bg-white">
             <BottleImage
               src={option.image}
               alt={
                 comingSoon
-                  ? `${product.name}, ${option.size}. Bottle photograph coming soon.`
-                  : `${product.name}, ${option.size}, ${option.pack}`
+                  ? `${product.name}, ${option.size}. Bottle photo coming soon.`
+                  : `${product.name}, ${option.size}`
               }
-              sizes="(max-width: 768px) 340px, 520px"
+              sizes="(max-width: 768px) 340px, 480px"
               priority
-              className={`relative z-10 w-[86%] object-contain ${closeup && !comingSoon ? "scale-[1.55]" : ""}`}
+              className={`w-[78%] object-contain ${closeup && !comingSoon ? "scale-150" : ""}`}
             />
           </div>
           {!comingSoon && (
-          <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Product gallery">
-            <button
-              type="button"
-              aria-pressed={!closeup}
-              onClick={() => setCloseup(false)}
-              className={`rounded-full px-4 py-1.5 text-sm ${!closeup ? "bg-neutral-100 ring-1 ring-neutral-300" : ""}`}
-            >
-              Vial view
-            </button>
-            <button
-              type="button"
-              aria-pressed={closeup}
-              onClick={() => setCloseup(true)}
-              className={`rounded-full px-4 py-1.5 text-sm ${closeup ? "bg-neutral-100 ring-1 ring-neutral-300" : ""}`}
-            >
-              Label detail
-            </button>
-          </div>
+            <div className="mt-3 flex justify-center gap-2">
+              <button type="button" className="h-11 rounded-full px-4 text-sm" aria-pressed={!closeup} onClick={() => setCloseup(false)}>
+                Vial
+              </button>
+              <button type="button" className="h-11 rounded-full px-4 text-sm" aria-pressed={closeup} onClick={() => setCloseup(true)}>
+                Label
+              </button>
+            </div>
           )}
-          <p className="mt-3 text-center text-sm text-muted-foreground">
-            {comingSoon
-              ? "Bottle photo coming soon."
-              : "The label is not the COA."}{" "}
-            {lotReports.length
-              ? "Open the COA tab and match the lot to the vial."
-              : "No COA is posted for this size."}
-          </p>
         </div>
 
-        <div className="lg:sticky lg:top-28">
+        <div>
           <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a] uppercase">{product.group}</p>
-          <p className="mt-2 font-mono text-sm text-[#4d705b]">{product.kind}</p>
-          <h1 className="mt-2 text-4xl tracking-[-0.05em] text-balance sm:text-6xl">{product.name}</h1>
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            {option.price == null ? (
-              <span className="text-2xl font-semibold">Price to be confirmed</span>
-            ) : (
-              <>
-                <span className="text-4xl font-semibold tabular-nums">{moneyExact(option.price)}</span>
-                <span className="text-[#4d6558]">
-                  {count > 1 ? `${moneyExact(option.price / count)} per vial` : "per vial"}
-                </span>
-              </>
+          <h1 className="mt-1 text-4xl tracking-[-0.05em] text-balance sm:text-5xl">{product.name}</h1>
+          <p className="mt-3 text-4xl font-semibold tabular-nums">
+            {option.price == null ? "Price to be confirmed" : moneyExact(option.price)}
+            {option.price != null && count > 1 && (
+              <span className="ml-2 text-base font-normal text-[#4d6558]">{moneyExact(option.price / count)} / vial</span>
             )}
           </p>
-          <p className="mt-4 max-w-xl leading-relaxed">{product.overview}</p>
-
-          <ul className="mt-5 grid grid-cols-2 gap-2 text-sm">
-            {[
-              ["Research use", "RUO only"],
-              ["COA", lotReports.length ? "On file" : "Not posted"],
-              ["Age", "18+"],
-              ["Pack", option.pack],
-            ].map(([label, value]) => (
-              <li key={label} className="rounded-xl border bg-white px-3 py-2">
-                <p className="text-[0.68rem] tracking-[0.14em] text-[#1a5c3a] uppercase">{label}</p>
-                <p className="mt-1 font-medium">{value}</p>
-              </li>
-            ))}
-          </ul>
 
           {sizes.length > 1 && (
-            <fieldset className="mt-6 border-t pt-4">
-              <legend className="text-sm font-medium">Vial size</legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {sizes.map((size) => {
-                  const match = options.find((item) => item.size === size && vialCount(item.pack) === 1) ?? options.find((item) => item.size === size);
-                  const current = option.size === size;
-                  return (
-                    <button
-                      key={size}
-                      type="button"
-                      aria-pressed={current}
-                      onClick={() => match && choose(match.sku)}
-                      className={`rounded-full border px-4 py-2 text-sm ${current ? "border-[#14342f] bg-[#14342f] text-white" : "bg-white"}`}
-                    >
-                      {size}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Vial size">
+              {sizes.map((size) => {
+                const match = options.find((item) => item.size === size && vialCount(item.pack) === 1);
+                const current = option.size === size;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={current}
+                    onClick={() => match && choose(match.sku)}
+                    className={`h-11 rounded-full border px-4 text-sm ${current ? "border-[#14342f] bg-[#14342f] text-white" : "bg-white"}`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
+            </div>
           )}
 
-          {tiers.length > 0 && (
-            <fieldset className="mt-4">
-              <legend className="text-sm font-medium">Pack</legend>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {tiers.map((item) => {
+          <div className="mt-4 flex gap-2">
+            {option.price == null ? (
+              <Button className="h-12 flex-1" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
+                Ask for price
+              </Button>
+            ) : (
+              <>
+                <div className="flex h-12 items-center rounded-lg border bg-white">
+                  <button type="button" className="h-12 w-12 text-lg" aria-label="Decrease quantity" disabled={quantity === 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
+                  <output className="min-w-6 text-center tabular-nums" aria-live="polite">{quantity}</output>
+                  <button type="button" className="h-12 w-12 text-lg" aria-label="Increase quantity" disabled={quantity === 99} onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
+                </div>
+                <Button type="button" className="h-12 flex-1 text-base" onClick={() => requestAdd(option.sku, quantity)}>
+                  Add to cart {moneyExact(quantity * option.price)}
+                </Button>
+              </>
+            )}
+          </div>
+
+          {countTiers.length > 0 && vialPhoto && (
+            <div className="mt-5">
+              <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">MORE VIALS — TAP TO ADD</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {countTiers.map((item) => {
+                  const vials = vialCount(item.pack) as 1 | 2 | 3;
+                  const quote = tierQuote(item);
                   const current = item.sku === option.sku;
-                  const vials = vialCount(item.pack);
-                  const single = tiers.find((entry) => vialCount(entry.pack) === 1);
-                  const compare = single?.price != null ? single.price * vials : null;
-                  const saved = compare != null && item.price != null ? compare - item.price : 0;
                   return (
                     <button
                       key={item.sku}
                       type="button"
                       aria-pressed={current}
                       onClick={() => choose(item.sku)}
-                      className={`grid rounded-2xl border px-3 py-3 text-left ${
-                        current ? "border-[#14342f] bg-[#e7f0e4] ring-1 ring-[#14342f]" : "bg-white"
-                      }`}
+                      className={`min-h-11 rounded-xl border bg-[#f6f6f6] px-2 py-3 text-center ${current ? "border-[#14342f] ring-1 ring-[#14342f]" : "border-transparent"}`}
                     >
-                      <span className="font-semibold">{item.pack}</span>
-                      <span className="mt-1 text-sm tabular-nums">
-                        {moneyExact(item.price ?? 0)}
-                        {vials > 1 ? <span className="text-[#4d6558]"> · {moneyExact((item.price ?? 0) / vials)}/vial</span> : null}
-                      </span>
-                      {saved > 0.009 && compare != null ? (
-                        <span className="mt-1 text-xs text-[#1a5c3a]">
-                          <span className="text-[#4d6558] line-through">{moneyExact(compare)}</span>
-                          {` · Save ${moneyExact(saved)}`}
-                        </span>
+                      <PackVisual src={vialPhoto} alt="" count={vials} />
+                      <span className="mt-2 block text-sm">{item.pack}</span>
+                      <span className="mt-1 block font-semibold tabular-nums">{moneyExact(item.price ?? 0)}</span>
+                      {quote && quote.saved > 0 ? (
+                        <>
+                          <span className="block text-xs text-[#4d6558] line-through">{moneyExact(quote.compare)}</span>
+                          <span className="block text-xs text-[#4d6558]">{moneyExact((item.price ?? 0) / vials)} / vial</span>
+                          <span className="mt-1 inline-block rounded bg-[#e5f2e8] px-2 py-0.5 text-xs font-medium text-[#1a5c3a]">Save {quote.percent}%</span>
+                        </>
                       ) : (
-                        <span className="mt-1 text-xs text-[#4d6558]">Single vial</span>
+                        <span className="block text-xs text-[#4d6558]">{moneyExact(item.price ?? 0)} / vial</span>
                       )}
                     </button>
                   );
                 })}
               </div>
-            </fieldset>
-          )}
-
-          <div className="mt-5 flex gap-2">
-            {option.price == null ? (
-              <Button
-                className="h-12 flex-1 px-4 text-base"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(
-                      `${product.name} · ${option.size} · ${option.pack}`,
-                    )}#inquiry`}
-                  />
-                }
-              >
-                Ask for price
-              </Button>
-            ) : (
-              <>
-                <div className="flex items-center rounded-xl border bg-white">
-                  <button
-                    type="button"
-                    className="px-3 py-3 text-lg disabled:opacity-35"
-                    aria-label="Decrease quantity"
-                    disabled={quantity === 1}
-                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  >
-                    −
+              {box && box.price != null && (
+                <div className={`mt-2 flex items-center gap-3 rounded-xl bg-[#14342f] p-3 text-white ${option.sku === box.sku ? "ring-2 ring-[#1a5c3a] ring-offset-2" : ""}`}>
+                  <button type="button" className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left" aria-pressed={option.sku === box.sku} onClick={() => choose(box.sku)}>
+                    <KitThumb src={vialPhoto} alt="" />
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-2 font-semibold">
+                        Box of 10
+                        <span className="rounded bg-white px-1.5 py-0.5 text-[10px] tracking-wide text-[#14342f]">CASE PRICE</span>
+                      </span>
+                      <span className="mt-0.5 block text-sm text-white/75">10 vials · {moneyExact(box.price / 10)} / vial</span>
+                    </span>
+                    <span className="ml-auto text-right">
+                      <span className="block text-xl font-semibold tabular-nums">{moneyExact(box.price)}</span>
+                      {tierQuote(box) && <span className="block text-sm text-white/60 line-through">{moneyExact(tierQuote(box)!.compare)}</span>}
+                    </span>
                   </button>
-                  <output className="min-w-6 text-center tabular-nums" aria-live="polite">
-                    {quantity}
-                  </output>
-                  <button
-                    type="button"
-                    className="px-3 py-3 text-lg disabled:opacity-35"
-                    aria-label="Increase quantity"
-                    disabled={quantity === 99}
-                    onClick={() => setQuantity((value) => Math.min(99, value + 1))}
-                  >
+                  <button type="button" className="grid size-11 shrink-0 place-items-center rounded-md border border-white/50 text-2xl" aria-label={`Add box of 10, ${product.name} ${box.size}`} onClick={() => requestAdd(box.sku, 1)}>
                     +
                   </button>
                 </div>
-                <Button type="button" className="h-12 flex-1 px-4 text-base" onClick={() => requestAdd(option.sku, quantity)}>
-                  Add to cart · {moneyExact(quantity * option.price)}
-                </Button>
-              </>
-            )}
-          </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Research use only. Not for human or veterinary use. No dosing on this page.
-          </p>
-          <p className="mt-3 text-sm">
-            <Link href="/shipping/" className="underline underline-offset-4">
-              Shipping and returns
-            </Link>
-            <span className="text-muted-foreground"> — rates and the return window are not published. Tracking uses the carrier on a confirmation.</span>
-          </p>
-          <Link
-            href={`/help/?topic=${encodeURIComponent("Lot documentation")}&ref=${encodeURIComponent(
-              `${product.name} · ${option.size} · ${option.pack}`,
-            )}#inquiry`}
-            className="mt-4 flex items-center justify-between gap-3 border-t py-4 text-sm"
-          >
-            <span className="font-medium">Lot documentation</span>
-            <span className="underline underline-offset-4">Prepare a COA request</span>
-          </Link>
+              )}
+            </div>
+          )}
+
+          <p className="mt-4 text-sm text-[#3e574c]">Bank transfer or crypto: 8% off merchandise. Shipping is not discounted.</p>
+          <p className="mt-1 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use.</p>
         </div>
       </div>
+
+      <dl className="mt-6 grid grid-cols-3 border-y text-sm">
+        {[
+          ["Form", materialForm(product)],
+          ["Size", option.size],
+          ["COA lot", lotReports.length === 1 ? lotReports[0].lot : lotReports.length > 1 ? "Lots on file" : "Not posted"],
+        ].map(([label, value]) => (
+          <div key={label} className="px-2 py-3 sm:px-4">
+            <dt className="text-[0.68rem] tracking-[0.14em] text-[#1a5c3a] uppercase">{label}</dt>
+            <dd className="mt-1 font-medium break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <ProductDossier product={product} option={option} />
 

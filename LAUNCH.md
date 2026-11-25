@@ -45,6 +45,10 @@ Still missing a real bottle photograph:
 
 Every other catalog size has a matching photograph. No extra sizes were in the upload.
 
+## Box-of-10 photo
+
+The product page shows a ResearchPX kit graphic next to the real vial for the box of 10. That graphic is a placeholder. It is not a photograph of a shipping box. Replace it when a real box photo exists.
+
 ## Pack pricing
 
 The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to change every pack. The raw total is the single-vial price times the vial count, times one minus `off`. `retailPackPrice` then floors that to a whole dollar, so the charged price is never higher than the raw discount and never higher than buying the vials one at a time. A raw total that is already a whole dollar stays there. GHK-Cu 50 mg, two vials, stays $64. Kisspeptin-10 and CJC-1295 (No DAC) stay unpriced, so they have no packs.
