@@ -9,27 +9,16 @@ const vials = [
   { src: "/images/hero/GHK-Cu_50mg.webp", name: "GHK-Cu", className: "left-1/2 z-10 h-full -translate-x-1/2", float: "home-float-fast" },
 ];
 
-const ticker = [
-  "GHK-Cu",
-  "BPC-157",
-  "Tirzepatide",
-  "Wolverine",
-  "Third-party COA",
-  "Research only",
-  "Secure checkout",
-  "Discreet packs",
-  "GLOW",
-  "NAD+",
-  "TB-500",
-  "Retatrutide",
-];
+const products = ["GHK-Cu", "BPC-157", "Tirzepatide", "Wolverine", "GLOW", "NAD+", "TB-500", "Retatrutide"];
 
 const trust = [
   { label: "Third-party COA", icon: "coa" },
-  { label: "Research only", icon: "flask" },
   { label: "Secure checkout", icon: "lock" },
   { label: "Discreet packs", icon: "box" },
+  { label: "Research use only", icon: "flask" },
 ] as const;
+
+const ticker = products.flatMap((name, index) => [name, trust[index % trust.length]]);
 
 const steps = [
   ["01", "The lot is public.", "Every posted lot carries a third-party COA. Match the compound and the lot number to the vial."],
@@ -66,7 +55,7 @@ function TrustIcon({ name }: { name: (typeof trust)[number]["icon"] }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   if (name === "coa") {
     return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
         <path {...common} d="M7 3.5h7.5L19 8v12.5H7z" />
         <path {...common} d="M14 3.5V8h5M9 13.5l1.8 1.8L15 11" />
       </svg>
@@ -74,21 +63,21 @@ function TrustIcon({ name }: { name: (typeof trust)[number]["icon"] }) {
   }
   if (name === "flask") {
     return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
         <path {...common} d="M9 3h6M10 3v6.2L5.8 18a3.2 3.2 0 0 0 2.8 4.5h6.8a3.2 3.2 0 0 0 2.8-4.5L14 9.2V3" />
       </svg>
     );
   }
   if (name === "lock") {
     return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
         <rect {...common} x="5" y="10.5" width="14" height="9.5" rx="1.5" />
         <path {...common} d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
       <path {...common} d="M3.5 8.5 12 4l8.5 4.5L12 13z" />
       <path {...common} d="M3.5 8.5V16L12 20.5 20.5 16V8.5" />
     </svg>
@@ -152,27 +141,25 @@ export default function HomePage() {
       </section>
 
       <div className="home-marquee bg-[#0e2420] py-3 text-sm font-semibold tracking-wide text-white">
-        <p className="sr-only">{ticker.join(". ")}</p>
+        <p className="sr-only">{ticker.map((item) => (typeof item === "string" ? item : item.label)).join(". ")}</p>
         <div className="home-marquee-track" aria-hidden="true">
           {[...ticker, ...ticker].map((item, index) => (
-            <span key={`${item}-${index}`} className="px-4 whitespace-nowrap">
-              {item}
-              <span className="px-4 text-[#438362]">/</span>
+            <span key={index} className="inline-flex items-center gap-2 px-4 whitespace-nowrap">
+              {typeof item === "string" ? (
+                item
+              ) : (
+                <>
+                  <span className="text-[#8fbfa4]">
+                    <TrustIcon name={item.icon} />
+                  </span>
+                  {item.label}
+                </>
+              )}
+              <span className="pl-4 text-[#438362]">/</span>
             </span>
           ))}
         </div>
       </div>
-
-      <ul className="mx-auto grid w-full max-w-[1200px] grid-cols-2 sm:grid-cols-4">
-        {trust.map((item) => (
-          <li key={item.label} className="flex min-h-14 items-center gap-2 border-[#d8ded5] px-3 py-3 text-sm font-semibold max-sm:odd:border-r max-sm:[&:nth-child(-n+2)]:border-b sm:border-r sm:last:border-r-0">
-            <span className="text-[#184a3c]">
-              <TrustIcon name={item.icon} />
-            </span>
-            {item.label}
-          </li>
-        ))}
-      </ul>
 
       <section className="home-rise mx-auto w-full max-w-[1200px] min-w-0 overflow-x-clip px-4 py-8 sm:px-8 sm:py-14" aria-labelledby="best-sellers">
         <div className="mb-4 flex items-end justify-between gap-3">
