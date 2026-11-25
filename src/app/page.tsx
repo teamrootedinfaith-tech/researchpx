@@ -20,6 +20,36 @@ const trust = [
 
 const ticker = products.flatMap((name, index) => [name, trust[index % trust.length]]);
 
+const standards = [
+  {
+    eyebrow: "Third-party COA",
+    title: "Every posted lot.",
+    body: "A third-party certificate names the compound, lot, laboratory, date, and tests.",
+    href: "/documents/",
+    link: "See the COAs",
+    src: "/images/hero/GHK-Cu_50mg.webp",
+    alt: "GHK-Cu research vial",
+  },
+  {
+    eyebrow: "Packed to order",
+    title: "Sealed and discreet.",
+    body: "Packed for that shipment. Tracking follows the carrier named on the confirmation.",
+    href: "/shipping/",
+    link: "Shipping details",
+    src: "/images/hero/BPC-157_10mg.webp",
+    alt: "BPC-157 research vial",
+  },
+  {
+    eyebrow: "Lot on file",
+    title: "Trace the vial.",
+    body: "Match the lot on the label to the certificate. The label is not the file.",
+    href: "/documents/",
+    link: "Open the lots",
+    src: "/images/hero/Tirzepatide_30mg.webp",
+    alt: "Tirzepatide research vial",
+  },
+];
+
 const steps = [
   ["01", "The lot is public.", "Every posted lot carries a third-party COA. Match the compound and the lot number to the vial."],
   ["02", "Packed for the order.", "Those vials. That shipment. Packed when the order is placed."],
@@ -171,6 +201,67 @@ export default function HomePage() {
           </Link>
         </div>
         <FeaturedGrid />
+      </section>
+
+      <section className="bg-[#070f0d] text-white" aria-labelledby="standard">
+        <div className="mx-auto w-full max-w-[1200px] px-4 py-12 sm:px-8 sm:py-16">
+          <p className="text-center font-mono text-[0.68rem] font-medium tracking-[0.18em] text-[#8fbfa4]">THE RESEARCHPX STANDARD</p>
+          <h2 id="standard" className="mx-auto mt-3 max-w-[16ch] text-center text-[clamp(2rem,4.4vw,3.4rem)] font-[750] tracking-[-0.06em]">
+            Built different. Proven on paper.
+          </h2>
+          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+            {standards.map((card) => (
+              <article key={card.title} className="relative flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-[9px] border border-white/15 p-6 sm:min-h-[32rem]">
+                <img
+                  src={card.src}
+                  alt=""
+                  width={235}
+                  height={520}
+                  loading="lazy"
+                  decoding="async"
+                  className="pointer-events-none absolute top-4 left-1/2 h-[58%] w-auto -translate-x-1/2 object-contain"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_24%,rgb(67_131_98/0.5),transparent_54%)]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_30%,rgb(7_15_13/0.72)_78%)]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#070f0d] via-[#070f0d]/88 to-transparent" aria-hidden="true" />
+                <div className="relative">
+                  <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4] uppercase">{card.eyebrow}</p>
+                  <h3 className="mt-2 text-[1.7rem] font-[750] tracking-[-0.045em]">{card.title}</h3>
+                  <p className="mt-2 max-w-[32ch] text-sm leading-snug text-white/80">{card.body}</p>
+                  <Link href={card.href} className="mt-4 inline-flex min-h-11 items-center text-xs font-semibold tracking-[0.14em] uppercase underline underline-offset-4">
+                    {card.link} <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="mt-4 grid overflow-hidden rounded-[9px] border border-white/15 lg:mt-6 lg:grid-cols-2">
+            <div className="relative flex min-h-[220px] items-end justify-center bg-[#10241f] py-6">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgb(67_131_98/0.45),transparent_58%)]" aria-hidden="true" />
+              <img
+                src="/images/hero/GHK-Cu_50mg.webp"
+                alt="GHK-Cu research vial"
+                width={235}
+                height={520}
+                loading="lazy"
+                decoding="async"
+                className="relative h-52 w-auto object-contain drop-shadow-[0_18px_16px_rgb(0_0_0/0.55)] sm:h-72"
+              />
+            </div>
+            <div className="flex flex-col justify-center px-6 py-8 sm:px-10">
+              <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4]">WHY RESEARCHPX</p>
+              <h3 className="mt-3 text-[clamp(1.6rem,3vw,2.35rem)] leading-[1.05] font-[750] tracking-[-0.04em] uppercase">
+                Documented lot by lot.
+              </h3>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80">
+                Posted lots carry a third-party COA. Each order is packed to order, sealed, and discreet. Research use only. 21+.
+              </p>
+              <Link href="/catalog/" className="mt-5 inline-flex h-12 w-fit items-center rounded-[6px] bg-white px-5 font-semibold text-[#14342f]">
+                Shop the catalog
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="home-rise bg-[#14342f] text-white" aria-labelledby="shop-type">
