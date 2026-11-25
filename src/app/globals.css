@@ -176,6 +176,69 @@
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .home-marquee {
+    overflow: visible;
+  }
+  .home-marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+    max-width: 100%;
+  }
 }
+
+@keyframes home-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-12px); }
+}
+
+@keyframes home-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes home-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.home-hero-glow {
+  background:
+    radial-gradient(ellipse at 72% 42%, rgb(67 131 98 / 0.55), transparent 52%),
+    radial-gradient(ellipse at 18% 100%, rgb(67 131 98 / 0.22), transparent 46%);
+}
+
+.home-float {
+  animation: home-float 5.6s ease-in-out infinite alternate;
+}
+
+.home-float-slow { animation-duration: 7.2s; }
+.home-float-fast { animation-duration: 4.6s; }
+
+.home-rise {
+  animation: home-rise 0.7s ease both;
+}
+
+.home-lift {
+  transition: transform 0.35s ease;
+}
+
+.home-lift:hover {
+  transform: translateY(-6px);
+}
+
+.home-marquee {
+  overflow: hidden;
+  contain: paint;
+}
+
+.home-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: home-marquee 32s linear infinite;
+}
+
+.home-rise:nth-child(3) { animation-delay: 0.05s; }
+.home-rise:nth-child(4) { animation-delay: 0.08s; }
