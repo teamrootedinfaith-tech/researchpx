@@ -7,17 +7,20 @@ import { citationHref, factsFor, type Citation } from "@/data/facts";
 import { componentNote, composition, materialForm } from "@/lib/catalog";
 import { CertificateCard } from "@/components/certificate-card";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, type ReactNode } from "react";
 
-const tabs = ["Overview", "Chemistry", "Research", "Documents", "Questions"] as const;
-const tabLabel: Record<(typeof tabs)[number], string> = {
-  Overview: "Overview",
-  Chemistry: "Chemistry",
-  Research: "Research",
-  Documents: "COA",
-  Questions: "FAQ",
-};
-type Tab = (typeof tabs)[number];
+function Accordion({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="group border-b border-[#d8ded5]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span aria-hidden="true" className="text-[#48745e] group-open:hidden">+</span>
+        <span aria-hidden="true" className="hidden text-[#48745e] group-open:inline">–</span>
+      </summary>
+      <div className="pb-5">{children}</div>
+    </details>
+  );
+}
 
 function CitationList({ citations }: { citations: Citation[] }) {
   if (citations.length === 0) {
@@ -55,7 +58,6 @@ function CitationList({ citations }: { citations: Citation[] }) {
 
 export function ProductDossier({ product, option }: { product: Product; option: Product["options"][number] }) {
   const facts = factsFor(product.slug);
-  const [tab, setTab] = useState<Tab>("Overview");
   const baseId = useId();
   const rows = composition(product, option);
   const lotReports = certificatesForSku(option.sku).length
@@ -65,54 +67,10 @@ export function ProductDossier({ product, option }: { product: Product; option: 
   if (!facts) return null;
 
   return (
-    <section className="mt-10" aria-labelledby={`${baseId}-dossier`}>
-      <div className="rounded-[9px] bg-[#14342f] px-5 py-7 text-white sm:px-8">
-        <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4]">THE FILE</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-          <h2 id={`${baseId}-dossier`} className="text-[clamp(1.8rem,4vw,2.8rem)] font-[750] tracking-[-0.05em]">
-            Read it before you order.
-          </h2>
-          <p className="font-mono text-sm text-white/70">{product.kind}</p>
-        </div>
-      </div>
-      <div className="mt-4 divide-y border-y md:hidden">
-        {tabs.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className="flex min-h-12 w-full items-center justify-between text-left font-medium"
-            aria-expanded={tab === item}
-            onClick={() => setTab(item)}
-          >
-            {tabLabel[item]}
-            <span aria-hidden="true">{tab === item ? "–" : "+"}</span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-5 hidden gap-2 overflow-x-auto md:flex" role="tablist" aria-label="Compound dossier sections">
-        {tabs.map((item) => {
-          const selected = tab === item;
-          return (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              id={`${baseId}-${item}`}
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel`}
-              onClick={() => setTab(item)}
-              className={`inline-flex h-11 shrink-0 items-center rounded-[6px] px-4 text-sm font-semibold ${
-                selected ? "bg-[#184a3c] text-white" : "border border-[#cad3ca] bg-white"
-              }`}
-            >
-              {tabLabel[item]}
-            </button>
-          );
-        })}
-      </div>
-
-      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-${tab}`} className="mt-6" tabIndex={0}>
-        {tab === "Overview" && (
+    <section className="mt-2" aria-labelledby={`${baseId}-dossier`}>
+      <h2 id={`${baseId}-dossier`} className="sr-only">Read it before you order.</h2>
+      <div className="border-t border-[#d8ded5]">
+        <Accordion title="Overview" open>
           <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
             <div className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-2xl font-[750] tracking-[-0.04em]">The listing</h3>
@@ -133,9 +91,8 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               ))}
             </dl>
           </div>
-        )}
-
-        {tab === "Chemistry" && (
+        </Accordion>
+        <Accordion title="Chemistry">
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-2xl font-[750] tracking-[-0.04em]">Public identifiers</h3>
@@ -217,9 +174,8 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               )}
             </section>
           </div>
-        )}
-
-        {tab === "Research" && (
+        </Accordion>
+        <Accordion title="Research">
           <div className="rounded-2xl border bg-white p-5 md:p-6">
             <h3 className="text-2xl font-[750] tracking-[-0.04em]">Published literature</h3>
             <p className="mt-3 max-w-3xl leading-relaxed">{facts.researchLead}</p>
@@ -230,9 +186,8 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               <CitationList citations={facts.citations} />
             </div>
           </div>
-        )}
-
-        {tab === "Documents" && (
+        </Accordion>
+        <Accordion title="COA">
           <div className="grid gap-4">
             {lotReports.length === 0 ? (
               <section className="rounded-2xl border border-dashed bg-white p-5 md:p-6">
@@ -294,16 +249,15 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               </dl>
             </section>
           </div>
-        )}
-
-        {tab === "Questions" && (
+        </Accordion>
+        <Accordion title="Questions">
           <div className="divide-y rounded-2xl border bg-white px-5">
             {[
               ...facts.faqs,
               {
                 q: "Is a certificate of analysis available?",
                 a: lotReports.length
-                  ? "Yes, for this size. The Documents tab links the laboratory PDF and repeats the purity, lot, date, and tests printed on it."
+                  ? "Yes, for this size. The COA section links the laboratory PDF and repeats the lot, date, and tests printed on it."
                   : "Not for this size. A certificate for a different size is not treated as a match.",
               },
               {
@@ -331,7 +285,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               </details>
             ))}
           </div>
-        )}
+        </Accordion>
       </div>
     </section>
   );
