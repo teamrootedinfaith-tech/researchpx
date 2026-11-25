@@ -49,7 +49,7 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums">{money(match.option.price * quantity)}</p>
+                  <p className="font-medium tabular-nums">{money((match.option.price ?? 0) * quantity)}</p>
                 </li>
               );
             })}

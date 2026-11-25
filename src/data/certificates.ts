@@ -172,7 +172,9 @@ export const certificates: Certificate[] = [
     "productName": "Kisspeptin-10 10 mg",
     "lot": "903KIS010",
     "date": "2026-09-16",
-    "skus": [],
+    "skus": [
+      "Kisspeptin-10_10mg"
+    ],
     "lab": "Accumark Labs",
     "purity": "99.431",
     "puritySpec": "> 98.0%",
@@ -317,7 +319,9 @@ export const certificates: Certificate[] = [
     "productName": "CJC-1295 (No DAC) 5 mg",
     "lot": "1564328",
     "date": "2026-09-04",
-    "skus": [],
+    "skus": [
+      "CJC-1295_NoDAC_5mg"
+    ],
     "lab": "Accumark Labs",
     "purity": "99.775",
     "puritySpec": "> 98.0%",

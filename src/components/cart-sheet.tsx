@@ -71,7 +71,7 @@ export function CartSheet() {
                         </button>
                       </div>
                     </div>
-                    <p className="font-medium tabular-nums">{money(option.price * quantity)}</p>
+                    <p className="font-medium tabular-nums">{money((option.price ?? 0) * quantity)}</p>
                   </li>
                 );
               })}

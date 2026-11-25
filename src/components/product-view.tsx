@@ -95,10 +95,16 @@ export function ProductView({ product }: { product: Product }) {
           <p className="mt-2 font-mono text-sm text-[#4d705b]">{product.kind}</p>
           <h1 className="mt-2 text-5xl tracking-[-0.05em] text-balance sm:text-6xl">{product.name}</h1>
           <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-4xl font-semibold tabular-nums">{money(option.price)}</span>
-            <span className="text-[#4d6558]">
-              {count > 1 ? `${money(option.price / count)} per vial` : "per vial"}
-            </span>
+            {option.price == null ? (
+              <span className="text-2xl font-semibold">Price to be confirmed</span>
+            ) : (
+              <>
+                <span className="text-4xl font-semibold tabular-nums">{money(option.price)}</span>
+                <span className="text-[#4d6558]">
+                  {count > 1 ? `${money(option.price / count)} per vial` : "per vial"}
+                </span>
+              </>
+            )}
           </p>
           <p className="mt-4 max-w-xl leading-relaxed">{product.overview}</p>
 
@@ -134,8 +140,9 @@ export function ProductView({ product }: { product: Product }) {
                   >
                     <span className="font-semibold">{item.size}</span>
                     <span className="text-sm text-muted-foreground">
-                      {item.pack} · {money(item.price)}
-                      {vials > 1 ? ` · ${money(item.price / vials)} each` : ""}
+                      {item.pack}
+                      {item.price == null ? " · Price to be confirmed" : ` · ${money(item.price)}`}
+                      {item.price != null && vials > 1 ? ` · ${money(item.price / vials)} each` : ""}
                     </span>
                   </button>
                 );
@@ -144,32 +151,50 @@ export function ProductView({ product }: { product: Product }) {
           </fieldset>
 
           <div className="mt-5 flex gap-2">
-            <div className="flex items-center rounded-xl border bg-white">
-              <button
-                type="button"
-                className="px-3 py-3 text-lg disabled:opacity-35"
-                aria-label="Decrease quantity"
-                disabled={quantity === 1}
-                onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+            {option.price == null ? (
+              <Button
+                className="h-12 flex-1 px-4 text-base"
+                nativeButton={false}
+                render={
+                  <Link
+                    href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(
+                      `${product.name} · ${option.size} · ${option.pack}`,
+                    )}#inquiry`}
+                  />
+                }
               >
-                −
-              </button>
-              <output className="min-w-6 text-center tabular-nums" aria-live="polite">
-                {quantity}
-              </output>
-              <button
-                type="button"
-                className="px-3 py-3 text-lg disabled:opacity-35"
-                aria-label="Increase quantity"
-                disabled={quantity === 99}
-                onClick={() => setQuantity((value) => Math.min(99, value + 1))}
-              >
-                +
-              </button>
-            </div>
-            <Button type="button" className="h-12 flex-1 px-4 text-base" onClick={() => requestAdd(option.sku, quantity)}>
-              Add to bag · {money(quantity * option.price)}
-            </Button>
+                Ask about price
+              </Button>
+            ) : (
+              <>
+                <div className="flex items-center rounded-xl border bg-white">
+                  <button
+                    type="button"
+                    className="px-3 py-3 text-lg disabled:opacity-35"
+                    aria-label="Decrease quantity"
+                    disabled={quantity === 1}
+                    onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                  >
+                    −
+                  </button>
+                  <output className="min-w-6 text-center tabular-nums" aria-live="polite">
+                    {quantity}
+                  </output>
+                  <button
+                    type="button"
+                    className="px-3 py-3 text-lg disabled:opacity-35"
+                    aria-label="Increase quantity"
+                    disabled={quantity === 99}
+                    onClick={() => setQuantity((value) => Math.min(99, value + 1))}
+                  >
+                    +
+                  </button>
+                </div>
+                <Button type="button" className="h-12 flex-1 px-4 text-base" onClick={() => requestAdd(option.sku, quantity)}>
+                  Add to bag · {money(quantity * option.price)}
+                </Button>
+              </>
+            )}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
             For laboratory research only. Not for human or veterinary use, diagnosis, treatment, or personal consumption.
@@ -227,11 +252,27 @@ export function ProductView({ product }: { product: Product }) {
             <p className="truncate text-xs text-[#4d6558]">
               {option.size} · {option.pack}
             </p>
-            <p className="font-semibold tabular-nums">{money(option.price)}</p>
+            <p className="font-semibold tabular-nums">{option.price == null ? "Price to be confirmed" : money(option.price)}</p>
           </div>
-          <Button type="button" className="h-11 flex-1" onClick={() => requestAdd(option.sku, quantity)}>
-            Add to bag
-          </Button>
+          {option.price == null ? (
+            <Button
+              className="h-11 flex-1"
+              nativeButton={false}
+              render={
+                <Link
+                  href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(
+                    `${product.name} · ${option.size}`,
+                  )}#inquiry`}
+                />
+              }
+            >
+              Ask about price
+            </Button>
+          ) : (
+            <Button type="button" className="h-11 flex-1" onClick={() => requestAdd(option.sku, quantity)}>
+              Add to bag
+            </Button>
+          )}
         </div>
       </div>
     </article>

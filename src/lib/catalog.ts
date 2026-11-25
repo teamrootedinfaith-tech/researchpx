@@ -9,7 +9,8 @@ export function money(amount: number) {
 }
 
 export function lowestPrice(product: Product) {
-  return Math.min(...product.options.map((option) => option.price));
+  const prices = product.options.map((option) => option.price).filter((price): price is number => price != null);
+  return prices.length ? Math.min(...prices) : null;
 }
 
 export function vialCount(pack: string) {
@@ -60,10 +61,10 @@ export function sortCatalog(products: Product[], sort: SortKey) {
   const next = [...products];
   if (sort === "name") next.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "price-asc") {
-    next.sort((a, b) => lowestPrice(a) - lowestPrice(b) || a.name.localeCompare(b.name));
+    next.sort((a, b) => (lowestPrice(a) ?? Number.POSITIVE_INFINITY) - (lowestPrice(b) ?? Number.POSITIVE_INFINITY) || a.name.localeCompare(b.name));
   }
   if (sort === "price-desc") {
-    next.sort((a, b) => lowestPrice(b) - lowestPrice(a) || a.name.localeCompare(b.name));
+    next.sort((a, b) => (lowestPrice(b) ?? Number.NEGATIVE_INFINITY) - (lowestPrice(a) ?? Number.NEGATIVE_INFINITY) || a.name.localeCompare(b.name));
   }
   return next;
 }
@@ -92,7 +93,6 @@ export function composition(product: Product, option: Option): Array<[string, st
 
 const componentAliases: Record<string, string> = {
   "C-AMYLIN (supplier label: Cagrilitide)": "Cagrilitide",
-  "CJC-1295 (No DAC)": "Modified GRF (1–29)",
 };
 
 export function componentNote(component: string) {

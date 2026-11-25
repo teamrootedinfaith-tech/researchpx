@@ -5,7 +5,7 @@
 export const site = {
   name: "ResearchPX",
   domainLabel: "researchpx.com",
-  /** Public origin used for canonical URLs and Open Graph. Confirm this domain is yours. */
+  /** Public origin used for canonical URLs, Open Graph, and the sitemap. Confirmed by the owner. */
   url: "https://researchpx.com",
   /**
    * Leave empty until a real inbox exists.

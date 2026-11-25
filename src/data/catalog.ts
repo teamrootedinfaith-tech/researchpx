@@ -4,7 +4,8 @@ export type Option = {
   sku: string;
   size: string;
   pack: string;
-  price: number;
+  /** Null means the owner has not set a ResearchPX price. */
+  price: number | null;
   image: string;
 };
 
@@ -182,6 +183,25 @@ export const catalog: Product[] = [
     options: [{ sku: "CJC-1295_5mg", size: "5 mg", pack: "1 vial", price: 55, image: "/images/CJC-1295_5mg.webp" }],
   },
   {
+    name: "CJC-1295 (No DAC)",
+    slug: "cjc-1295-no-dac",
+    group: "Compounds",
+    kind: "Growth hormone-releasing factor analogue",
+    overview:
+      "This is the no-DAC form of CJC-1295, listed by the supplier as modified GRF (1–29). It is a separate vial from CJC-1295 with DAC and from the ipamorelin blend. A public formula was not substituted from the DAC record.",
+    components: ["CJC-1295 (No DAC)"],
+    keywords: ["modified grf", "no dac", "cjc"],
+    options: [
+      {
+        sku: "CJC-1295_NoDAC_5mg",
+        size: "5 mg",
+        pack: "1 vial",
+        price: null,
+        image: "/images/CJC-1295_No_DAC_5mg.webp",
+      },
+    ],
+  },
+  {
     name: "DSIP",
     slug: "dsip",
     group: "Compounds",
@@ -234,6 +254,25 @@ export const catalog: Product[] = [
     components: ["Lys‑Pro‑Val (KPV)"],
     keywords: ["lysine proline valine", "tripeptide"],
     options: [{ sku: "KPV_10mg", size: "10 mg", pack: "1 vial", price: 50, image: "/images/KPV_10mg.webp" }],
+  },
+  {
+    name: "Kisspeptin-10",
+    slug: "kisspeptin-10",
+    group: "Compounds",
+    kind: "Decapeptide",
+    overview:
+      "Kisspeptin-10 is the 10-residue peptide PubChem lists as human metastin 45–54. This 10 mg vial is a separate catalog entry. ResearchPX has not set a price for it.",
+    components: ["Kisspeptin-10"],
+    keywords: ["kp-10", "metastin", "kisspeptin"],
+    options: [
+      {
+        sku: "Kisspeptin-10_10mg",
+        size: "10 mg",
+        pack: "1 vial",
+        price: null,
+        image: "/images/Kisspeptin-10_10mg.webp",
+      },
+    ],
   },
   {
     name: "Melanotan 2",

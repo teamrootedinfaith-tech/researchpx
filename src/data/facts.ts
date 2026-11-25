@@ -229,7 +229,29 @@ export const facts: Record<string, ProductFacts> = {
     faqs: [
       {
         q: "Is this the no-DAC form?",
-        a: "No. This listing is CJC-1295 with DAC. The no-DAC material appears only as one component of a separate blend.",
+        a: "No. This listing is CJC-1295 with DAC. The no-DAC peptide has its own catalog page, and it is also one half of the ipamorelin blend.",
+      },
+    ],
+  },
+  "cjc-1295-no-dac": {
+    overview:
+      "This listing is CJC-1295 without the drug-affinity complex. The supplier certificate names it CJC-1295 (no DAC), and the catalog describes that form as modified GRF (1–29). PubChem’s CJC-1295 record is the maleimido derivative, so its formula and CAS are not used here.",
+    appearance: "A ResearchPX catalog illustration, not a photograph of the released lot. It names the compound and the 5 mg size and does not print a lot number.",
+    chemistry: [
+      { label: "Form named on the certificate", value: "CJC-1295 (no DAC), peptide, labeled 5.0 mg" },
+      { label: "Formula, sequence, and CAS", value: "Not listed. The DAC PubChem record was not reused for this form." },
+    ],
+    researchLead:
+      "The 2006 paper on CJC-1295 describes the long-acting, DAC-linked analog. It is not cited here, because that is a different listing. Identity for this vial is the supplier certificate.",
+    citations: [],
+    faqs: [
+      {
+        q: "How is this different from the ipamorelin blend?",
+        a: "This vial is the no-DAC peptide alone, labeled 5 mg. The blend is 5 mg of this peptide plus 5 mg of ipamorelin.",
+      },
+      {
+        q: "Why is there no price?",
+        a: "The supplier catalog did not list a retail or wholesale price for this single vial. ResearchPX has not set one. Use Ask about price until the owner confirms it.",
       },
     ],
   },
@@ -744,6 +766,27 @@ export const facts: Record<string, ProductFacts> = {
       {
         q: "Can I calculate how many milligrams of each peptide are in the 70 mg?",
         a: "No. The catalog says individual component weights are unpublished.",
+      },
+    ],
+  },
+  "kisspeptin-10": {
+    overview:
+      "Kisspeptin-10 is the decapeptide PubChem lists as human metastin residues 45–54. The sequence on that record is H-Tyr-Asn-Trp-Asn-Ser-Phe-Gly-Leu-Arg-Phe-NH2. A retrieved paper described intravenous administration in dogs; its protocol is not repeated here.",
+    appearance: "A ResearchPX catalog illustration, not a photograph of the released lot. It names the compound and the 10 mg size and does not print a lot number.",
+    chemistry: [
+      { label: "Sequence", value: "H-Tyr-Asn-Trp-Asn-Ser-Phe-Gly-Leu-Arg-Phe-NH2", href: pub(25240297) },
+      { label: "One-letter sequence", value: "YNWNSFGLRF" },
+      { label: "Formula", value: "C63H83N17O14" },
+      { label: "Molecular weight", value: "1302.4 (PubChem CID 25240297)" },
+      { label: "CAS", value: "374675-21-5" },
+    ],
+    researchLead:
+      "Identity is taken from PubChem CID 25240297, which also calls this peptide human metastin 45–54. No administration study is summarized on this page.",
+    citations: [],
+    faqs: [
+      {
+        q: "Why is there no price?",
+        a: "Wholesale Peptide Labs posted a certificate for Kisspeptin-10 10 mg but did not list the vial as a priced catalog product. ResearchPX has not set a price. Use Ask about price until the owner confirms it.",
       },
     ],
   },

@@ -62,17 +62,28 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </label>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <p className="text-xl font-semibold tabular-nums">
-            {money(option.price)}
-            {perVial > 1 && (
-              <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                {money(option.price / perVial)} per vial
-              </span>
-            )}
-          </p>
-          <Button type="button" variant="secondary" className="h-10 px-3" onClick={() => requestAdd(option.sku, 1)}>
-            Add to bag
-          </Button>
+          {option.price == null ? (
+            <>
+              <p className="text-sm font-medium">Price to be confirmed</p>
+              <Button className="h-10 px-3" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
+                Ask about price
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-xl font-semibold tabular-nums">
+                {money(option.price)}
+                {perVial > 1 && (
+                  <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                    {money(option.price / perVial)} per vial
+                  </span>
+                )}
+              </p>
+              <Button type="button" variant="secondary" className="h-10 px-3" onClick={() => requestAdd(option.sku, 1)}>
+                Add to bag
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </article>

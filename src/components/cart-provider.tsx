@@ -178,7 +178,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 function subtotalFromBag(bag: Bag) {
   return Object.entries(bag).reduce((total, [sku, quantity]) => {
     const match = getOption(sku);
-    return total + (match ? match.option.price * quantity : 0);
+    return total + (match && match.option.price != null ? match.option.price * quantity : 0);
   }, 0);
 }
 

@@ -4,7 +4,7 @@ The storefront builds a full catalog and a working bag. Several items are intent
 
 ## Switches in `src/config.ts`
 
-- `url` — confirm `https://researchpx.com` is the domain you control. Canonical and Open Graph URLs use it.
+- `url` — done. Confirmed as `https://researchpx.com`. Canonical URLs, Open Graph, and the sitemap use it.
 - `supportEmail` — leave empty until a real inbox exists. The inquiry form only downloads a text draft and does not send mail.
 - `paymentsLive` — keep `false` until `createCheckoutSession()` in `src/lib/payments.ts` returns a hosted payment URL from a server-side function. Do not put processor secret keys in this repository, and do not collect card numbers on these pages.
 - `readyForIndexing` — keep `false` until payments, shipping terms, and document copy are real. While it is false, pages send `noindex` and `robots.txt` disallows crawlers.
@@ -19,7 +19,7 @@ Filled:
 - Storage: no numeric temperature was published. The FAQ says most lyophilized compounds should be kept cool, dry, and away from direct light. The shipping policy says lyophilized peptides remain stable at ambient temperatures throughout normal transport.
 - Reconstitution: still not published. No solvent or volume was on the listings or the certificates, so none was added.
 - Blend measurements: GLOW, KLOW, Wolverine, Cagri/Sema, and CJC-1295 (no DAC) / Ipamorelin now show the component amounts measured on each certificate lot. Those figures are assay results, not a formula promised for every future vial.
-- Certificates: 37 PDFs are attached to the matching catalog size. Each Documents tab and the documents page show lot, laboratory (Accumark Labs, or Vanguard Laboratory for SS-31), date, tests, and the purity printed on that PDF.
+- Certificates: every posted supplier PDF is now attached to a catalog size, including Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg. Each Documents tab and the documents page show lot, laboratory, date, tests, and the purity printed on that PDF.
 - Two reports are below the laboratory’s own >98% line and are shown that way: CJC-1295 with DAC lot 1300 at 92.35%, and IGF1-LR3 lot 1400_IGF at 95.07%.
 
 Still open:
@@ -27,9 +27,9 @@ Still open:
 - Payments, support email, indexing, shipping rates, handling time, ship-from location, countries served, return window, and refund method.
 - Reconstitution volumes. Do not add them unless the supplier publishes a solvent and a volume that is not a dose.
 - Bacteriostatic water has no certificate. Benzyl alcohol concentration is still unpublished.
-- `front_labels.zip` still could not be opened. No new vial photos were added.
-- Supplier items with a certificate but no matching catalog size or label image, so they were not added as products: Kisspeptin-10 10 mg (lot 903KIS010) and CJC-1295 (No DAC) 5 mg alone (lot 1564328). The no-DAC material remains only inside the existing ipamorelin blend.
+- `front_labels.zip` still could not be opened. Kisspeptin-10 and CJC-1295 (No DAC) use drawn ResearchPX vial illustrations, not supplier photographs.
 - GHK-Cu 100 mg appears as a dosage label on the supplier product record but is not a purchasable variation and has no certificate. It was not added.
+- Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg are in the catalog with certificates. Their prices are placeholders: the supplier did not publish a price for either single vial, and ResearchPX prices for other sizes do not fix a number for these two. Set `price` on those options in `src/data/catalog.ts` before they can be added to a bag.
 - Confirmed sizes already on the site, with certificates: Retatrutide 10 mg and 30 mg, Semaglutide 5 mg and 10 mg, Tirzepatide 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), Bacteriostatic Water 3 mL and 10 mL (water has no certificate).
 
 
@@ -60,6 +60,7 @@ To connect a processor later:
 - Checkout payment panel.
 - Reconstitution volumes.
 - Bacteriostatic water certificate.
+- Prices for Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg. Both show “Price to be confirmed” and cannot be added to a bag until a number is set.
 
 ## Catalog carried over
 

@@ -30,7 +30,7 @@ export function CheckoutForm() {
   const lines = Object.entries(bag)
     .map(([sku, quantity]) => {
       const match = getOption(sku);
-      if (!match) return null;
+      if (!match || match.option.price == null) return null;
       return {
         sku,
         name: match.product.name,

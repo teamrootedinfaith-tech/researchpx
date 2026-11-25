@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return { title: "Catalog entry" };
-  const low = Math.min(...product.options.map((option) => option.price));
-  const description = `${product.overview} From ${money(low)}. For laboratory research only. Not for human or veterinary use.`;
+  const priced = product.options.filter((option) => option.price != null);
+  const low = priced.length ? Math.min(...priced.map((option) => option.price as number)) : null;
+  const description = `${product.overview}${low != null ? ` From ${money(low)}.` : " Price to be confirmed."} For laboratory research only. Not for human or veterinary use.`;
   return {
     title: product.name,
     description,
@@ -50,14 +51,16 @@ export default async function ProductPage({ params }: Props) {
     sku: product.options[0].sku,
     brand: { "@type": "Brand", name: "ResearchPX" },
     category: product.group,
-    offers: product.options.map((option) => ({
-      "@type": "Offer",
-      sku: option.sku,
-      price: option.price,
-      priceCurrency: "USD",
-      availability: "https://schema.org/PreOrder",
-      url: `${site.url}/products/${product.slug}/`,
-    })),
+    offers: product.options
+      .filter((option) => option.price != null)
+      .map((option) => ({
+        "@type": "Offer",
+        sku: option.sku,
+        price: option.price,
+        priceCurrency: "USD",
+        availability: "https://schema.org/PreOrder",
+        url: `${site.url}/products/${product.slug}/`,
+      })),
   };
 
   return (
