@@ -56,8 +56,8 @@
   --card-foreground: #14342f;
   --popover: #ffffff;
   --popover-foreground: #14342f;
-  --primary: #1b4a38;
-  --primary-foreground: #f3faf6;
+  --primary: #184a3c;
+  --primary-foreground: #ffffff;
   --secondary: #f4f4f4;
   --secondary-foreground: #14342f;
   --muted: #f5f5f5;
@@ -65,7 +65,7 @@
   --accent: #f4f4f4;
   --accent-foreground: #14342f;
   --destructive: #9f2d2d;
-  --border: #d5ddd4;
+  --border: #d8ded5;
   --input: #c5d2c8;
   --ring: #2f7a56;
   --chart-1: oklch(0.87 0 0);
@@ -73,7 +73,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.375rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -125,6 +125,8 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: clip;
+    font-size: 16px;
+    line-height: 1.5;
   }
   input, select, textarea {
     font-size: 16px;
@@ -133,8 +135,24 @@
     @apply font-sans;
   }
   h1, h2, h3 {
-    font-weight: 620;
-    letter-spacing: -0.04em;
+    font-weight: 750;
+  }
+  h1 {
+    letter-spacing: -0.07em;
+    line-height: 0.88;
+  }
+  h2 {
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+  }
+  h3 {
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+  h1 em, h1 i {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-style: italic;
   }
 }
 

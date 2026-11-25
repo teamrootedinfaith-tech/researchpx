@@ -101,8 +101,8 @@ export function CatalogBrowser() {
               type="button"
               aria-pressed={selected}
               onClick={() => setGroup(item)}
-              className={`inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm ${
-                selected ? "border-[#1b4a38] bg-[#1b4a38] text-white" : "bg-white"
+              className={`inline-flex h-11 shrink-0 items-center rounded-[6px] border px-4 text-sm font-semibold ${
+                selected ? "border-2 border-[#214e3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#cad3ca] bg-white"
               }`}
             >
               {item}
@@ -133,7 +133,7 @@ export function CatalogBrowser() {
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-[14px] lg:grid-cols-3">
           {results.map((product, index) => (
             <ProductCard key={product.slug} product={product} priority={index < 3} />
           ))}

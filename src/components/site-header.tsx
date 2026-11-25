@@ -19,8 +19,8 @@ export function SiteHeader() {
   return (
     <header className="border-b bg-white/95 backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1380px] items-center gap-2 px-4 py-2 md:gap-4 md:px-10 md:py-3">
-        <Link href="/" className="text-2xl leading-none font-semibold tracking-[-0.06em] md:text-[1.7rem]">
-          Research<span className="text-[#1a5c3a]">PX</span>
+        <Link href="/" className="text-[29px] leading-none font-[750] tracking-[-2px]">
+          Research<span className="text-[#438362]">PX</span>
         </Link>
         <nav aria-label="Primary" className="ml-6 hidden items-center gap-6 md:flex">
           {links.map((link) => (

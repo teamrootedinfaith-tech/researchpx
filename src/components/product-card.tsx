@@ -29,33 +29,33 @@ export function ProductCard({
   const Title = heading;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-card">
+    <article className="flex flex-col overflow-hidden rounded-[9px] border border-[#d8ded5] bg-white">
       <Link
         href={`/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}`}
-        className="grid place-items-center border-b bg-white"
+        className="grid place-items-center border-b border-[#e2e7df] bg-[radial-gradient(ellipse_at_center,#fff_2%,#eef2eb_90%)]"
       >
         <BottleImage
           src={option.image}
           alt={`ResearchPX ${product.name}, ${option.size}, ${option.pack}`}
           sizes="(max-width: 640px) 46vw, 320px"
           priority={priority}
-          className="aspect-square w-full object-contain p-3"
+          className="h-[168px] w-full object-contain p-3 sm:h-[clamp(180px,19vw,270px)]"
         />
       </Link>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#1a5c3a] uppercase">{product.group}</p>
-        <Title className={`mt-2 tracking-tight ${compact ? "text-xl" : "text-2xl"}`}>
+      <div className="flex flex-1 flex-col px-[18px] pt-4 pb-[18px] sm:px-[22px] sm:pb-[22px]">
+        <p className="text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{product.group}</p>
+        <Title className={`mt-3 text-[1.35rem] leading-[1.05] font-[750] tracking-[-0.045em] sm:mt-4 sm:text-[27px]`}>
           <Link href={`/products/${product.slug}/`} className="hover:underline">
             {product.name}
           </Link>
         </Title>
-        <p className="mt-1 text-sm text-[#4d6558]">{product.kind}</p>
+        <p className="mt-1 text-sm text-[#4b6456]">{product.kind}</p>
         {compact ? (
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-[#466050]">
             {single.size} · from {single.price == null ? "price to be confirmed" : money(lowestPrice(product) ?? single.price)}
           </p>
         ) : choices.length === 1 ? (
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-[#466050]">
             {option.size} · {option.pack}
           </p>
         ) : (
@@ -65,7 +65,7 @@ export function ProductCard({
               aria-label={`${product.name} size and pack`}
               value={option.sku}
               onChange={(event) => setSku(event.target.value)}
-              className="h-12 rounded-md border bg-white px-2 text-base"
+              className="h-12 rounded-[6px] border border-[#cad3ca] bg-white px-2 text-base"
             >
               {choices.map((item) => (
                 <option key={item.sku} value={item.sku}>
@@ -86,7 +86,7 @@ export function ProductCard({
             </>
           ) : (
             <>
-              <p className="text-xl font-semibold tabular-nums">
+              <p className="text-[22px] leading-none font-bold tabular-nums">
                 {Number.isInteger(option.price) ? money(option.price) : moneyExact(option.price)}
                 {perVial > 1 && (
                   <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
@@ -94,7 +94,7 @@ export function ProductCard({
                   </span>
                 )}
               </p>
-              <Button type="button" variant="secondary" className="h-11 px-3" onClick={() => requestAdd(compact ? single.sku : option.sku, 1)}>
+              <Button type="button" variant="outline" className="h-11 border-[#cad3ca] bg-[#f0f5ef] px-4 font-semibold text-[#14342f] hover:bg-[#e4eee6]" onClick={() => requestAdd(compact ? single.sku : option.sku, 1)}>
                 Add to cart
               </Button>
             </>

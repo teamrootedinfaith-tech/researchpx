@@ -97,8 +97,8 @@ export function ProductView({ product }: { product: Product }) {
         </div>
 
         <div>
-          <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a] uppercase">{product.group}</p>
-          <h1 className="mt-1 text-4xl tracking-[-0.05em] text-balance sm:text-5xl">{product.name}</h1>
+          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{product.group}</p>
+          <h1 className="mt-3 text-[clamp(2.4rem,4.4vw,4.6rem)] leading-[1.05] font-[750] tracking-[-0.05em] text-balance">{product.name}</h1>
           <p className="mt-3 text-4xl font-semibold tabular-nums">
             {option.price == null ? "Price to be confirmed" : moneyExact(option.price)}
             {option.price != null && count > 1 && (
@@ -117,7 +117,7 @@ export function ProductView({ product }: { product: Product }) {
                     type="button"
                     aria-pressed={current}
                     onClick={() => match && choose(match.sku)}
-                    className={`h-11 rounded-full border px-4 text-sm ${current ? "border-[#14342f] bg-[#14342f] text-white" : "bg-white"}`}
+                    className={`h-11 rounded-[6px] border px-4 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
                   >
                     {size}
                   </button>
@@ -138,7 +138,7 @@ export function ProductView({ product }: { product: Product }) {
                   <output className="min-w-6 text-center tabular-nums" aria-live="polite">{quantity}</output>
                   <button type="button" className="h-12 w-12 text-lg" aria-label="Increase quantity" disabled={quantity === 99} onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
                 </div>
-                <Button type="button" className="h-12 flex-1 text-base" onClick={() => requestAdd(option.sku, quantity)}>
+                <Button type="button" className="h-12 flex-1 rounded-[6px] text-base font-semibold" onClick={() => requestAdd(option.sku, quantity)}>
                   Add to cart {moneyExact(quantity * option.price)}
                 </Button>
               </>

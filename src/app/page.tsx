@@ -20,10 +20,10 @@ export default function HomePage() {
     <>
       <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-4 pt-8 pb-6 sm:px-8 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
         <div>
-          <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">RESEARCH USE ONLY</p>
-          <h1 className="mt-3 text-[2.7rem] leading-[0.92] font-semibold tracking-[-0.06em] text-balance sm:text-7xl">
+          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">RESEARCH USE ONLY</p>
+          <h1 className="mt-4 text-[clamp(2.75rem,11vw,6.5rem)] leading-[0.88] font-[750] tracking-[-0.07em] text-balance">
             Research-grade peptides.
-            <span className="mt-1 block font-serif font-normal italic">On the record.</span>
+            <span className="mt-1 block font-normal italic [font-family:Georgia,serif]">On the record.</span>
           </h1>
           <p className="mt-4 max-w-md text-lg leading-snug text-[#3e574c]">
             Vial price. Pack price. COA when a lot is posted. Not for human or veterinary use.
@@ -31,7 +31,7 @@ export default function HomePage() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href="/catalog/"
-              className="inline-flex h-12 items-center rounded-lg bg-[#1b4a38] px-5 text-base font-semibold text-white"
+              className="inline-flex h-12 items-center rounded-[6px] border border-[#184a3c] bg-[#184a3c] px-5 text-base font-semibold text-white"
             >
               Shop peptides
             </Link>
@@ -65,7 +65,7 @@ export default function HomePage() {
 
       <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-4xl tracking-tight sm:text-5xl">The lineup</h2>
+          <h2 className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">The lineup</h2>
           <Link href="/catalog/" className="inline-flex h-11 items-center underline underline-offset-4">
             Full catalog
           </Link>
@@ -80,7 +80,7 @@ export default function HomePage() {
             <Link
               key={label}
               href={href}
-              className="inline-flex h-11 shrink-0 items-center rounded-full border bg-white px-4 text-sm"
+              className="inline-flex h-11 shrink-0 items-center rounded-[6px] border border-[#cad3ca] bg-white px-4 text-sm font-semibold"
             >
               {label}
             </Link>
@@ -104,11 +104,11 @@ export default function HomePage() {
 
       <section className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-10 sm:px-8 lg:grid-cols-2">
         <div>
-          <h2 className="text-4xl tracking-tight">COAs</h2>
+          <h2 className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">COAs</h2>
           <p className="mt-3 max-w-md text-[#3e574c]">
             Posted PDFs name the compound, lot, lab, date, and tests. The label is not the certificate.
           </p>
-          <Link href="/documents/" className="mt-5 inline-flex h-12 items-center rounded-lg bg-[#1b4a38] px-5 font-semibold text-white">
+          <Link href="/documents/" className="mt-5 inline-flex h-12 items-center rounded-[6px] bg-[#184a3c] px-5 font-semibold text-white">
             Open COAs
           </Link>
         </div>
@@ -124,7 +124,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto w-full max-w-[1200px] px-4 pb-12 sm:px-8">
-        <h2 className="text-4xl tracking-tight">Questions</h2>
+        <h2 className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">Questions</h2>
         <ul className="mt-4 divide-y border-y">
           {[
             ["/help/#packs", "What is in a pack?"],
@@ -141,7 +141,7 @@ export default function HomePage() {
         </ul>
         <Link
           href="/catalog/"
-          className="mt-8 inline-flex h-12 items-center rounded-lg bg-[#1b4a38] px-5 font-semibold text-white"
+          className="mt-8 inline-flex h-12 items-center rounded-[6px] bg-[#184a3c] px-5 font-semibold text-white"
         >
           Shop peptides
         </Link>
