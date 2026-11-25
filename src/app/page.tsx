@@ -1,151 +1,258 @@
 import { FeaturedGrid } from "@/components/featured-grid";
 import { BottleImage } from "@/components/bottle-image";
+import { catalog } from "@/data/catalog";
 import Link from "next/link";
 
-const hero = [
-  { src: "/images/BPC-157_10mg.webp", name: "BPC-157" },
-  { src: "/images/GHK-Cu_50mg.webp", name: "GHK-Cu" },
-  { src: "/images/Tirzepatide_30mg.webp", name: "Tirzepatide" },
+const vials = [
+  { src: "/images/hero/BPC-157_10mg.webp", name: "BPC-157", className: "left-[20%] z-0 h-[88%] -rotate-6 sm:left-[4%]" },
+  { src: "/images/hero/Tirzepatide_30mg.webp", name: "Tirzepatide", className: "right-[20%] z-0 h-[88%] rotate-6 sm:right-[4%]" },
+  { src: "/images/hero/GHK-Cu_50mg.webp", name: "GHK-Cu", className: "left-1/2 z-10 h-full -translate-x-1/2" },
 ];
 
 const trust = [
-  ["COA on posted lots", "Compound, lot, lab, date, tests"],
-  ["Third-party tested", "The lab named on the PDF"],
-  ["Research use only", "Not for human or veterinary use"],
-  ["Secure checkout", "Sign in before you pay"],
+  { label: "COA every batch", icon: "coa" },
+  { label: "Research use only", icon: "flask" },
+  { label: "Secure checkout", icon: "lock" },
+  { label: "Discreet shipping", icon: "box" },
+] as const;
+
+const steps = [
+  ["01", "COA per lot", "Posted lots include a third-party certificate. Match the compound and the lot number to the vial."],
+  ["02", "Packed to order", "The vials in the order are packed for that shipment."],
+  ["03", "Research use only", "For researchers 21 and older. Not for human or veterinary use."],
 ];
 
+const faqs = [
+  {
+    q: "What is in a pack?",
+    a: "Vial size is the amount in each vial. Pack size is how many vials ship. Choose the pack on the product page before you add it.",
+  },
+  {
+    q: "Where is the COA?",
+    a: "Open the lot PDF and match the compound name and lot number to the label. The words on the label are not the certificate.",
+  },
+  {
+    q: "How does shipping work?",
+    a: "Rates, handling time, and ship-from location are not published yet. Tracking uses the carrier named on the confirmation once a number exists.",
+  },
+  {
+    q: "What is the return policy?",
+    a: "The return window and refund method are not published yet. If an item arrives damaged or incorrect, keep the packaging and send the order number with photos of the box and the vial label.",
+  },
+  {
+    q: "Who can order?",
+    a: "Researchers 21 and older. Products are for laboratory research use only. Not for human consumption. Not for human or veterinary use.",
+  },
+];
+
+function TrustIcon({ name }: { name: (typeof trust)[number]["icon"] }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (name === "coa") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+        <path {...common} d="M7 3.5h7.5L19 8v12.5H7z" />
+        <path {...common} d="M14 3.5V8h5M9 13.5l1.8 1.8L15 11" />
+      </svg>
+    );
+  }
+  if (name === "flask") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+        <path {...common} d="M9 3h6M10 3v6.2L5.8 18a3.2 3.2 0 0 0 2.8 4.5h6.8a3.2 3.2 0 0 0 2.8-4.5L14 9.2V3" />
+      </svg>
+    );
+  }
+  if (name === "lock") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+        <rect {...common} x="5" y="10.5" width="14" height="9.5" rx="1.5" />
+        <path {...common} d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
+      <path {...common} d="M3.5 8.5 12 4l8.5 4.5L12 13z" />
+      <path {...common} d="M3.5 8.5V16L12 20.5 20.5 16V8.5" />
+    </svg>
+  );
+}
+
 export default function HomePage() {
+  const counts = {
+    Compounds: catalog.filter((product) => product.group === "Compounds").length,
+    Blends: catalog.filter((product) => product.group === "Blends").length,
+    Supplies: catalog.filter((product) => product.group === "Supplies").length,
+  };
+
   return (
     <>
-      <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-4 pt-8 pb-6 sm:px-8 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+      <section className="mx-auto grid w-full max-w-[1200px] items-center gap-4 px-4 pt-4 pb-2 sm:gap-8 sm:px-8 sm:pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:pt-14">
         <div>
           <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">RESEARCH USE ONLY</p>
-          <h1 className="mt-4 text-[clamp(2.75rem,11vw,6.5rem)] leading-[0.88] font-[750] tracking-[-0.07em] text-balance">
-            Research-grade peptides.
-            <span className="mt-1 block font-normal italic [font-family:Georgia,serif]">On the record.</span>
+          <h1 className="mt-2 text-[2.6rem] leading-[0.88] font-[750] tracking-[-0.07em] text-balance sm:mt-3 sm:text-[clamp(3.4rem,6vw,5.6rem)]">
+            Peptides.
+            <span className="mt-1 block font-normal italic [font-family:Georgia,serif]">For the laboratory.</span>
           </h1>
-          <p className="mt-4 max-w-md text-lg leading-snug text-[#3e574c]">
-            Vial price. Pack price. COA when a lot is posted. Not for human or veterinary use.
+          <p className="mt-3 max-w-md text-base leading-snug text-[#3e574c] sm:text-lg">
+            Name, size, pack, and price. A COA when the lot is posted.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Link
               href="/catalog/"
-              className="inline-flex h-12 items-center rounded-[6px] border border-[#184a3c] bg-[#184a3c] px-5 text-base font-semibold text-white"
+              className="inline-flex h-12 items-center justify-center rounded-[6px] bg-[#184a3c] px-4 text-base font-semibold text-white"
             >
-              Shop peptides
+              Shop catalog
             </Link>
-            <Link href="/documents/" className="inline-flex h-12 items-center px-2 text-base underline underline-offset-4">
+            <Link
+              href="/documents/"
+              className="inline-flex h-12 items-center justify-center rounded-[6px] border border-[#cad3ca] bg-white px-4 text-base font-semibold text-[#14342f]"
+            >
               View COAs
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-3 items-end gap-1 rounded-2xl border bg-white p-3 sm:gap-3 sm:p-6">
-          {hero.map((item, index) => (
-            <BottleImage
-              key={item.src}
-              src={item.src}
-              alt={`${item.name} vial`}
-              sizes="(max-width: 1024px) 30vw, 220px"
-              priority={index === 1}
-              className="w-full object-contain"
+        <div className="relative mx-auto h-[148px] w-full max-w-[420px] sm:h-[300px] lg:h-[360px]">
+          {vials.map((vial, index) => (
+            <img
+              key={vial.src}
+              src={vial.src}
+              alt={`${vial.name} research vial`}
+              width={235}
+              height={520}
+              decoding="async"
+              loading={index === 2 ? "eager" : "lazy"}
+              fetchPriority={index === 2 ? "high" : "low"}
+              className={`absolute bottom-0 w-auto object-contain object-bottom ${vial.className}`}
             />
           ))}
         </div>
       </section>
 
-      <ul className="mx-auto grid w-full max-w-[1200px] border-y sm:grid-cols-2 lg:grid-cols-4">
-        {trust.map(([title, detail]) => (
-          <li key={title} className="border-b px-4 py-4 sm:border-b-0 sm:border-r last:border-0 lg:px-6">
-            <p className="font-semibold">{title}</p>
-            <p className="mt-1 text-sm leading-snug text-[#3e574c]">{detail}</p>
+      <ul className="mx-auto grid w-full max-w-[1200px] grid-cols-2 border-y sm:grid-cols-4">
+        {trust.map((item) => (
+          <li key={item.label} className="flex min-h-14 items-center gap-2 border-[#d8ded5] px-3 py-3 text-sm font-semibold max-sm:odd:border-r max-sm:[&:nth-child(-n+2)]:border-b sm:border-r sm:last:border-r-0">
+            <span className="text-[#184a3c]">
+              <TrustIcon name={item.icon} />
+            </span>
+            {item.label}
           </li>
         ))}
       </ul>
 
-      <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">The lineup</h2>
-          <Link href="/catalog/" className="inline-flex h-11 items-center underline underline-offset-4">
-            Full catalog
+      <section className="mx-auto w-full max-w-[1200px] min-w-0 overflow-x-clip px-4 py-8 sm:px-8 sm:py-12" aria-labelledby="best-sellers">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 id="best-sellers" className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
+            Best sellers
+          </h2>
+          <Link href="/catalog/" className="inline-flex h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">
+            Shop catalog
           </Link>
-        </div>
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-          {[
-            ["All", "/catalog/"],
-            ["Compounds", "/catalog/?group=Compounds"],
-            ["Blends", "/catalog/?group=Blends"],
-            ["Supplies", "/catalog/?group=Supplies"],
-          ].map(([label, href]) => (
-            <Link
-              key={label}
-              href={href}
-              className="inline-flex h-11 shrink-0 items-center rounded-[6px] border border-[#cad3ca] bg-white px-4 text-sm font-semibold"
-            >
-              {label}
-            </Link>
-          ))}
         </div>
         <FeaturedGrid />
       </section>
 
-      <section className="mx-auto grid w-full max-w-[1200px] gap-4 px-4 pb-4 sm:grid-cols-3 sm:px-8">
-        {[
-          ["Price on the pack", "1 vial, 2 vials, 3 vials, or a box of 10. The per-vial price drops as the count rises."],
-          ["COA in hand", "Match the compound and lot on the PDF to the vial you received."],
-          ["RUO. 21+.", "Not for human or veterinary use. An account is required to order."],
-        ].map(([title, body]) => (
-          <article key={title} className="rounded-2xl border bg-white p-5">
-            <h2 className="text-2xl tracking-tight">{title}</h2>
-            <p className="mt-2 text-sm leading-snug text-[#3e574c]">{body}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-10 sm:px-8 lg:grid-cols-2">
-        <div>
-          <h2 className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">COAs</h2>
-          <p className="mt-3 max-w-md text-[#3e574c]">
-            Posted PDFs name the compound, lot, lab, date, and tests. The label is not the certificate.
-          </p>
-          <Link href="/documents/" className="mt-5 inline-flex h-12 items-center rounded-[6px] bg-[#184a3c] px-5 font-semibold text-white">
-            Open COAs
-          </Link>
-        </div>
-        <article className="rounded-2xl border p-5">
-          <h2 className="text-2xl tracking-tight">Vial count</h2>
-          <p className="mt-2 text-sm text-[#3e574c]">
-            2 vials, 3 vials, or a box of 10. Per-vial price drops with the count. GHK-Cu 50 mg is $34, or $64 for two.
-          </p>
-          <Link href="/products/ghk-cu/" className="mt-3 inline-flex h-11 items-center underline underline-offset-4">
-            See packs
-          </Link>
-        </article>
-      </section>
-
-      <section className="mx-auto w-full max-w-[1200px] px-4 pb-12 sm:px-8">
-        <h2 className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">Questions</h2>
-        <ul className="mt-4 divide-y border-y">
-          {[
-            ["/help/#packs", "What is in a pack?"],
-            ["/help/#documents", "Where is the COA?"],
-            ["/help/#delivery", "Where is my shipment?"],
-          ].map(([href, label]) => (
-            <li key={href}>
-              <Link href={href} className="flex min-h-12 items-center justify-between gap-3 py-3 text-lg">
-                {label}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </li>
+      <section className="mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-8 sm:pb-12" aria-labelledby="shop-type">
+        <h2 id="shop-type" className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
+          Shop by type
+        </h2>
+        <div className="mt-4 grid gap-[14px] sm:grid-cols-3">
+          {(Object.keys(counts) as Array<keyof typeof counts>).map((group) => (
+            <Link
+              key={group}
+              href={`/catalog/?group=${group}`}
+              className="flex min-h-24 items-end justify-between rounded-[9px] border border-[#d8ded5] bg-white px-5 py-5"
+            >
+              <span>
+                <span className="block text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{counts[group]} entries</span>
+                <span className="mt-2 block text-[1.7rem] leading-none font-[750] tracking-[-0.045em]">{group}</span>
+              </span>
+              <span aria-hidden="true" className="text-2xl">
+                →
+              </span>
+            </Link>
           ))}
-        </ul>
+        </div>
         <Link
           href="/catalog/"
-          className="mt-8 inline-flex h-12 items-center rounded-[6px] bg-[#184a3c] px-5 font-semibold text-white"
+          className="mt-3 flex h-14 items-center justify-between rounded-[9px] bg-[#184a3c] px-5 text-base font-semibold text-white"
         >
-          Shop peptides
+          Full catalog
+          <span aria-hidden="true">{catalog.length} entries</span>
         </Link>
       </section>
+
+      <section className="border-y bg-white" aria-labelledby="how">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-6 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-3">
+          <h2 id="how" className="sr-only">
+            How ResearchPX works
+          </h2>
+          {steps.map(([number, title, body]) => (
+            <article key={number}>
+              <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">{number}</p>
+              <h3 className="mt-2 text-[1.6rem] font-[750] tracking-[-0.045em]">{title}</h3>
+              <p className="mt-2 max-w-sm text-sm leading-snug text-[#3e574c]">{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto grid w-full max-w-[1200px] items-center gap-6 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[1fr_220px]" aria-labelledby="coa-block">
+        <div>
+          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">LOT DOCUMENTS</p>
+          <h2 id="coa-block" className="mt-2 text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
+            Read the certificate.
+          </h2>
+          <p className="mt-3 max-w-xl text-[#3e574c]">
+            Each posted PDF names the compound, lot, laboratory, date, and tests. Match it to the vial in hand.
+          </p>
+          <Link
+            href="/documents/"
+            className="mt-5 inline-flex h-12 items-center rounded-[6px] bg-[#184a3c] px-5 font-semibold text-white"
+          >
+            View COAs
+          </Link>
+        </div>
+        <BottleImage
+          src="/images/GHK-Cu_50mg.webp"
+          alt="GHK-Cu 50 mg vial"
+          sizes="220px"
+          className="mx-auto h-44 w-auto object-contain sm:h-56"
+        />
+      </section>
+
+      <section className="mx-auto w-full max-w-[800px] px-4 pb-6 sm:px-8" aria-labelledby="faq">
+        <h2 id="faq" className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
+          Questions
+        </h2>
+        <div className="mt-3 border-t border-[#d8ded5]">
+          {faqs.map((item) => (
+            <details key={item.q} className="group border-b border-[#d8ded5]">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span aria-hidden="true" className="text-xl leading-none text-[#48745e] group-open:hidden">
+                  +
+                </span>
+                <span aria-hidden="true" className="hidden text-xl leading-none text-[#48745e] group-open:inline">
+                  –
+                </span>
+              </summary>
+              <p className="pb-4 text-sm leading-relaxed text-[#3e574c]">
+                {item.a}{" "}
+                {(item.q.startsWith("How does") || item.q.startsWith("What is the return")) && (
+                  <Link href="/shipping/" className="underline underline-offset-4">
+                    Shipping and returns
+                  </Link>
+                )}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <p className="mx-auto w-full max-w-[800px] px-4 pb-12 text-sm leading-relaxed text-[#3e574c] sm:px-8">
+        For research use only. Not for human consumption. Not for human or veterinary use. 21+.
+      </p>
     </>
   );
 }

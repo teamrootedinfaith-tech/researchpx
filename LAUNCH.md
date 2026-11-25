@@ -24,7 +24,7 @@ Filled:
 
 Still open:
 
-- Support email, indexing, confirmed shipping rates, handling time, ship-from location, countries served, return window, and refund method.
+- Support email, indexing, confirmed shipping rates, handling time, ship-from location, countries served, return window, and refund method. The homepage FAQ points at `/shipping/` for rates and returns and does not state a ship date, a rate, or a return window.
 - Stripe test keys, a hosted database, Google OAuth, Twilio, bank details, and crypto wallets. The list is in “What the owner must set up” below.
 - Reconstitution volumes. Do not add them unless the supplier publishes a solvent and a volume that is not a dose.
 - Bacteriostatic water has no certificate. Benzyl alcohol concentration is still unpublished.

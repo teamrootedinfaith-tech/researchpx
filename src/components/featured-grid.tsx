@@ -3,7 +3,7 @@
 import { ProductCard } from "@/components/product-card";
 import { catalog } from "@/data/catalog";
 
-const slugs = ["ghk-cu", "bpc-157", "tirzepatide", "wolverine", "semaglutide", "bacteriostatic-water"];
+const slugs = ["ghk-cu", "bpc-157", "tirzepatide", "wolverine"];
 
 export function FeaturedGrid() {
   const products = slugs
@@ -11,9 +11,11 @@ export function FeaturedGrid() {
     .filter((product) => product !== undefined);
 
   return (
-    <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+    <div className="flex min-w-0 snap-x snap-mandatory contain-paint gap-[14px] overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
       {products.map((product, index) => (
-        <ProductCard key={product.slug} product={product} priority={index < 2} compact heading="h3" />
+        <div key={product.slug} className="w-[78vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none">
+          <ProductCard product={product} priority={index === 0} heading="h3" />
+        </div>
       ))}
     </div>
   );
