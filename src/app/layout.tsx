@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { CartSheet } from "@/components/cart-sheet";
@@ -25,6 +25,12 @@ const plex = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-plex",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -63,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <CartProvider>
           <div className="sticky top-0 z-40">
-            <div className="bg-[#122e29] px-4 py-2 text-center text-[13px] text-[#e7f3ea]">
+            <div className="bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea]">
               <Link href="/research-policy/">
                 For laboratory research only. Not for human or veterinary use. Adults 18+.
               </Link>

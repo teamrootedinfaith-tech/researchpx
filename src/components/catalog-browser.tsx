@@ -72,7 +72,7 @@ export function CatalogBrowser() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Name, component, or vial size"
-            className="h-11 w-full rounded-lg border bg-white px-3"
+            className="h-12 w-full rounded-lg border bg-white px-3"
             type="search"
           />
         </div>
@@ -81,7 +81,7 @@ export function CatalogBrowser() {
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
-            className="h-11 rounded-lg border bg-white px-3 font-normal"
+            className="h-12 rounded-lg border bg-white px-3 font-normal"
           >
             {sorts.map((item) => (
               <option key={item.id} value={item.id}>
@@ -92,7 +92,7 @@ export function CatalogBrowser() {
         </label>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
         {groups.map((item) => {
           const selected = group === item;
           return (
@@ -101,7 +101,7 @@ export function CatalogBrowser() {
               type="button"
               aria-pressed={selected}
               onClick={() => setGroup(item)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${
+              className={`inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm ${
                 selected ? "border-[#1b4a38] bg-[#1b4a38] text-white" : "bg-white"
               }`}
             >
@@ -133,7 +133,7 @@ export function CatalogBrowser() {
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
           {results.map((product, index) => (
             <ProductCard key={product.slug} product={product} priority={index < 3} />
           ))}

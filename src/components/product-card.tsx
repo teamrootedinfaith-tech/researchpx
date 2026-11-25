@@ -1,19 +1,32 @@
 "use client";
 
+import { BottleImage } from "@/components/bottle-image";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
-import { money, moneyExact, vialCount } from "@/lib/catalog";
+import { lowestPrice, money, moneyExact, vialCount } from "@/lib/catalog";
 import { sellableOptions } from "@/lib/packs";
 import type { Product } from "@/data/catalog";
 import Link from "next/link";
 import { useState } from "react";
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+export function ProductCard({
+  product,
+  priority = false,
+  compact = false,
+  heading = "h2",
+}: {
+  product: Product;
+  priority?: boolean;
+  compact?: boolean;
+  heading?: "h2" | "h3";
+}) {
   const { requestAdd } = useCart();
   const choices = sellableOptions(product);
-  const [sku, setSku] = useState(choices[0].sku);
-  const option = choices.find((item) => item.sku === sku) ?? choices[0];
+  const single = choices.find((item) => vialCount(item.pack) === 1 && item.price != null) ?? choices[0];
+  const [sku, setSku] = useState(single.sku);
+  const option = choices.find((item) => item.sku === sku) ?? single;
   const perVial = vialCount(option.pack);
+  const Title = heading;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border bg-card">
@@ -21,28 +34,27 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         href={`/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}`}
         className="grid place-items-center border-b bg-white"
       >
-        <img
+        <BottleImage
           src={option.image}
           alt={`ResearchPX ${product.name}, ${option.size}, ${option.pack}`}
-          width={900}
-          height={900}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={priority ? "high" : "auto"}
+          sizes="(max-width: 640px) 46vw, 320px"
+          priority={priority}
           className="aspect-square w-full object-contain p-3"
         />
       </Link>
       <div className="flex flex-1 flex-col p-4">
-        <p className="font-mono text-[0.68rem] font-medium tracking-[0.16em] text-[#3d7a58] uppercase">
-          {product.group}
-        </p>
-        <h3 className="mt-2 text-2xl tracking-tight">
+        <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#1a5c3a] uppercase">{product.group}</p>
+        <Title className={`mt-2 tracking-tight ${compact ? "text-xl" : "text-2xl"}`}>
           <Link href={`/products/${product.slug}/`} className="hover:underline">
             {product.name}
           </Link>
-        </h3>
+        </Title>
         <p className="mt-1 text-sm text-[#4d6558]">{product.kind}</p>
-        {choices.length === 1 ? (
+        {compact ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {single.size} · from {single.price == null ? "price to be confirmed" : money(lowestPrice(product) ?? single.price)}
+          </p>
+        ) : choices.length === 1 ? (
           <p className="mt-2 text-sm text-muted-foreground">
             {option.size} · {option.pack}
           </p>
@@ -53,7 +65,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               aria-label={`${product.name} size and pack`}
               value={option.sku}
               onChange={(event) => setSku(event.target.value)}
-              className="h-10 rounded-md border bg-white px-2"
+              className="h-12 rounded-md border bg-white px-2 text-base"
             >
               {choices.map((item) => (
                 <option key={item.sku} value={item.sku}>
@@ -82,8 +94,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
                   </span>
                 )}
               </p>
-              <Button type="button" variant="secondary" className="h-10 px-3" onClick={() => requestAdd(option.sku, 1)}>
-                Add to bag
+              <Button type="button" variant="secondary" className="h-11 px-3" onClick={() => requestAdd(compact ? single.sku : option.sku, 1)}>
+                Add
               </Button>
             </>
           )}

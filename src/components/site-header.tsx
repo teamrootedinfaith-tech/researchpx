@@ -18,9 +18,9 @@ export function SiteHeader() {
 
   return (
     <header className="border-b bg-white/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1380px] items-center gap-4 px-5 py-3 md:px-10">
-        <Link href="/" className="text-[1.7rem] leading-none font-semibold tracking-[-0.06em]">
-          Research<span className="text-[#3d8a62]">PX</span>
+      <div className="mx-auto flex w-full max-w-[1380px] items-center gap-2 px-4 py-2 md:gap-4 md:px-10 md:py-3">
+        <Link href="/" className="text-2xl leading-none font-semibold tracking-[-0.06em] md:text-[1.7rem]">
+          Research<span className="text-[#1a5c3a]">PX</span>
         </Link>
         <nav aria-label="Primary" className="ml-6 hidden items-center gap-6 md:flex">
           {links.map((link) => (
@@ -30,13 +30,13 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" className="h-10 px-3" nativeButton={false} render={<Link href="/account/" />}>
+          <Button variant="ghost" className="hidden h-11 px-3 md:inline-flex" nativeButton={false} render={<Link href="/account/" />}>
             Account
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="h-10 bg-white px-3"
+            className="h-11 bg-white px-3"
             aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
             onClick={() => setCartOpen(true)}
           >
@@ -45,7 +45,7 @@ export function SiteHeader() {
           <Button
             type="button"
             variant="ghost"
-            className="h-10 px-3 md:hidden"
+            className="h-11 px-3 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -55,13 +55,13 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="grid border-t px-5 py-2 md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="grid border-t px-4 py-1 md:hidden">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="py-3" onClick={() => setOpen(false)}>
+            <Link key={link.href} href={link.href} className="flex min-h-12 items-center" onClick={() => setOpen(false)}>
               {link.label}
             </Link>
           ))}
-          <Link href="/account/" className="py-3" onClick={() => setOpen(false)}>
+          <Link href="/account/" className="flex min-h-12 items-center" onClick={() => setOpen(false)}>
             Account
           </Link>
         </nav>

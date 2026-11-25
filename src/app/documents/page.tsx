@@ -30,7 +30,7 @@ export default function DocumentsPage() {
           ["4", "Ask if it is missing", "Bacteriostatic water has no posted certificate. A report for a different size is not treated as a match."],
         ].map(([step, title, copy]) => (
           <li key={step} className="rounded-xl border bg-white p-5">
-            <p className="font-mono text-xs text-[#3d8a62]">{step}</p>
+            <p className="font-mono text-xs text-[#1a5c3a]">{step}</p>
             <h2 className="mt-2 text-2xl">{title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#3e574c]">{copy}</p>
           </li>

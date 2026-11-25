@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 
 export default function CatalogPage() {
   return (
-    <div className="mx-auto w-full max-w-[1380px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">RESEARCHPX</p>
-      <h1 className="mt-2 text-5xl">Compound catalog</h1>
+    <div className="mx-auto w-full max-w-[1380px] px-4 py-8 md:px-10 md:py-10">
+      <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">RESEARCHPX</p>
+      <h1 className="mt-2 text-4xl sm:text-5xl">Compound catalog</h1>
       <p className="mt-3 max-w-2xl text-[#3e574c]">
         {catalog.length} entries, {optionCount()} vial options. Filter by category or search by name and component.
         Prices are catalog prices in US dollars.

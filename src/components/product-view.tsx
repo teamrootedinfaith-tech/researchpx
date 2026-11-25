@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
+import { BottleImage } from "@/components/bottle-image";
 import { moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
@@ -40,7 +41,7 @@ export function ProductView({ product }: { product: Product }) {
   }
 
   return (
-    <article className="mx-auto w-full max-w-[1260px] px-5 pb-28 md:px-10 md:pb-16">
+    <article className="mx-auto w-full max-w-[1260px] px-4 pb-28 md:px-10 md:pb-16">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-5 text-sm text-muted-foreground">
         <Link href="/catalog/" className="underline underline-offset-4">
           Catalog
@@ -56,15 +57,15 @@ export function ProductView({ product }: { product: Product }) {
           <div
             className="relative isolate grid aspect-square place-items-center overflow-hidden rounded-[1.4rem] border bg-white"
           >
-            <img
+            <BottleImage
               src={option.image}
               alt={
                 comingSoon
                   ? `${product.name}, ${option.size}. Bottle photograph coming soon.`
                   : `${product.name}, ${option.size}, ${option.pack}`
               }
-              width={1400}
-              height={1400}
+              sizes="(max-width: 768px) 340px, 520px"
+              priority
               className={`relative z-10 w-[86%] object-contain ${closeup && !comingSoon ? "scale-[1.55]" : ""}`}
             />
           </div>
@@ -99,9 +100,9 @@ export function ProductView({ product }: { product: Product }) {
         </div>
 
         <div className="lg:sticky lg:top-28">
-          <p className="font-mono text-xs tracking-[0.16em] text-[#3d8a62] uppercase">{product.group}</p>
+          <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a] uppercase">{product.group}</p>
           <p className="mt-2 font-mono text-sm text-[#4d705b]">{product.kind}</p>
-          <h1 className="mt-2 text-5xl tracking-[-0.05em] text-balance sm:text-6xl">{product.name}</h1>
+          <h1 className="mt-2 text-4xl tracking-[-0.05em] text-balance sm:text-6xl">{product.name}</h1>
           <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             {option.price == null ? (
               <span className="text-2xl font-semibold">Price to be confirmed</span>
@@ -124,7 +125,7 @@ export function ProductView({ product }: { product: Product }) {
               ["Pack", option.pack],
             ].map(([label, value]) => (
               <li key={label} className="rounded-xl border bg-white px-3 py-2">
-                <p className="text-[0.68rem] tracking-[0.14em] text-[#3d8a62] uppercase">{label}</p>
+                <p className="text-[0.68rem] tracking-[0.14em] text-[#1a5c3a] uppercase">{label}</p>
                 <p className="mt-1 font-medium">{value}</p>
               </li>
             ))}
@@ -179,12 +180,12 @@ export function ProductView({ product }: { product: Product }) {
                         {vials > 1 ? <span className="text-[#4d6558]"> · {moneyExact((item.price ?? 0) / vials)}/vial</span> : null}
                       </span>
                       {saved > 0.009 && compare != null ? (
-                        <span className="mt-1 text-xs text-[#3d8a62]">
-                          <span className="text-[#6d7f74] line-through">{moneyExact(compare)}</span>
+                        <span className="mt-1 text-xs text-[#1a5c3a]">
+                          <span className="text-[#4d6558] line-through">{moneyExact(compare)}</span>
                           {` · Save ${moneyExact(saved)}`}
                         </span>
                       ) : (
-                        <span className="mt-1 text-xs text-[#6d7f74]">Single vial price</span>
+                        <span className="mt-1 text-xs text-[#4d6558]">Single vial price</span>
                       )}
                     </button>
                   );
@@ -266,7 +267,7 @@ export function ProductView({ product }: { product: Product }) {
         <aside className="mt-10 grid items-center gap-4 rounded-2xl border bg-white p-5 sm:grid-cols-[auto_1fr_auto]">
           <img src={diluent.options[0].image} alt="" width={900} height={900} className="size-20 object-contain" />
           <div>
-            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#3d8a62] uppercase">Also in the catalog</p>
+            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also in the catalog</p>
             <h2 className="mt-1 text-2xl">{diluent.name}</h2>
             <p className="mt-1 text-sm text-[#4d6558]">
               A separate laboratory diluent. It is not a reconstitution volume for {product.name}.
@@ -289,7 +290,7 @@ export function ProductView({ product }: { product: Product }) {
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 shadow-[0_-10px_30px_rgba(16,40,32,0.08)] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(16,40,32,0.08)] md:hidden">
         <div className="mx-auto flex max-w-[1260px] items-center gap-3">
           <div className="min-w-0">
             <p className="truncate text-xs text-[#4d6558]">
@@ -312,7 +313,7 @@ export function ProductView({ product }: { product: Product }) {
               Ask about price
             </Button>
           ) : (
-            <Button type="button" className="h-11 flex-1" onClick={() => requestAdd(option.sku, quantity)}>
+            <Button type="button" className="h-12 flex-1" onClick={() => requestAdd(option.sku, quantity)}>
               Add to bag
             </Button>
           )}

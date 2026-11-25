@@ -23,11 +23,11 @@ type Placed = {
   publishableKey?: string;
 };
 
-const fieldClass = "h-11 bg-white";
+const fieldClass = "h-12 bg-white text-base";
 
 export function CheckoutForm() {
   const { bag, setQuantity, clear, subtotal } = useCart();
-  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -97,15 +97,12 @@ export function CheckoutForm() {
     [lines, paymentMethod, promoCode, shippingMethod],
   );
 
-  if (account === undefined) {
-    return <p className="py-16 text-center text-[#4d6558]">Checking your account…</p>;
-  }
-  if (!account) return <SignInGate next="/checkout/" />;
+  if (account === undefined || !account) return <SignInGate next="/checkout/" />;
 
   if (placed) {
     return (
       <div className="mx-auto max-w-xl px-5 py-12">
-        <p className="font-mono text-xs tracking-[0.16em] text-[#3d8a62]">ORDER {placed.orderNumber}</p>
+        <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">ORDER {placed.orderNumber}</p>
         <h1 className="mt-3 text-4xl">Order received.</h1>
         {placed.clientSecret && placed.publishableKey ? (
           <CardPayment
@@ -129,7 +126,7 @@ export function CheckoutForm() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-5 py-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10">
+    <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-4 pt-6 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:pb-8">
       <div className="grid gap-5">
         <div>
           <p className="text-sm text-[#4d6558]">
@@ -208,7 +205,7 @@ export function CheckoutForm() {
             required
             value={purpose}
             onChange={(event) => setPurpose(event.target.value)}
-            className="mt-2 h-11 w-full rounded-lg border bg-white px-3 text-sm"
+            className="mt-2 h-12 w-full rounded-lg border bg-white px-3 text-base"
           >
             <option value="">Select a research purpose</option>
             {researchPurposes.map((item) => (
@@ -254,7 +251,7 @@ export function CheckoutForm() {
             </p>
           )}
           <label className="mt-5 flex items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1 size-4" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
+            <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
               I have read and agree to the research-use terms. These materials are for laboratory research only and are not for human or veterinary use. I am 18 or older.{" "}
               <Link href="/research-policy/" className="underline">
@@ -264,8 +261,9 @@ export function CheckoutForm() {
           </label>
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <Button
+            id="place-order"
             type="button"
-            className="mt-4 h-12 w-full"
+            className="mt-4 hidden h-12 w-full lg:inline-flex"
             disabled={busy || !quote.ok}
             onClick={async () => {
               setError("");
@@ -317,6 +315,16 @@ export function CheckoutForm() {
             {busy ? "Placing order…" : quote.ok ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
           </Button>
           <p className="mt-3 text-center text-xs text-[#4d6558]">Discreet shipping · COA on posted lots · Tracked</p>
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+            <Button
+              type="button"
+              className="h-12 w-full"
+              disabled={busy || !quote.ok}
+              onClick={() => document.getElementById("place-order")?.click()}
+            >
+              {busy ? "Placing order…" : quote.ok ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
+            </Button>
+          </div>
         </section>
       </div>
 

@@ -36,10 +36,10 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1100px] gap-8 px-5 py-10 md:grid-cols-2 md:px-10">
+    <div className="mx-auto grid w-full max-w-[1100px] gap-6 px-4 py-8 md:grid-cols-2 md:px-10">
       <section className="rounded-2xl bg-[#14342f] p-8 text-[#e7f3ea]">
         <p className="font-mono text-xs tracking-[0.16em] text-[#8fbfa4]">ACCOUNT REQUIRED</p>
-        <h1 className="mt-3 text-4xl text-white">Sign in to check out.</h1>
+        <h1 className="mt-3 text-4xl text-balance text-white">Sign in to check out.</h1>
         <p className="mt-4 leading-relaxed">
           Orders are placed from a researcher account, so the order, its certificates, and the order history stay in one place.
         </p>
@@ -71,17 +71,17 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
             <p className="text-sm text-[#4d6558]">We text a 6-digit code. No password to remember.</p>
             <div className="grid gap-2">
               <Label htmlFor="phone">Mobile number</Label>
-              <Input id="phone" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required className="h-11" placeholder="(555) 123-4567" />
+              <Input id="phone" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required className="h-12 text-base" placeholder="(555) 123-4567" />
             </div>
             {codeSent && (
               <div className="grid gap-2">
                 <Label htmlFor="code">Verification code</Label>
-                <Input id="code" inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} required className="h-11" />
+                <Input id="code" inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} required className="h-12 text-base" />
               </div>
             )}
             {devNotice && <p className="rounded-lg bg-[#e7f0e4] px-3 py-2 text-sm">{devNotice}</p>}
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="h-11" disabled={busy}>
+            <Button type="submit" className="h-12 text-base" disabled={busy}>
               {codeSent ? "Verify and continue" : "Text me a code"}
             </Button>
             <button type="button" className="text-sm underline" onClick={() => setMode("email")}>
@@ -107,19 +107,19 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
             {register && (
               <div className="grid gap-2">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" value={name} onChange={(event) => setName(event.target.value)} className="h-11" />
+                <Input id="name" value={name} onChange={(event) => setName(event.target.value)} className="h-12 text-base" />
               </div>
             )}
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="h-11" />
+              <Input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="h-12 text-base" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} className="h-11" />
+              <Input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} className="h-12 text-base" />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="h-11" disabled={busy}>
+            <Button type="submit" className="h-12 text-base" disabled={busy}>
               {register ? "Create account" : "Sign in"}
             </Button>
             <button type="button" className="text-sm underline" onClick={() => setRegister((value) => !value)}>
@@ -132,7 +132,7 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
         )}
 
         <div className="mt-6 border-t pt-4">
-          <a href="/api/auth/google/" className="flex h-11 items-center justify-center rounded-lg border bg-white text-sm font-medium">
+          <a href="/api/auth/google/" className="flex h-12 items-center justify-center rounded-lg border bg-white text-base font-medium">
             Continue with Google
           </a>
           <p className="mt-2 text-xs text-[#4d6558]">Google appears when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set.</p>

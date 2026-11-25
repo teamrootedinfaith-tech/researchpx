@@ -11,7 +11,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
 
   return (
     <article className="rounded-2xl border bg-white p-5 md:p-6">
-      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#3d8a62] uppercase">Certificate on file</p>
+      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Certificate on file</p>
       <h3 className="mt-2 text-xl">{certificate.productName}</h3>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>

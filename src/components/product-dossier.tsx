@@ -65,7 +65,21 @@ export function ProductDossier({ product, option }: { product: Product; option: 
         </h2>
         <p className="font-mono text-sm text-[#577560]">{product.kind}</p>
       </div>
-      <div className="mt-5 flex gap-2 overflow-x-auto" role="tablist" aria-label="Compound dossier sections">
+      <div className="mt-4 divide-y border-y md:hidden">
+        {tabs.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className="flex min-h-12 w-full items-center justify-between text-left font-medium"
+            aria-expanded={tab === item}
+            onClick={() => setTab(item)}
+          >
+            {item}
+            <span aria-hidden="true">{tab === item ? "–" : "+"}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-5 hidden gap-2 overflow-x-auto md:flex" role="tablist" aria-label="Compound dossier sections">
         {tabs.map((item) => {
           const selected = tab === item;
           return (
@@ -77,7 +91,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               aria-selected={selected}
               aria-controls={`${baseId}-panel`}
               onClick={() => setTab(item)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm ${
+              className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm ${
                 selected ? "bg-[#1b4a38] text-white" : "border bg-white"
               }`}
             >
@@ -212,7 +226,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
           <div className="grid gap-4">
             {lotReports.length === 0 ? (
               <section className="rounded-2xl border border-dashed bg-white p-5 md:p-6">
-                <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#3d8a62] uppercase">Not on file</p>
+                <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Not on file</p>
                 <h3 className="mt-2 text-xl">No certificate for this size</h3>
                 <p className="mt-3 leading-relaxed text-[#3e574c]">
                   Wholesale Peptide Labs has not posted a certificate that names {product.name} at {option.size}. A report for a different size is not shown here.

@@ -51,7 +51,7 @@ export function CartSheet() {
                       <div className="mt-2 flex items-center gap-2">
                         <button
                           type="button"
-                          className="size-8 rounded-md border"
+                          className="size-11 rounded-md border"
                           aria-label={`Decrease ${product.name} quantity`}
                           onClick={() => setQuantity(sku, quantity - 1)}
                         >
@@ -62,7 +62,7 @@ export function CartSheet() {
                         </span>
                         <button
                           type="button"
-                          className="size-8 rounded-md border disabled:opacity-40"
+                          className="size-11 rounded-md border disabled:opacity-40"
                           aria-label={`Increase ${product.name} quantity`}
                           disabled={quantity >= 99}
                           onClick={() => setQuantity(sku, quantity + 1)}
@@ -92,7 +92,7 @@ export function CartSheet() {
             />
           )}
         </div>
-        <div className="border-t px-5 py-4">
+        <div className="border-t px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {lines.length > 0 && (
             <div className="mb-3">
               <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
@@ -114,11 +114,11 @@ export function CartSheet() {
               : "Shipping is chosen at checkout. Bank transfer and crypto take 8% off merchandise."}
           </p>
           {lines.length === 0 ? (
-            <Button className="mt-4 h-11 w-full" disabled>
+            <Button className="mt-4 h-12 w-full" disabled>
               Checkout
             </Button>
           ) : (
-            <Button className="mt-4 h-11 w-full" nativeButton={false} render={<Link href="/checkout/" />} onClick={() => setCartOpen(false)}>
+            <Button className="mt-4 h-12 w-full" nativeButton={false} render={<Link href="/checkout/" />} onClick={() => setCartOpen(false)}>
               Checkout
             </Button>
           )}
