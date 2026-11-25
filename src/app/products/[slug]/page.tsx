@@ -4,6 +4,7 @@ import { ProductView } from "@/components/product-view";
 import { catalog } from "@/data/catalog";
 import { site } from "@/config";
 import { getProduct, money } from "@/lib/catalog";
+import { sellableOptions } from "@/lib/packs";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return { title: "Catalog entry" };
-  const priced = product.options.filter((option) => option.price != null);
+  const priced = sellableOptions(product).filter((option) => option.price != null);
   const low = priced.length ? Math.min(...priced.map((option) => option.price as number)) : null;
   const description = `${product.overview}${low != null ? ` From ${money(low)}.` : " Price to be confirmed."} For laboratory research only. Not for human or veterinary use.`;
   return {
@@ -51,7 +52,7 @@ export default async function ProductPage({ params }: Props) {
     sku: product.options[0].sku,
     brand: { "@type": "Brand", name: "ResearchPX" },
     category: product.group,
-    offers: product.options
+    offers: sellableOptions(product)
       .filter((option) => option.price != null)
       .map((option) => ({
         "@type": "Offer",

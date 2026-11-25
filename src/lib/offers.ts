@@ -1,5 +1,6 @@
 import { catalog, type Option, type Product } from "@/data/catalog";
 import { getOption, moneyExact, packSavings, vialCount } from "@/lib/catalog";
+import { sellableOptions } from "@/lib/packs";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 
 export type CartOffer = {
@@ -24,7 +25,7 @@ function namesMatch(left: string, right: string) {
 }
 
 function pricedOptions(product: Product, bag: Bag) {
-  return product.options.filter((option) => option.price != null && !bag[option.sku]);
+  return product.options.filter((option) => option.price != null && vialCount(option.pack) === 1 && !bag[option.sku]);
 }
 
 function labeledAmount(size: string) {
@@ -67,20 +68,24 @@ export function cartOffers(bag: Bag): CartOffer[] {
   }
 
   for (const line of cartLines) {
-    for (const option of line.product.options) {
-      if (bag[option.sku] || option.price == null || option.size !== line.option.size || line.quantity !== 1) continue;
-      const saved = packSavings(line.product, option);
-      const vials = vialCount(option.pack);
-      if (!saved || vials <= vialCount(line.option.pack)) continue;
-      push({
-        id: `pack-${option.sku}`,
-        product: line.product,
-        options: [option],
-        reason: "Multi-vial pack",
-        detail: `${option.pack} is ${moneyExact(option.price)}. ${vials} single vials are ${moneyExact(option.price + saved)}.`,
-        replaceSku: line.option.sku,
-      });
-    }
+    if (line.quantity !== 1 || line.option.price == null) continue;
+    const current = vialCount(line.option.pack);
+    const next = sellableOptions(line.product)
+      .filter((option) => option.size === line.option.size && option.price != null && !bag[option.sku])
+      .filter((option) => vialCount(option.pack) > current)
+      .sort((a, b) => vialCount(a.pack) - vialCount(b.pack))[0];
+    if (!next || next.price == null) continue;
+    const saved = packSavings(line.product, next);
+    if (!saved) continue;
+    const vials = vialCount(next.pack);
+    push({
+      id: `pack-${next.sku}`,
+      product: line.product,
+      options: [next],
+      reason: "Pack upgrade",
+      detail: `${next.pack} is ${moneyExact(next.price)}, ${moneyExact(next.price / vials)} per vial. ${vials} single vials are ${moneyExact(next.price + saved)}.`,
+      replaceSku: line.option.sku,
+    });
   }
 
   for (const line of cartLines) {

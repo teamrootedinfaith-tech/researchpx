@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
-import { money, relatedProducts, vialCount } from "@/lib/catalog";
+import { moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
+import { baseSku, sellableOptions } from "@/lib/packs";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
@@ -16,11 +17,16 @@ export function ProductView({ product }: { product: Product }) {
   const { requestAdd } = useCart();
   const search = useSyncExternalStore(subscribeToLocation, locationSearch, locationSearchServer);
   const requested = new URLSearchParams(search).get("sku");
-  const option = product.options.find((item) => item.sku === requested) ?? product.options[0];
+  const options = sellableOptions(product);
+  const option = options.find((item) => item.sku === requested) ?? options[0];
+  const sizes = [...new Set(options.map((item) => item.size))];
+  const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [quantity, setQuantity] = useState(1);
   const [closeup, setCloseup] = useState(false);
   const count = vialCount(option.pack);
-  const lotReports = certificatesForSku(option.sku);
+  const lotReports = certificatesForSku(option.sku).length
+    ? certificatesForSku(option.sku)
+    : certificatesForSku(baseSku(option.sku));
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "bacteriostatic-water");
@@ -103,9 +109,9 @@ export function ProductView({ product }: { product: Product }) {
               <span className="text-2xl font-semibold">Price to be confirmed</span>
             ) : (
               <>
-                <span className="text-4xl font-semibold tabular-nums">{money(option.price)}</span>
+                <span className="text-4xl font-semibold tabular-nums">{moneyExact(option.price)}</span>
                 <span className="text-[#4d6558]">
-                  {count > 1 ? `${money(option.price / count)} per vial` : "per vial"}
+                  {count > 1 ? `${moneyExact(option.price / count)} per vial` : "per vial"}
                 </span>
               </>
             )}
@@ -126,33 +132,68 @@ export function ProductView({ product }: { product: Product }) {
             ))}
           </ul>
 
-          <fieldset className="mt-6 border-t pt-4">
-            <legend className="text-sm font-medium">Vial size and pack</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {product.options.map((item) => {
-                const current = item.sku === option.sku;
-                const vials = vialCount(item.pack);
-                return (
-                  <button
-                    key={item.sku}
-                    type="button"
-                    aria-pressed={current}
-                    onClick={() => choose(item.sku)}
-                    className={`grid min-w-36 rounded-xl border bg-white px-3 py-2 text-left ${
-                      current ? "border-[#286144] bg-[#eff5ef] ring-1 ring-[#286144]" : ""
-                    }`}
-                  >
-                    <span className="font-semibold">{item.size}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {item.pack}
-                      {item.price == null ? " · Price to be confirmed" : ` · ${money(item.price)}`}
-                      {item.price != null && vials > 1 ? ` · ${money(item.price / vials)} each` : ""}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+          {sizes.length > 1 && (
+            <fieldset className="mt-6 border-t pt-4">
+              <legend className="text-sm font-medium">Vial size</legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {sizes.map((size) => {
+                  const match = options.find((item) => item.size === size && vialCount(item.pack) === 1) ?? options.find((item) => item.size === size);
+                  const current = option.size === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      aria-pressed={current}
+                      onClick={() => match && choose(match.sku)}
+                      className={`rounded-full border px-4 py-2 text-sm ${current ? "border-[#14342f] bg-[#14342f] text-white" : "bg-white"}`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {tiers.length > 0 && (
+            <fieldset className="mt-4">
+              <legend className="text-sm font-medium">Pack</legend>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {tiers.map((item) => {
+                  const current = item.sku === option.sku;
+                  const vials = vialCount(item.pack);
+                  const single = tiers.find((entry) => vialCount(entry.pack) === 1);
+                  const compare = single?.price != null ? single.price * vials : null;
+                  const saved = compare != null && item.price != null ? compare - item.price : 0;
+                  return (
+                    <button
+                      key={item.sku}
+                      type="button"
+                      aria-pressed={current}
+                      onClick={() => choose(item.sku)}
+                      className={`grid rounded-2xl border px-3 py-3 text-left ${
+                        current ? "border-[#14342f] bg-[#e7f0e4] ring-1 ring-[#14342f]" : "bg-white"
+                      }`}
+                    >
+                      <span className="font-semibold">{item.pack}</span>
+                      <span className="mt-1 text-sm tabular-nums">
+                        {moneyExact(item.price ?? 0)}
+                        {vials > 1 ? <span className="text-[#4d6558]"> · {moneyExact((item.price ?? 0) / vials)}/vial</span> : null}
+                      </span>
+                      {saved > 0.009 && compare != null ? (
+                        <span className="mt-1 text-xs text-[#3d8a62]">
+                          <span className="text-[#6d7f74] line-through">{moneyExact(compare)}</span>
+                          {` · Save ${moneyExact(saved)}`}
+                        </span>
+                      ) : (
+                        <span className="mt-1 text-xs text-[#6d7f74]">Single vial price</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
 
           <div className="mt-5 flex gap-2">
             {option.price == null ? (
@@ -195,7 +236,7 @@ export function ProductView({ product }: { product: Product }) {
                   </button>
                 </div>
                 <Button type="button" className="h-12 flex-1 px-4 text-base" onClick={() => requestAdd(option.sku, quantity)}>
-                  Add to bag · {money(quantity * option.price)}
+                  Add to bag · {moneyExact(quantity * option.price)}
                 </Button>
               </>
             )}
@@ -256,7 +297,7 @@ export function ProductView({ product }: { product: Product }) {
             <p className="truncate text-xs text-[#4d6558]">
               {option.size} · {option.pack}
             </p>
-            <p className="font-semibold tabular-nums">{option.price == null ? "Price to be confirmed" : money(option.price)}</p>
+            <p className="font-semibold tabular-nums">{option.price == null ? "Price to be confirmed" : moneyExact(option.price)}</p>
           </div>
           {option.price == null ? (
             <Button

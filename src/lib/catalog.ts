@@ -1,4 +1,5 @@
 import { catalog, type Option, type Product } from "@/data/catalog";
+import { resolveOption, vialCount as packVialCount } from "@/lib/packs";
 
 export function money(amount: number) {
   return new Intl.NumberFormat("en-US", {
@@ -22,8 +23,7 @@ export function lowestPrice(product: Product) {
 }
 
 export function vialCount(pack: string) {
-  const count = Number.parseInt(pack, 10);
-  return Number.isFinite(count) && count > 0 ? count : 1;
+  return packVialCount(pack);
 }
 
 export function getProduct(slug: string) {
@@ -31,11 +31,7 @@ export function getProduct(slug: string) {
 }
 
 export function getOption(sku: string) {
-  for (const product of catalog) {
-    const option = product.options.find((item) => item.sku === sku);
-    if (option) return { product, option };
-  }
-  return undefined;
+  return resolveOption(sku);
 }
 
 export function productPath(product: Product, sku?: string) {

@@ -2,6 +2,7 @@
 
 import type { Product } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
+import { baseSku } from "@/lib/packs";
 import { citationHref, factsFor, type Citation } from "@/data/facts";
 import { componentNote, composition, materialForm } from "@/lib/catalog";
 import { CertificateCard } from "@/components/certificate-card";
@@ -50,7 +51,9 @@ export function ProductDossier({ product, option }: { product: Product; option: 
   const [tab, setTab] = useState<Tab>("Overview");
   const baseId = useId();
   const rows = composition(product, option);
-  const lotReports = certificatesForSku(option.sku);
+  const lotReports = certificatesForSku(option.sku).length
+    ? certificatesForSku(option.sku)
+    : certificatesForSku(baseSku(option.sku));
 
   if (!facts) return null;
 

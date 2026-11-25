@@ -2,15 +2,17 @@
 
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
-import { money, vialCount } from "@/lib/catalog";
+import { money, moneyExact, vialCount } from "@/lib/catalog";
+import { sellableOptions } from "@/lib/packs";
 import type { Product } from "@/data/catalog";
 import Link from "next/link";
 import { useState } from "react";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const { requestAdd } = useCart();
-  const [sku, setSku] = useState(product.options[0].sku);
-  const option = product.options.find((item) => item.sku === sku) ?? product.options[0];
+  const choices = sellableOptions(product);
+  const [sku, setSku] = useState(choices[0].sku);
+  const option = choices.find((item) => item.sku === sku) ?? choices[0];
   const perVial = vialCount(option.pack);
 
   return (
@@ -40,7 +42,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </Link>
         </h3>
         <p className="mt-1 text-sm text-[#4d6558]">{product.kind}</p>
-        {product.options.length === 1 ? (
+        {choices.length === 1 ? (
           <p className="mt-2 text-sm text-muted-foreground">
             {option.size} · {option.pack}
           </p>
@@ -53,9 +55,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               onChange={(event) => setSku(event.target.value)}
               className="h-10 rounded-md border bg-white px-2"
             >
-              {product.options.map((item) => (
+              {choices.map((item) => (
                 <option key={item.sku} value={item.sku}>
                   {item.size} · {item.pack}
+                  {item.price != null ? ` · ${Number.isInteger(item.price) ? money(item.price) : moneyExact(item.price)}` : ""}
                 </option>
               ))}
             </select>
@@ -72,10 +75,10 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           ) : (
             <>
               <p className="text-xl font-semibold tabular-nums">
-                {money(option.price)}
+                {Number.isInteger(option.price) ? money(option.price) : moneyExact(option.price)}
                 {perVial > 1 && (
                   <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                    {money(option.price / perVial)} per vial
+                    {moneyExact(option.price / perVial)} per vial
                   </span>
                 )}
               </p>
