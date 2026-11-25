@@ -21,6 +21,7 @@ export function ProductView({ product }: { product: Product }) {
   const [closeup, setCloseup] = useState(false);
   const count = vialCount(option.pack);
   const lotReports = certificatesForSku(option.sku);
+  const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "bacteriostatic-water");
 
@@ -47,23 +48,23 @@ export function ProductView({ product }: { product: Product }) {
       <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div>
           <div
-            className={`relative isolate grid aspect-[5/4] max-h-80 place-items-center overflow-hidden rounded-[1.4rem] sm:aspect-[1.15] sm:max-h-none ${
-              closeup ? "bg-[#e7eee8]" : "bg-[#102820]"
+            className={`relative isolate grid aspect-square place-items-center overflow-hidden rounded-[1.4rem] bg-[radial-gradient(ellipse_at_center,#fff_8%,#e7eee4_82%)] ${
+              closeup ? "bg-[#e7eee8]" : ""
             }`}
           >
-            {!closeup && (
-              <img src="/studio.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[center_68%]" />
-            )}
             <img
               src={option.image}
-              alt={`${product.name}, ${option.size}, ${option.pack}`}
-              width={900}
-              height={900}
-              className={`relative z-10 w-[78%] object-contain drop-shadow-[5px_10px_12px_rgba(5,16,13,0.45)] ${
-                closeup ? "scale-[1.65] drop-shadow-none" : "mb-[8%]"
-              }`}
+              alt={
+                comingSoon
+                  ? `${product.name}, ${option.size}. Bottle photograph coming soon.`
+                  : `${product.name}, ${option.size}, ${option.pack}`
+              }
+              width={1400}
+              height={1400}
+              className={`relative z-10 w-[86%] object-contain ${closeup && !comingSoon ? "scale-[1.55]" : ""}`}
             />
           </div>
+          {!comingSoon && (
           <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Product gallery">
             <button
               type="button"
@@ -82,8 +83,11 @@ export function ProductView({ product }: { product: Product }) {
               Label detail
             </button>
           </div>
+          )}
           <p className="mt-3 text-center text-sm text-muted-foreground">
-            Illustration. “COA verified” on the artwork is not the report.{" "}
+            {comingSoon
+              ? "A bottle photograph is not on file for this size."
+              : "Photograph of the ResearchPX vial. A lot number or “COA verified” printed on the label is not the report."}{" "}
             {lotReports.length
               ? "The PDF on the Documents tab is the laboratory certificate. Match its lot number to the vial."
               : "No certificate is on file for this size."}

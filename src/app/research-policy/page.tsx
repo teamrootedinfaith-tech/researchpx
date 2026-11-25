@@ -19,8 +19,9 @@ export default function PolicyPage() {
           treatment, or personal consumption. Catalog quantities refer to material per vial.
         </p>
         <p>
-          Ordering is restricted to adults purchasing for laboratory research. Product illustrations identify catalog
-          entries. Actual packaging may differ.
+          Ordering is restricted to adults purchasing for laboratory research. Product photographs identify catalog
+          entries. Kisspeptin-10 and CJC-1295 (No DAC) do not have a bottle photograph yet. A lot number printed on a
+          label is not the certificate. Actual packaging may differ.
         </p>
         <p>
           This site does not provide dosing, preparation, or administration instructions. It does not describe human

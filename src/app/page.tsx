@@ -47,40 +47,20 @@ export default function HomePage() {
           </ul>
         </div>
         <div
-          className="relative aspect-[4/5] overflow-hidden rounded-[1.4rem] bg-[#0e2822] sm:aspect-square"
+          className="grid grid-cols-3 items-end gap-2 overflow-hidden rounded-[1.4rem] bg-[radial-gradient(ellipse_at_center,#fff_8%,#e7eee4_82%)] p-4 sm:p-6"
           role="img"
-          aria-label="ResearchPX catalog vials on a laboratory stage"
+          aria-label="ResearchPX labeled vials of BPC-157, GHK-Cu, and Tirzepatide"
         >
-          <img
-            src="/studio.webp"
-            alt=""
-            width={1100}
-            height={1100}
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <img
-            src="/images/BPC-157_10mg.webp"
-            alt=""
-            width={900}
-            height={900}
-            className="absolute bottom-[6%] left-[2%] w-[46%] -rotate-6"
-          />
+          <img src="/images/BPC-157_10mg.webp" alt="" width={1400} height={1400} className="w-full object-contain" />
           <img
             src="/images/GHK-Cu_50mg.webp"
             alt=""
-            width={900}
-            height={900}
+            width={1400}
+            height={1400}
             fetchPriority="high"
-            className="absolute bottom-[4%] left-[26%] z-10 w-[50%]"
+            className="w-full object-contain"
           />
-          <img
-            src="/images/Tirzepatide_30mg.webp"
-            alt=""
-            width={900}
-            height={900}
-            className="absolute right-[0%] bottom-[12%] w-[40%] rotate-6"
-          />
+          <img src="/images/Tirzepatide_30mg.webp" alt="" width={1400} height={1400} className="w-full object-contain" />
         </div>
       </section>
 
@@ -136,8 +116,8 @@ export default function HomePage() {
           <img
             src="/images/GHK-Cu_50mg_two-pack.webp"
             alt="Two ResearchPX GHK-Cu 50 mg vials, the contents of the two-pack"
-            width={900}
-            height={900}
+            width={1400}
+            height={1400}
             loading="lazy"
             className="mx-auto w-full max-w-md object-contain p-6"
           />

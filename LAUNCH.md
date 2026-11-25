@@ -28,7 +28,7 @@ Still open:
 - Stripe test keys, a hosted database, Google OAuth, Twilio, bank details, and crypto wallets. The list is in “What the owner must set up” below.
 - Reconstitution volumes. Do not add them unless the supplier publishes a solvent and a volume that is not a dose.
 - Bacteriostatic water has no certificate. Benzyl alcohol concentration is still unpublished.
-- `front_labels.zip` still could not be opened. Kisspeptin-10 and CJC-1295 (No DAC) use drawn ResearchPX vial illustrations, not supplier photographs.
+- Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg still need real bottle photographs. The catalog shows a neutral “Image coming soon” placeholder for both. Do not put the old illustrated vials back.
 - GHK-Cu 100 mg appears as a dosage label on the supplier product record but is not a purchasable variation and has no certificate. It was not added.
 - Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg are in the catalog with certificates. Their prices are placeholders: the supplier did not publish a price for either single vial, and ResearchPX prices for other sizes do not fix a number for these two. Set `price` on those options in `src/data/catalog.ts` before they can be added to a bag.
 - Confirmed sizes already on the site, with certificates: Retatrutide 10 mg and 30 mg, Semaglutide 5 mg and 10 mg, Tirzepatide 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), Bacteriostatic Water 3 mL and 10 mL (water has no certificate).
@@ -36,12 +36,14 @@ Still open:
 
 ## Label artwork
 
-Product photos are illustrations. Some labels print sample lot numbers and lines such as “COA verified” or “batch tested.” The site tells visitors that artwork is not a certificate. Before launch, either:
+Catalog cards, product pages, the cart, and checkout use the owner’s bottle photographs, resized to 1400×1400 WebP. `NAD_500mg` is the NAD+ 500 mg vial. Labels can still print a sample lot number or “COA verified.” The site says that printed line is not the certificate.
 
-- replace the photos with labels that match released lots, and publish the real COA beside each entry, or
-- remove testing and lot lines from the artwork so they cannot be read as released results.
+Still missing a real bottle photograph:
 
-The photographs were taken from the existing ResearchPX preview. The uploaded label archive could not be opened in the build environment, so the image set is the 37 front labels plus the GHK-Cu two-pack photo referenced by the live catalog. If the archive contains additional vial sizes that are not in `src/data/catalog.ts`, add those products, prices, and files before launch.
+- Kisspeptin-10, 10 mg
+- CJC-1295 (No DAC), 5 mg
+
+Every other catalog size has a matching photograph. No extra sizes were in the upload.
 
 ## Purchase flow
 

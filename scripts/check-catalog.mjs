@@ -23,7 +23,7 @@ for (const file of onDisk) {
   if (!referenced.has(file)) errors.push(`Unreferenced image ${file}`);
 }
 
-if (!fs.existsSync(path.join(root, "public/studio.webp"))) errors.push("Missing studio.webp");
+if (fs.existsSync(path.join(root, "public/studio.webp"))) errors.push("studio.webp is unused illustrated art and should not ship");
 
 if (errors.length) {
   console.error(errors.join("\n"));

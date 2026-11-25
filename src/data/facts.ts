@@ -39,7 +39,7 @@ export const facts: Record<string, ProductFacts> = {
   "ghk-cu": {
     overview:
       "GHK-Cu is the copper complex of the tripeptide glycyl-histidyl-lysine. PubChem lists the free peptide and a copper complex (prezatide copper) as separate records. The catalog label mass refers to the complex. The salt form inside a given vial is not published.",
-    appearance: "The catalog illustration shows a violet lyophilized solid in a capped vial. It is an illustration, not a photograph of a released lot.",
+    appearance: "The catalog photograph shows a violet lyophilized solid in a capped vial. It is the ResearchPX product photo, not a photograph of a released lot.",
     chemistry: [
       { label: "Peptide sequence", value: "H-Gly-His-Lys-OH", href: pub(73587) },
       { label: "Free peptide formula", value: "C14H24N6O4", href: pub(73587) },
@@ -70,7 +70,7 @@ export const facts: Record<string, ProductFacts> = {
   "bpc-157": {
     overview:
       "BPC-157 is a 15-residue synthetic peptide. PubChem gives the sequence GEPPPGKPADDAGLV and the formula C62H98N16O22. A 2025 review uses the name Body Protection Compound for this sequence. Outcome claims from that review are not repeated here.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Gly-Glu-Pro-Pro-Pro-Gly-Lys-Pro-Ala-Asp-Asp-Ala-Gly-Leu-Val-OH", href: pub(9941957) },
       { label: "One-letter sequence", value: "GEPPPGKPADDAGLV" },
@@ -98,7 +98,7 @@ export const facts: Record<string, ProductFacts> = {
   "mots-c": {
     overview:
       "MOTS-c is a 16-amino-acid peptide. A 2015 Cell Metabolism paper reported it as encoded by a short open reading frame in the mitochondrial 12S rRNA. The sequence on that record matches the PubChem line notation below.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Met-Arg-Trp-Gln-Glu-Met-Gly-Tyr-Ile-Phe-Tyr-Pro-Arg-Lys-Leu-Arg-OH", href: pub(146675088) },
       { label: "One-letter sequence", value: "MRWQEMGYIFYPRKLR" },
@@ -127,7 +127,7 @@ export const facts: Record<string, ProductFacts> = {
   "aod-9604": {
     overview:
       "AOD-9604 is a synthetic fragment analogue. PubChem lists a 16-residue sequence with a disulfide between the two cysteine residues, formula C78H123N23O23S2. The catalog describes it as modeled on a C-terminal region of human growth hormone.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Tyr-Leu-Arg-Ile-Val-Gln-Cys-Arg-Ser-Val-Glu-Gly-Ser-Cys-Gly-Phe-OH, disulfide between the cysteines", href: pub(71300630) },
       { label: "Formula", value: "C78H123N23O23S2" },
@@ -154,7 +154,7 @@ export const facts: Record<string, ProductFacts> = {
   "bacteriostatic-water": {
     overview:
       "This listing is a laboratory diluent. The catalog names two components: water and benzyl alcohol as a preservative. It does not publish the benzyl alcohol concentration, a sterility assay, or a pharmacopeia monograph for the lot.",
-    appearance: "The catalog illustration shows a clear liquid in a capped vial.",
+    appearance: "The catalog photograph shows a clear liquid in a capped vial.",
     chemistry: [
       { label: "Named components", value: "Water and benzyl alcohol" },
       { label: "Benzyl alcohol formula", value: "C7H8O", href: pub(244) },
@@ -179,7 +179,7 @@ export const facts: Record<string, ProductFacts> = {
   cagrilitide: {
     overview:
       "The supplier lists this compound as Cagrilitide (C-AMYLIN). PubChem’s record for cagrilintide is the public match used here: formula C194H312N54O59S2, CAS 1415456-99-3. A partial sequence string on that record was not complete enough to reprint.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Public name used for the record", value: "Cagrilintide", href: pub(171397054) },
       { label: "Formula", value: "C194H312N54O59S2" },
@@ -208,7 +208,7 @@ export const facts: Record<string, ProductFacts> = {
   "cjc-1295-with-dac": {
     overview:
       "PubChem describes CJC-1295 as a maleimido derivative of hGRF(1–29). That maleimide modification is the drug-affinity-complex form named in this listing. The record does not include a simple residue string, so no sequence is printed.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "PubChem description", value: "A maleimido derivative of hGRF(1–29)", href: pub(91971820) },
       { label: "Formula", value: "C165H269N47O46" },
@@ -236,7 +236,7 @@ export const facts: Record<string, ProductFacts> = {
   "cjc-1295-no-dac": {
     overview:
       "This listing is CJC-1295 without the drug-affinity complex. The supplier certificate names it CJC-1295 (no DAC), and the catalog describes that form as modified GRF (1–29). PubChem’s CJC-1295 record is the maleimido derivative, so its formula and CAS are not used here.",
-    appearance: "A ResearchPX catalog illustration, not a photograph of the released lot. It names the compound and the 5 mg size and does not print a lot number.",
+    appearance: "No bottle photograph is on file for this 5 mg vial.",
     chemistry: [
       { label: "Form named on the certificate", value: "CJC-1295 (no DAC), peptide, labeled 5.0 mg" },
       { label: "Formula, sequence, and CAS", value: "Not listed. The DAC PubChem record was not reused for this form." },
@@ -258,7 +258,7 @@ export const facts: Record<string, ProductFacts> = {
   dsip: {
     overview:
       "DSIP is the nine-residue peptide tryptophan-alanine-glycine-glycine-aspartate-alanine-serine-glycine-glutamate. PubChem also lists the name emideltide for this record.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Trp-Ala-Gly-Gly-Asp-Ala-Ser-Gly-Glu-OH", href: pub(68816) },
       { label: "One-letter sequence", value: "WAGGDASGE" },
@@ -287,7 +287,7 @@ export const facts: Record<string, ProductFacts> = {
   epithalon: {
     overview:
       "Epithalon, also spelled Epitalon, is the tetrapeptide alanyl-glutamyl-aspartyl-glycine. PubChem lists that sequence for CID 219042.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Ala-Glu-Asp-Gly-OH", href: pub(219042) },
       { label: "One-letter sequence", value: "AEDG" },
@@ -308,7 +308,7 @@ export const facts: Record<string, ProductFacts> = {
   "igf1-lr3": {
     overview:
       "IGF1-LR3 is the catalog name for long R3 IGF-1, an extended analogue of IGF-1. A 2003 Endocrinology paper studies an analogue it names long[Arg3] insulin-like growth factor (LR3IGF-I). A residue-by-residue sequence and a molecular formula were not taken from a primary record in this build, so they are omitted.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Class", value: "Extended IGF-1 analogue, as named in the catalog and in the cited paper" },
       { label: "Sequence and formula", value: "Not listed. A complete public sequence record was not attached." },
@@ -334,7 +334,7 @@ export const facts: Record<string, ProductFacts> = {
   ipamorelin: {
     overview:
       "Ipamorelin is a pentapeptide. Both PubChem and a 1998 European Journal of Endocrinology paper give the sequence Aib-His-D-2-Nal-D-Phe-Lys-NH2. The paper measured growth-hormone release from primary rat pituitary cells. That measurement is not a result for this vial.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Aib-His-D-2-Nal-D-Phe-Lys-NH2", href: pub(9831659) },
       { label: "Formula", value: "C38H49N9O5" },
@@ -361,7 +361,7 @@ export const facts: Record<string, ProductFacts> = {
   kpv: {
     overview:
       "KPV is the tripeptide lysyl-prolyl-valine. PubChem lists it as alpha-MSH (11–13), the C-terminal tripeptide of alpha-melanocyte-stimulating hormone. A 2017 Molecular Therapy paper uses the same three-letter name.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "Lys-Pro-Val", href: pub(125672) },
       { label: "Formula", value: "C16H30N4O4" },
@@ -389,7 +389,7 @@ export const facts: Record<string, ProductFacts> = {
   "melanotan-2": {
     overview:
       "Melanotan II is a cyclic heptapeptide. PubChem gives an acetylated sequence with a lactam bridge between the aspartate and lysine side chains, and a C-terminal amide. The one-letter string alone does not show that bridge, so the bridged notation is the one printed here.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-NH2", href: pub(92432) },
       { label: "Formula", value: "C50H69N15O9" },
@@ -409,7 +409,7 @@ export const facts: Record<string, ProductFacts> = {
   "nad-plus": {
     overview:
       "NAD+ is the oxidized form of nicotinamide adenine dinucleotide, a dinucleotide coenzyme rather than a peptide. PubChem CID 5892 is the record used for the formula and CAS. There is no amino-acid sequence.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C21H27N7O14P2", href: pub(5892) },
       { label: "Molecular weight", value: "663.4 (PubChem CID 5892)" },
@@ -437,7 +437,7 @@ export const facts: Record<string, ProductFacts> = {
   oxytocin: {
     overview:
       "Oxytocin is a nine-residue peptide with a disulfide between the two cysteine residues and a C-terminal amide. That structure is the PubChem biologic line notation for CID 439302. A 2001 review surveys the receptor system for this peptide.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Cys-Tyr-Ile-Gln-Asn-Cys-Pro-Leu-Gly-NH2, disulfide between the cysteines", href: pub(439302) },
       { label: "Formula", value: "C43H66N12O12S2" },
@@ -464,7 +464,7 @@ export const facts: Record<string, ProductFacts> = {
   "pt-141": {
     overview:
       "PT-141 is the catalog name for bremelanotide. PubChem shows an acetylated, lactam-bridged sequence that matches melanotan II except at the C-terminus, which is the free acid rather than the amide.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "Ac-Nle-cyclo[Asp-His-D-Phe-Arg-Trp-Lys]-OH", href: pub(9941379) },
       { label: "Formula", value: "C50H68N14O10" },
@@ -484,7 +484,7 @@ export const facts: Record<string, ProductFacts> = {
   retatrutide: {
     overview:
       "Retatrutide is a single peptide. A 2023 New England Journal of Medicine paper identifies it as LY3437943 and as an agonist of the GIP, GLP-1, and glucagon receptors. A PubChem formula, CAS, and residue sequence were not returned for this name, so they are omitted.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Code used in the cited paper", value: "LY3437943" },
       { label: "Receptors named in that paper", value: "GIP, GLP-1, and glucagon" },
@@ -511,7 +511,7 @@ export const facts: Record<string, ProductFacts> = {
   selank: {
     overview:
       "Selank is the heptapeptide threonyl-lysyl-prolyl-arginyl-prolyl-glycyl-proline. PubChem CID 11765600 gives that sequence. A 2020 paper measured resting-state functional connectivity by fMRI in 52 healthy adults after Selank and, separately, Semax. Those measurements are not results for this vial.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Thr-Lys-Pro-Arg-Pro-Gly-Pro-OH", href: pub(11765600) },
       { label: "One-letter sequence", value: "TKPRPGP" },
@@ -539,7 +539,7 @@ export const facts: Record<string, ProductFacts> = {
   semaglutide: {
     overview:
       "Semaglutide is a modified GLP-1 analogue. PubChem CID 56843331 gives the formula C187H291N45O59 and CAS 910463-68-2. A simple residue string was not on the biologic line-notation heading, so the sequence is omitted. A 2015 medicinal-chemistry paper describes the design of the analogue and assays of albumin binding and GLP-1 receptor potency.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C187H291N45O59", href: pub(56843331) },
       { label: "Molecular weight", value: "4114 (PubChem CID 56843331)" },
@@ -567,7 +567,7 @@ export const facts: Record<string, ProductFacts> = {
   semax: {
     overview:
       "Semax is the heptapeptide methionyl-glutamyl-histidyl-phenylalanyl-prolyl-glycyl-proline. PubChem CID 9811102 gives that sequence. The same 2020 fMRI paper cited on the Selank page also studied Semax in healthy adults.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Met-Glu-His-Phe-Pro-Gly-Pro-OH", href: pub(9811102) },
       { label: "One-letter sequence", value: "MEHFPGP" },
@@ -595,7 +595,7 @@ export const facts: Record<string, ProductFacts> = {
   sermorelin: {
     overview:
       "Sermorelin is a 29-residue analogue corresponding to the first 29 amino acids of growth hormone-releasing hormone, as an amide. The catalog notes that the supplier identifies the material as the acetate salt. The PubChem formula below is for the peptide record, not a stated acetate stoichiometry.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Tyr-Ala-Asp-Ala-Ile-Phe-Thr-Asn-Ser-Tyr-Arg-Lys-Val-Leu-Gly-Gln-Leu-Ser-Ala-Arg-Lys-Leu-Leu-Gln-Asp-Ile-Met-Ser-Arg-NH2", href: pub(16132413) },
       { label: "Formula", value: "C149H246N44O42S" },
@@ -622,7 +622,7 @@ export const facts: Record<string, ProductFacts> = {
   "ss-31": {
     overview:
       "SS-31 is the catalog name for elamipretide. PubChem gives a four-residue sequence: D-arginine, 2,6-dimethyltyrosine, lysine, and phenylalaninamide. That is a different chain from the 16-residue mitochondrial peptide MOTS-c.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-D-Arg-2,6-dimethyl-Tyr-Lys-Phe-NH2", href: pub(11764719) },
       { label: "Formula", value: "C32H49N9O5" },
@@ -650,7 +650,7 @@ export const facts: Record<string, ProductFacts> = {
   "ta-1": {
     overview:
       "TA-1 is thymosin alpha-1, also called thymalfasin. PubChem lists a 28-residue peptide with an N-terminal acetyl group. It is a different chain from thymosin beta-4.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "Ac-Ser-Asp-Ala-Ala-Val-Asp-Thr-Ser-Ser-Glu-Ile-Thr-Thr-Lys-Asp-Leu-Lys-Glu-Lys-Lys-Glu-Val-Val-Glu-Glu-Ala-Glu-Asn-OH", href: pub(16130571) },
       { label: "Formula", value: "C129H215N33O55" },
@@ -678,7 +678,7 @@ export const facts: Record<string, ProductFacts> = {
   "tb-500": {
     overview:
       "The supplier identifies this listing as a 43-amino-acid thymosin beta-4 peptide. UniProt P62328, the human thymosin beta-4 record, is 44 residues and includes an N-terminal methionine; its sequence mass on that entry is 5053. The 43-residue form is the same chain without that methionine. A lot assay distinguishing those forms is not on file. The PubChem record titled Thymosin Beta 4 that uses mixed D/L residues was not used.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "UniProt entry", value: "P62328, human thymosin beta-4", href: "https://www.uniprot.org/uniprotkb/P62328" },
       { label: "UniProt sequence", value: "MSDKPDMAEIEKFDKSKLKKTETQEKNPLPSKETIEQEKQAGES" },
@@ -705,7 +705,7 @@ export const facts: Record<string, ProductFacts> = {
   tesamorelin: {
     overview:
       "Tesamorelin is a 44-residue analogue of growth hormone-releasing factor. PubChem’s biologic line notation for CID 16137828 is the 44-letter sequence below. The catalog text also describes a hexenoyl modification. The formula on the PubChem record is the figure used here; a separate drawing of the hexenoyl group was not reprinted.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence on the PubChem record", value: "YADAIFTNSYRKVLGQLSARKLLQDIMSRQQGESNQERGARARL", href: pub(16137828) },
       { label: "Formula", value: "C221H366N72O67S" },
@@ -733,7 +733,7 @@ export const facts: Record<string, ProductFacts> = {
   tirzepatide: {
     overview:
       "Tirzepatide is a single peptide the catalog describes as studied at the GIP and GLP-1 receptors. PubChem CID 166567236 gives the formula C225H348N48O68 and CAS 2023788-19-2. A simple residue string was not on the line-notation heading, so the sequence is omitted rather than reconstructed.",
-    appearance: "The catalog illustration shows a white lyophilized solid in a capped vial.",
+    appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C225H348N48O68", href: pub(166567236) },
       { label: "Molecular weight", value: "4813 (PubChem CID 166567236)" },
@@ -753,7 +753,7 @@ export const facts: Record<string, ProductFacts> = {
   glow: {
     overview:
       "GLOW is a three-component catalog blend: GHK-Cu, BPC-157, and TB-500. The 70 mg figure is the combined mass. Individual component weights are not published. Chemistry for each named component is on that component’s page.",
-    appearance: "The catalog illustration shows a single capped vial of lyophilized solid. It does not show three separate vials.",
+    appearance: "The catalog photograph shows a single capped vial of lyophilized solid. It does not show three separate vials.",
     chemistry: [
       { label: "Labeled total", value: "70 mg combined" },
       { label: "Named components", value: "GHK-Cu, BPC-157, TB-500" },
@@ -772,7 +772,7 @@ export const facts: Record<string, ProductFacts> = {
   "kisspeptin-10": {
     overview:
       "Kisspeptin-10 is the decapeptide PubChem lists as human metastin residues 45–54. The sequence on that record is H-Tyr-Asn-Trp-Asn-Ser-Phe-Gly-Leu-Arg-Phe-NH2. A retrieved paper described intravenous administration in dogs; its protocol is not repeated here.",
-    appearance: "A ResearchPX catalog illustration, not a photograph of the released lot. It names the compound and the 10 mg size and does not print a lot number.",
+    appearance: "No bottle photograph is on file for this 10 mg vial.",
     chemistry: [
       { label: "Sequence", value: "H-Tyr-Asn-Trp-Asn-Ser-Phe-Gly-Leu-Arg-Phe-NH2", href: pub(25240297) },
       { label: "One-letter sequence", value: "YNWNSFGLRF" },
@@ -793,7 +793,7 @@ export const facts: Record<string, ProductFacts> = {
   klow: {
     overview:
       "KLOW is a four-component catalog blend: the three components in GLOW, plus KPV. The 80 mg figure is the total blend weight. Individual component weights are not published.",
-    appearance: "The catalog illustration shows a single capped vial of lyophilized solid.",
+    appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
       { label: "Labeled total", value: "80 mg combined" },
       { label: "Named components", value: "GHK-Cu, BPC-157, TB-500, KPV" },
@@ -812,7 +812,7 @@ export const facts: Record<string, ProductFacts> = {
   wolverine: {
     overview:
       "Wolverine is a two-component blend of BPC-157 and TB-500 in equal amounts by mass. A 10 mg vial is 5 mg of each named component. A 20 mg vial is 10 mg of each. Those splits follow the catalog rule, not a separate assay.",
-    appearance: "The catalog illustration shows a single capped vial of lyophilized solid.",
+    appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
       { label: "Named components", value: "BPC-157 and TB-500" },
       { label: "Split", value: "Equal by mass" },
@@ -830,7 +830,7 @@ export const facts: Record<string, ProductFacts> = {
   "cagri-sema-blend": {
     overview:
       "This blend places cagrilintide (supplier label C-AMYLIN / Cagrilitide) and semaglutide in one vial. The size 5 mg / 5 mg means 5 mg of each, 10 mg total, as stated in the catalog.",
-    appearance: "The catalog illustration shows a single capped vial of lyophilized solid.",
+    appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
       { label: "Labeled split", value: "5 mg cagrilintide and 5 mg semaglutide" },
       { label: "Component records", value: "See the Cagrilitide and Semaglutide pages" },
@@ -848,7 +848,7 @@ export const facts: Record<string, ProductFacts> = {
   "cjc-1295-no-dac-ipamorelin": {
     overview:
       "This vial pairs modified GRF (1–29), the no-DAC form named by the supplier, with ipamorelin. The size 5 mg / 5 mg is 5 mg of each. PubChem’s CJC-1295 record is the maleimido (DAC) derivative, so that record is not used as the formula for the no-DAC half. Ipamorelin’s record is on the Ipamorelin page.",
-    appearance: "The catalog illustration shows a single capped vial of lyophilized solid.",
+    appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
       { label: "Labeled split", value: "5 mg modified GRF (1–29) without DAC, and 5 mg ipamorelin" },
       { label: "No-DAC sequence and formula", value: "Not listed. A matching public record was not attached, and the DAC record was not substituted." },

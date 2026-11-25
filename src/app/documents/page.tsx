@@ -40,7 +40,7 @@ export default function DocumentsPage() {
       <aside className="mt-8 rounded-xl border bg-white p-5">
         <h2 className="text-2xl">Label artwork is not the certificate</h2>
         <p className="mt-2 max-w-3xl leading-relaxed text-[#3e574c]">
-          Vial photos are illustrations. Some of them print “COA verified” or a lot number. The laboratory document is the PDF. Match that lot number to the vial in hand. Two reports are below the laboratory’s own &gt;98% purity line: CJC-1295 with DAC, lot 1300, at 92.35%, and IGF1-LR3, lot 1400_IGF, at 95.07%.
+          Vial photos are the ResearchPX bottle photographs. Some labels print “COA verified” or a lot number. The laboratory document is the PDF. Match that lot number to the vial in hand. Kisspeptin-10 and CJC-1295 (No DAC) do not have a bottle photograph yet. Two reports are below the laboratory’s own &gt;98% purity line: CJC-1295 with DAC, lot 1300, at 92.35%, and IGF1-LR3, lot 1400_IGF, at 95.07%.
         </p>
       </aside>
 

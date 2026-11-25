@@ -259,7 +259,9 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 <div className="border-t py-3">
                   <dt className="text-[#526559]">Label artwork</dt>
                   <dd className="mt-1 font-medium">
-                    The vial photo is an illustration. Words such as “COA verified” on the artwork are not the certificate. Use the PDF linked above, and match its lot number to the vial you receive.
+                    {option.image.endsWith("/image-coming-soon.webp")
+                      ? "No bottle photograph is on file for this size."
+                      : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. Use the PDF linked above, and match its lot number to the vial you receive."}
                   </dd>
                 </div>
               </dl>
