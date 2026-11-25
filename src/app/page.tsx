@@ -99,6 +99,21 @@ export default function HomePage() {
         </Link>
       </nav>
 
+      <section className="border-b bg-[#14342f] text-[#e7f3ea]">
+        <div className="mx-auto grid w-full max-w-[1380px] gap-6 px-5 py-10 md:grid-cols-3 md:px-10">
+          <div>
+            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4]">ON EVERY PAGE</p>
+            <h2 className="mt-2 text-3xl text-white">A dossier, not a slogan.</h2>
+          </div>
+          <p className="text-sm leading-relaxed text-[#c9ddd2]">
+            Each compound page carries a public identity where a record exists: sequence, formula, molecular weight, and CAS, linked to PubChem or UniProt. Missing fields stay blank.
+          </p>
+          <p className="text-sm leading-relaxed text-[#c9ddd2]">
+            Literature notes cite PubMed papers and describe the experiment. They are not purity numbers, reviews, or instructions. Lot certificates remain marked not on file.
+          </p>
+        </div>
+      </section>
+
       <section className="mx-auto w-full max-w-[1380px] px-5 py-14 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

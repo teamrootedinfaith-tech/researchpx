@@ -47,3 +47,5 @@ To connect a processor later:
 ## Catalog carried over
 
 Prices, pack rules, help topics, and research-use language match the preview storefront, including GHK-Cu 50 mg at $34 and the two-pack at $64 ($32 per vial).
+
+Compound pages now add public identifiers only where a record was opened (PubChem, UniProt, or PubMed). Storage temperature and reconstitution volumes are unpublished. The label archive still could not be opened here, so no extra vial sizes were added.

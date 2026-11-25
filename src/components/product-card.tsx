@@ -39,6 +39,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             {product.name}
           </Link>
         </h3>
+        <p className="mt-1 text-sm text-[#4d6558]">{product.kind}</p>
         {product.options.length === 1 ? (
           <p className="mt-2 text-sm text-muted-foreground">
             {option.size} · {option.pack}

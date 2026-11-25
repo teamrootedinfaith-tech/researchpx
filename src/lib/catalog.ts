@@ -81,7 +81,7 @@ export function composition(product: Product, option: Option): Array<[string, st
   } else if (option.size.includes(" / ")) {
     amounts = option.size.split(" / ");
   } else if (product.group === "Supplies") {
-    amounts = ["Diluent", "0.9% preservative"];
+    amounts = ["Named diluent", "Preservative, concentration not published"];
   } else if (product.components.length === 1) {
     amounts = [option.size];
   } else {
