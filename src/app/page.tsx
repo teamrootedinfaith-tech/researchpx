@@ -112,23 +112,15 @@ export default function HomePage() {
             Open COAs
           </Link>
         </div>
-        <div className="grid gap-3">
-          <article className="rounded-2xl border p-5">
-            <h2 className="text-2xl tracking-tight">Vial count</h2>
-            <p className="mt-2 text-sm text-[#3e574c]">
-              2 vials, 3 vials, or a box of 10. Per-vial price drops with the count. GHK-Cu 50 mg is $34, or $64 for two.
-            </p>
-            <Link href="/products/ghk-cu/" className="mt-3 inline-flex h-11 items-center underline underline-offset-4">
-              See packs
-            </Link>
-          </article>
-          <article className="rounded-2xl border p-5">
-            <h2 className="text-2xl tracking-tight">8% off</h2>
-            <p className="mt-2 text-sm text-[#3e574c]">
-              Bank transfer or crypto. Merchandise only. Shipping stays full price. Cards run through Stripe when keys are set.
-            </p>
-          </article>
-        </div>
+        <article className="rounded-2xl border p-5">
+          <h2 className="text-2xl tracking-tight">Vial count</h2>
+          <p className="mt-2 text-sm text-[#3e574c]">
+            2 vials, 3 vials, or a box of 10. Per-vial price drops with the count. GHK-Cu 50 mg is $34, or $64 for two.
+          </p>
+          <Link href="/products/ghk-cu/" className="mt-3 inline-flex h-11 items-center underline underline-offset-4">
+            See packs
+          </Link>
+        </article>
       </section>
 
       <section className="mx-auto w-full max-w-[1200px] px-4 pb-12 sm:px-8">

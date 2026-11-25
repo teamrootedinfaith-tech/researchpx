@@ -80,7 +80,7 @@ export function AccountView() {
               </p>
               <p className="mt-1 text-sm text-[#4d6558]">
                 {new Date(order.createdAt).toLocaleString()} · {order.status.replaceAll("_", " ")} · {order.paymentMethod}
-                {order.paymentDiscountCents > 0 ? ` · ${moneyExact(order.paymentDiscountCents / 100)} payment discount` : ""}
+                {order.paymentDiscountCents > 0 ? " · 8% off applied" : ""}
               </p>
               <ul className="mt-3 text-sm">
                 {order.lines.map((line) => (

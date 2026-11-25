@@ -64,7 +64,7 @@ export function CartPage() {
             <span className="tabular-nums">{moneyExact(subtotal)}</span>
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {shippingHint(bag, subtotal)} Rates are provisional. Bank transfer and crypto take 8% off merchandise at checkout.
+            {shippingHint(bag, subtotal)} Rates are provisional.
           </p>
           <CartOffers
             bag={bag}

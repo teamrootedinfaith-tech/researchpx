@@ -203,8 +203,7 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          <p className="mt-4 text-sm text-[#3e574c]">Bank transfer or crypto: 8% off merchandise. Shipping is not discounted.</p>
-          <p className="mt-1 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use.</p>
+          <p className="mt-4 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use.</p>
         </div>
       </div>
 

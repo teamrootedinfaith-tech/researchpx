@@ -226,30 +226,22 @@ export function CheckoutForm() {
               detail={
                 stripeOn
                   ? "Visa, Mastercard, American Express, and Discover through Stripe. Apple Pay appears in the Stripe payment form when the browser supports it."
-                  : "Stripe test keys are not set, so a card cannot be charged yet. Bank transfer and crypto still place a pending order."
+                  : "Card payment is unavailable until Stripe test keys are set."
               }
             />
             <PayOption
               checked={paymentMethod === "bank"}
               onSelect={() => setPaymentMethod("bank")}
-              title="Bank transfer · 8% off"
-              detail="ACH or wire. The order is placed as pending with payment instructions. The 8% discount applies to merchandise after any promo, not to shipping."
-              badge="Save 8%"
+              title="Bank transfer"
+              detail="ACH or wire. The order stays pending until the transfer is confirmed."
             />
             <PayOption
               checked={paymentMethod === "crypto"}
               onSelect={() => setPaymentMethod("crypto")}
-              title="Crypto · 8% off"
-              detail="Manual payment until a crypto processor is connected. The order stays pending and shows the wallet instructions the owner configures."
-              badge="Save 8%"
+              title="Crypto"
+              detail="The order stays pending until the payment is confirmed."
             />
           </div>
-          {quote.ok && quote.paymentDiscount > 0 && (
-            <p className="mt-4 rounded-lg bg-[#e7f0e4] px-3 py-2 text-sm text-[#14342f]">
-              {paymentMethod === "bank" ? "Bank transfer" : "Crypto"} discount: −{moneyExact(quote.paymentDiscount)} (8% of merchandise
-              {quote.promo ? " after the promo" : ""}).
-            </p>
-          )}
           <label className="mt-5 flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
@@ -356,7 +348,7 @@ export function CheckoutForm() {
               <Row label="Merchandise" value={moneyExact(quote.merchandise)} />
               {quote.promo > 0 && <Row label={`Promo ${quote.promoCode}`} value={`−${moneyExact(quote.promo)}`} />}
               {quote.paymentDiscount > 0 && (
-                <Row label="Bank or crypto 8%" value={`−${moneyExact(quote.paymentDiscount)}`} />
+                <Row label="8% off applied" value={`−${moneyExact(quote.paymentDiscount)}`} />
               )}
               <Row label="Shipping" value={quote.shipping === 0 ? "Free" : moneyExact(quote.shipping)} />
               <p className="flex justify-between text-base font-semibold">
@@ -460,22 +452,17 @@ function PayOption({
   onSelect,
   title,
   detail,
-  badge,
 }: {
   checked: boolean;
   onSelect: () => void;
   title: string;
   detail: string;
-  badge?: string;
 }) {
   return (
     <label className={`flex cursor-pointer gap-3 rounded-lg border bg-white px-3 py-3 ${checked ? "border-[#14342f]" : ""}`}>
       <input type="radio" name="payment" className="mt-1" checked={checked} onChange={onSelect} />
       <span>
-        <span className="flex flex-wrap items-center gap-2 font-medium">
-          {title}
-          {badge && <span className="rounded bg-[#14342f] px-2 py-0.5 text-xs text-white">{badge}</span>}
-        </span>
+        <span className="font-medium">{title}</span>
         <span className="mt-1 block text-sm text-[#4d6558]">{detail}</span>
       </span>
     </label>

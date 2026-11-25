@@ -111,7 +111,7 @@ export function CartSheet() {
           <p className="mt-2 text-sm text-muted-foreground">
             {lines.length === 0
               ? "Add a vial to start."
-              : "Shipping at checkout. Bank or crypto: 8% off merchandise."}
+              : "Shipping is chosen at checkout."}
           </p>
           {lines.length === 0 ? (
             <Button className="mt-4 h-12 w-full" disabled>
