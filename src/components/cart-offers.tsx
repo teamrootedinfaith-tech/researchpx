@@ -116,7 +116,7 @@ function OfferCard({
 
   return (
     <li className="w-[82%] shrink-0 snap-start rounded-2xl border border-[#c5dccb] bg-[#e5f2e8] p-3">
-      <img src={option.image} alt="" width={1400} height={1400} className="mx-auto size-24 object-contain" />
+      <img src={option.image} alt="" width={1080} height={1080} className="mx-auto aspect-square w-full object-contain object-center" />
       <p className="mt-2 text-[0.68rem] font-medium tracking-[0.14em] text-[#1a5c3a] uppercase">{offer.reason}</p>
       <p className="font-medium leading-tight">{offer.product.name}</p>
       <p className="mt-1 text-sm tabular-nums">

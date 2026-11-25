@@ -7,7 +7,7 @@ import { useState } from "react";
 
 const links = [
   { href: "/catalog/", label: "Catalog" },
-  { href: "/documents/", label: "COAs" },
+  { href: "/documents/", label: "COA library" },
   { href: "/shipping/", label: "Shipping" },
   { href: "/help/", label: "Help" },
 ];

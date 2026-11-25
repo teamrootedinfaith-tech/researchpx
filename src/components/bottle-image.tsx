@@ -19,8 +19,8 @@ export function BottleImage({
       srcSet={`${small} 720w, ${full} 1400w`}
       sizes={sizes}
       alt={alt}
-      width={1400}
-      height={1400}
+      width={1080}
+      height={1080}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}

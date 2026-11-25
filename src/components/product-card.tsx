@@ -32,14 +32,14 @@ export function ProductCard({
     <article className="flex flex-col overflow-hidden rounded-[9px] border border-[#d8ded5] bg-white">
       <Link
         href={`/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}`}
-        className="grid place-items-center border-b border-[#e2e7df] bg-[radial-gradient(ellipse_at_center,#fff_2%,#eef2eb_90%)]"
+        className="relative block aspect-square border-b border-[#e2e7df] bg-[#f6f7f5]"
       >
         <BottleImage
           src={option.image}
           alt={`ResearchPX ${product.name}, ${option.size}, ${option.pack}`}
           sizes="(max-width: 640px) 46vw, 320px"
           priority={priority}
-          className="h-[168px] w-full object-contain p-3 sm:h-[clamp(180px,19vw,270px)]"
+          className="absolute inset-0 h-full w-full object-contain object-center p-3"
         />
       </Link>
       <div className="flex flex-1 flex-col px-[18px] pt-4 pb-[18px] sm:px-[22px] sm:pb-[22px]">

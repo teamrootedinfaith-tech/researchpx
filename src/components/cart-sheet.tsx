@@ -34,9 +34,9 @@ export function CartSheet() {
                     <img
                       src={option.image}
                       alt=""
-                      width={900}
-                      height={900}
-                      className="size-16 shrink-0 object-contain"
+                      width={1080}
+                      height={1080}
+                      className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-tight">

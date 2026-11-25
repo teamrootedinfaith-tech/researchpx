@@ -1,4 +1,5 @@
 import { FeaturedGrid } from "@/components/featured-grid";
+import { RestockForm } from "@/components/restock-form";
 import { BottleImage } from "@/components/bottle-image";
 import { catalog } from "@/data/catalog";
 import Link from "next/link";
@@ -335,6 +336,74 @@ export default function HomePage() {
           className="home-float mx-auto h-48 w-auto object-contain drop-shadow-[0_18px_14px_rgb(0_0_0/0.45)] sm:h-64"
         />
         </div>
+      </section>
+
+      <div className="home-marquee border-y border-[#d8ded5] bg-white py-3 text-sm font-semibold tracking-wide text-[#14342f]">
+        <p className="sr-only">HPLC purity. HPLC identity. HPLC quantity. Printed on every posted certificate.</p>
+        <div className="home-marquee-track" aria-hidden="true">
+          {Array.from({ length: 8 }).flatMap((_, copy) =>
+            ["HPLC purity", "HPLC identity", "HPLC quantity"].map((item) => (
+              <span key={`${item}-${copy}`} className="px-4 whitespace-nowrap">
+                {item}
+                <span className="pl-4 text-[#438362]">/</span>
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+
+      <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="every-coa">
+        <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#48745e]">WHAT’S ON EVERY COA</p>
+        <h2 id="every-coa" className="mt-2 max-w-[16ch] text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">
+          Three lines. Every posted lot.
+        </h2>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+          {[
+            ["01", "HPLC purity", "The percentage of the sample that the laboratory reported as the named compound."],
+            ["02", "HPLC identity", "The laboratory’s identity result for that lot, printed on the same PDF."],
+            ["03", "HPLC quantity", "The measured amount on the certificate, next to the labeled size."],
+          ].map(([n, title, body]) => (
+            <li key={n} className="rounded-[9px] border border-[#d8ded5] bg-white p-5">
+              <p className="text-3xl font-[750] tracking-[-0.06em] text-[#438362]">{n}</p>
+              <h3 className="mt-2 text-xl font-[750] tracking-[-0.04em]">{title}</h3>
+              <p className="mt-2 text-sm leading-snug text-[#3e574c]">{body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#4d6558]">
+          Some posted lots also print endotoxin (LAL), a sterility screen, or heavy metals. Those lines are on the PDF only when the laboratory ran them. They are not on every certificate.
+        </p>
+      </section>
+
+      <section className="border-y border-[#d8ded5] bg-[#f6f7f5]" aria-labelledby="lot-path">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-6 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-4">
+          <h2 id="lot-path" className="sr-only">
+            From lot to published COA
+          </h2>
+          {[
+            ["01", "Supplier lot", "The lot number is the one printed on the supplier certificate."],
+            ["02", "Third-party test", "An outside laboratory runs the tests named on that PDF."],
+            ["03", "Results posted", "The PDF is published here under that lot number."],
+            ["04", "Ships sealed", "The order is packed for that shipment, sealed, and discreet. No ship date is promised."],
+          ].map(([n, title, body]) => (
+            <article key={n}>
+              <p className="font-mono text-xs tracking-[0.16em] text-[#48745e]">{n}</p>
+              <h3 className="mt-2 text-xl font-[750] tracking-[-0.04em]">{title}</h3>
+              <p className="mt-2 text-sm leading-snug text-[#3e574c]">{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-[800px] px-4 py-10 sm:px-8" aria-labelledby="notes">
+        <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#48745e]">NOTES</p>
+        <h2 id="notes" className="mt-2 text-[clamp(1.8rem,4vw,2.6rem)] font-[750] tracking-[-0.05em]">
+          Restocks and new COAs.
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-[#3e574c]">
+          Leave an email. We use it when a size is back or a new certificate is posted. No monthly promise. Research use only. 21+.
+        </p>
+        <RestockForm />
       </section>
 
       <section className="home-rise mx-auto w-full max-w-[800px] px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="faq">

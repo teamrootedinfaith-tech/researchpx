@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CertificateCard } from "@/components/certificate-card";
+import { CoaLookup } from "@/components/coa-lookup";
+import { Suspense } from "react";
 import { catalog } from "@/data/catalog";
 import { certificates, certificatesForSku } from "@/data/certificates";
 import Link from "next/link";
@@ -16,11 +18,16 @@ export default function DocumentsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">COA</p>
-      <h1 className="mt-2 text-5xl">Certificates</h1>
+      <p className="font-mono text-xs tracking-[0.16em] text-[#48745e]">COA LIBRARY</p>
+      <h1 className="mt-2 text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">Look up a lot.</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        Each PDF is a supplier COA for the compound and size named on it. Purity is the number printed on that report. Nothing else.
+        Every posted PDF is a supplier certificate for the compound and size named on it. The purity figure is the number printed on that report.
       </p>
+      <div className="mt-6">
+        <Suspense fallback={<p className="text-sm text-[#4d6558]">Loading the library.</p>}>
+          <CoaLookup certificates={certificates} />
+        </Suspense>
+      </div>
 
       <ol className="mt-8 grid gap-3 sm:grid-cols-2">
         {[

@@ -30,7 +30,7 @@ export function CartPage() {
               if (!match) return null;
               return (
                 <li key={sku} className="flex gap-4 py-4">
-                  <img src={match.option.image} alt="" width={900} height={900} className="size-20 object-contain" />
+                  <img src={match.option.image} alt="" width={1080} height={1080} className="aspect-square size-20 shrink-0 bg-[#f6f7f5] object-contain object-center" />
                   <div className="min-w-0 flex-1">
                     <Link href={`/products/${match.product.slug}/?sku=${encodeURIComponent(sku)}`} className="font-medium hover:underline">
                       {match.product.name}

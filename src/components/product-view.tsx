@@ -94,13 +94,13 @@ export function ProductView({ product }: { product: Product }) {
           <div ref={galleryRef} className="flex snap-x snap-mandatory contain-paint gap-3 overflow-x-auto" aria-label={`${product.name} photos`}>
             {slides.map((src, index) => (
               <div key={index} className="w-full shrink-0 snap-center">
-                <div className="relative h-[210px] overflow-hidden rounded-[12px] bg-[#f6f7f5] sm:h-[460px]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-[#f6f7f5]">
                   <BottleImage
                     src={src}
                     alt={index === 0 ? (comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : `${product.name}, ${option.size}`) : ""}
-                    sizes="(max-width: 1024px) 90vw, 480px"
+                    sizes="(max-width: 1024px) 92vw, 540px"
                     priority={index === 0}
-                    className={`absolute inset-0 h-full w-full object-contain object-center p-3 drop-shadow-[0_12px_16px_rgb(20_52_47/0.16)] ${index === 1 ? "scale-125" : ""}`}
+                    className="absolute inset-0 h-full w-full object-contain object-center p-4 drop-shadow-[0_12px_16px_rgb(20_52_47/0.12)]"
                   />
                 </div>
               </div>
@@ -165,7 +165,7 @@ export function ProductView({ product }: { product: Product }) {
                       {vials === popularCount && (
                         <span className="absolute top-1.5 left-1/2 z-10 -translate-x-1/2 rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white">Most popular</span>
                       )}
-                      <span className="flex h-20 w-full items-end justify-center overflow-hidden sm:h-40">
+                      <span className="block aspect-square w-full overflow-hidden">
                         <PackVisual src={vialPhoto} alt="" count={vials} />
                       </span>
                       <span className="mt-2 block text-sm">{item.pack}</span>
@@ -242,9 +242,14 @@ export function ProductView({ product }: { product: Product }) {
             </li>
           </ul>
           {lotFile ? (
-            <a href={lotFile} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-              COA for this lot{lotReports.length === 1 ? ` · ${lotReports[0].lot}` : ""}
-            </a>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+              <a href={lotFile} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                COA for this lot{lotReports.length === 1 ? ` · ${lotReports[0].lot}` : ""}
+              </a>
+              <Link href={`/documents/?q=${encodeURIComponent(lotReports[0]?.lot ?? product.name)}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                COA library
+              </Link>
+            </p>
           ) : (
             <p className="mt-3 text-sm text-[#4d6558]">No certificate posted for this size.</p>
           )}
@@ -278,7 +283,7 @@ export function ProductView({ product }: { product: Product }) {
 
       {diluent && (
         <aside className="mt-10 grid items-center gap-4 rounded-2xl border bg-white p-5 sm:grid-cols-[auto_1fr_auto]">
-          <img src={diluent.options[0].image} alt="" width={900} height={900} className="size-20 object-contain" />
+          <img src={diluent.options[0].image} alt="" width={1080} height={1080} className="aspect-square size-20 bg-[#f6f7f5] object-contain object-center" />
           <div>
             <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also listed</p>
             <h2 className="mt-1 text-2xl">{diluent.name}</h2>

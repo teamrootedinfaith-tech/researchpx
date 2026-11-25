@@ -69,6 +69,12 @@ model Order {
   lines                OrderLine[]
 }
 
+model RestockNote {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
 model OrderLine {
   id        String @id @default(cuid())
   orderId   String

@@ -19,7 +19,7 @@ export function SiteFooter() {
             Catalog
           </Link>
           <Link href="/documents/" className="hover:underline">
-            COAs
+            COA library
           </Link>
           <Link href="/shipping/" className="hover:underline">
             Shipping
