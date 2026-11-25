@@ -109,7 +109,7 @@ export default function HomePage() {
             Each compound page carries a public identity where a record exists: sequence, formula, molecular weight, and CAS, linked to PubChem or UniProt. Missing fields stay blank.
           </p>
           <p className="text-sm leading-relaxed text-[#c9ddd2]">
-            Literature notes cite PubMed papers and describe the experiment. They are not purity numbers, reviews, or instructions. Lot certificates remain marked not on file.
+            Literature notes cite PubMed papers and describe the experiment. They are not instructions. Lot certificates are the supplier PDFs linked on each matching size.
           </p>
         </div>
       </section>

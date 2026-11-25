@@ -9,12 +9,29 @@ The storefront builds a full catalog and a working bag. Several items are intent
 - `paymentsLive` — keep `false` until `createCheckoutSession()` in `src/lib/payments.ts` returns a hosted payment URL from a server-side function. Do not put processor secret keys in this repository, and do not collect card numbers on these pages.
 - `readyForIndexing` — keep `false` until payments, shipping terms, and document copy are real. While it is false, pages send `noindex` and `robots.txt` disallows crawlers.
 
-## Do not invent
+## Filled from Wholesale Peptide Labs
 
-- Lot numbers, purity percentages, or certificates of analysis. Every entry is marked “Not on file.”
-- Reviews or testimonials. None are shown.
-- Storage temperature, reconstitution, dosing, or human-use instructions. Those are omitted on purpose.
-- Shipping rates, handling time, ship-from location, countries served, cold-chain claims, return window, and refund method. See the shipping page.
+The supplier storefront (password-gated) is the source for the certificates in `public/coas/` and the handling lines on each product page.
+
+Filled:
+
+- Form: lyophilized powder for every peptide listing, matching the supplier’s product pages. Bacteriostatic water stays a liquid diluent in 3 mL and 10 mL.
+- Storage: no numeric temperature was published. The FAQ says most lyophilized compounds should be kept cool, dry, and away from direct light. The shipping policy says lyophilized peptides remain stable at ambient temperatures throughout normal transport.
+- Reconstitution: still not published. No solvent or volume was on the listings or the certificates, so none was added.
+- Blend measurements: GLOW, KLOW, Wolverine, Cagri/Sema, and CJC-1295 (no DAC) / Ipamorelin now show the component amounts measured on each certificate lot. Those figures are assay results, not a formula promised for every future vial.
+- Certificates: 37 PDFs are attached to the matching catalog size. Each Documents tab and the documents page show lot, laboratory (Accumark Labs, or Vanguard Laboratory for SS-31), date, tests, and the purity printed on that PDF.
+- Two reports are below the laboratory’s own >98% line and are shown that way: CJC-1295 with DAC lot 1300 at 92.35%, and IGF1-LR3 lot 1400_IGF at 95.07%.
+
+Still open:
+
+- Payments, support email, indexing, shipping rates, handling time, ship-from location, countries served, return window, and refund method.
+- Reconstitution volumes. Do not add them unless the supplier publishes a solvent and a volume that is not a dose.
+- Bacteriostatic water has no certificate. Benzyl alcohol concentration is still unpublished.
+- `front_labels.zip` still could not be opened. No new vial photos were added.
+- Supplier items with a certificate but no matching catalog size or label image, so they were not added as products: Kisspeptin-10 10 mg (lot 903KIS010) and CJC-1295 (No DAC) 5 mg alone (lot 1564328). The no-DAC material remains only inside the existing ipamorelin blend.
+- GHK-Cu 100 mg appears as a dosage label on the supplier product record but is not a purchasable variation and has no certificate. It was not added.
+- Confirmed sizes already on the site, with certificates: Retatrutide 10 mg and 30 mg, Semaglutide 5 mg and 10 mg, Tirzepatide 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), Bacteriostatic Water 3 mL and 10 mL (water has no certificate).
+
 
 ## Label artwork
 
@@ -36,16 +53,14 @@ To connect a processor later:
 3. Set `paymentsLive` only after a test payment succeeds.
 4. Calculate shipping and tax in that same step. This static site leaves both as `null`.
 
-## Copy still marked placeholder
+## Copy still open
 
-- Certificate of analysis panel on every product page.
-- Documents table: “Not on file” for all 31 entries.
 - Shipping page section “Owner must confirm before launch.”
 - Inquiry form: sending is not connected.
 - Checkout payment panel.
+- Reconstitution volumes.
+- Bacteriostatic water certificate.
 
 ## Catalog carried over
 
-Prices, pack rules, help topics, and research-use language match the preview storefront, including GHK-Cu 50 mg at $34 and the two-pack at $64 ($32 per vial).
-
-Compound pages now add public identifiers only where a record was opened (PubChem, UniProt, or PubMed). Storage temperature and reconstitution volumes are unpublished. The label archive still could not be opened here, so no extra vial sizes were added.
+Prices, pack rules, help topics, and research-use language match the preview storefront, including GHK-Cu 50 mg at $34 and the two-pack at $64 ($32 per vial). Supplier wholesale prices were not copied over the ResearchPX catalog prices.

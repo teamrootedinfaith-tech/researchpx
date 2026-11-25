@@ -6,6 +6,7 @@ import { ProductDossier } from "@/components/product-dossier";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
+import { certificatesForSku } from "@/data/certificates";
 import { money, relatedProducts, vialCount } from "@/lib/catalog";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export function ProductView({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [closeup, setCloseup] = useState(false);
   const count = vialCount(option.pack);
+  const lotReports = certificatesForSku(option.sku);
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "bacteriostatic-water");
 
@@ -81,7 +83,10 @@ export function ProductView({ product }: { product: Product }) {
             </button>
           </div>
           <p className="mt-3 text-center text-sm text-muted-foreground">
-            Illustration. Label artwork is not a certificate of analysis. Actual packaging may differ.
+            Illustration. “COA verified” on the artwork is not the report.{" "}
+            {lotReports.length
+              ? "The PDF on the Documents tab is the laboratory certificate. Match its lot number to the vial."
+              : "No certificate is on file for this size."}
           </p>
         </div>
 
@@ -100,7 +105,7 @@ export function ProductView({ product }: { product: Product }) {
           <ul className="mt-5 grid grid-cols-2 gap-2 text-sm">
             {[
               ["Research use", "Laboratory only"],
-              ["COA", "Not on file"],
+              ["COA", lotReports.length ? "On file for this size" : "Not on file for this size"],
               ["Purchasers", "Adults, 18+"],
               ["Pack", option.pack],
             ].map(([label, value]) => (
