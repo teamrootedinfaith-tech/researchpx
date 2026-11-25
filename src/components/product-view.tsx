@@ -159,9 +159,11 @@ export function ProductView({ product }: { product: Product }) {
                       type="button"
                       aria-pressed={current}
                       onClick={() => choose(item.sku)}
-                      className={`min-h-11 rounded-xl border bg-[#f6f6f6] px-2 py-3 text-center ${current ? "border-[#14342f] ring-1 ring-[#14342f]" : "border-transparent"}`}
+                      className={`flex h-full flex-col rounded-xl border bg-[#f6f6f6] px-1.5 pt-2 pb-3 text-center ${current ? "border-[#14342f] ring-1 ring-[#14342f]" : "border-transparent"}`}
                     >
-                      <PackVisual src={vialPhoto} alt="" count={vials} />
+                      <span className="flex h-32 w-full items-end justify-center overflow-hidden sm:h-44">
+                        <PackVisual src={vialPhoto} alt="" count={vials} />
+                      </span>
                       <span className="mt-2 block text-sm">{item.pack}</span>
                       <span className="mt-1 block font-semibold tabular-nums">{moneyExact(item.price ?? 0)}</span>
                       {quote && quote.saved > 0 ? (
