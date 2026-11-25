@@ -10,38 +10,40 @@ const vials = [
 ];
 
 const trust = [
-  { label: "COA every batch", icon: "coa" },
-  { label: "Research use only", icon: "flask" },
+  { label: "Third-party COA", icon: "coa" },
+  { label: "Research only", icon: "flask" },
   { label: "Secure checkout", icon: "lock" },
-  { label: "Discreet shipping", icon: "box" },
+  { label: "Discreet packs", icon: "box" },
 ] as const;
 
 const steps = [
-  ["01", "COA per lot", "Posted lots include a third-party certificate. Match the compound and the lot number to the vial."],
-  ["02", "Packed to order", "The vials in the order are packed for that shipment."],
-  ["03", "Research use only", "For researchers 21 and older. Not for human or veterinary use."],
+  ["01", "The lot is public.", "Every posted lot carries a third-party COA. Match the compound and the lot number to the vial."],
+  ["02", "Packed for the order.", "Those vials. That shipment. Packed when the order is placed."],
+  ["03", "Bench only. 21+.", "Laboratory research. Not for human consumption. Not for human or veterinary use."],
 ];
 
 const faqs = [
   {
     q: "What is in a pack?",
-    a: "Vial size is the amount in each vial. Pack size is how many vials ship. Choose the pack on the product page before you add it.",
+    a: "Vial size is the amount in the vial. Pack size is how many vials you take. Pick the pack on the product page, then add it.",
   },
   {
     q: "Where is the COA?",
-    a: "Open the lot PDF and match the compound name and lot number to the label. The words on the label are not the certificate.",
+    a: "Open the lot PDF. Match the compound and the lot number to the label. The label is not the certificate.",
   },
   {
-    q: "How does shipping work?",
-    a: "Rates, handling time, and ship-from location are not published yet. Tracking uses the carrier named on the confirmation once a number exists.",
+    q: "What about shipping?",
+    a: "Rates, handling time, and ship-from location are not published yet. When a tracking number exists, use the carrier named on the confirmation.",
+    shipping: true,
   },
   {
-    q: "What is the return policy?",
-    a: "The return window and refund method are not published yet. If an item arrives damaged or incorrect, keep the packaging and send the order number with photos of the box and the vial label.",
+    q: "What about a return?",
+    a: "The return window and refund method are not published yet. If something arrives damaged or wrong, keep the packaging and send the order number with photos of the box and the vial label.",
+    shipping: true,
   },
   {
-    q: "Who can order?",
-    a: "Researchers 21 and older. Products are for laboratory research use only. Not for human consumption. Not for human or veterinary use.",
+    q: "Who gets in?",
+    a: "Researchers 21 and older. This is a laboratory catalog. Not for human consumption. Not for human or veterinary use.",
   },
 ];
 
@@ -89,26 +91,26 @@ export default function HomePage() {
     <>
       <section className="mx-auto grid w-full max-w-[1200px] items-center gap-4 px-4 pt-4 pb-2 sm:gap-8 sm:px-8 sm:pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:pt-14">
         <div>
-          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">RESEARCH USE ONLY</p>
+          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">RUO · 21+</p>
           <h1 className="mt-2 text-[2.6rem] leading-[0.88] font-[750] tracking-[-0.07em] text-balance sm:mt-3 sm:text-[clamp(3.4rem,6vw,5.6rem)]">
-            Peptides.
-            <span className="mt-1 block font-normal italic [font-family:Georgia,serif]">For the laboratory.</span>
+            Labs that check.
+            <span className="mt-1 block font-normal italic [font-family:Georgia,serif]">We built for them.</span>
           </h1>
           <p className="mt-3 max-w-md text-base leading-snug text-[#3e574c] sm:text-lg">
-            Name, size, pack, and price. A COA when the lot is posted.
+            Every posted lot is backed by a third-party COA.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Link
               href="/catalog/"
               className="inline-flex h-12 items-center justify-center rounded-[6px] bg-[#184a3c] px-4 text-base font-semibold text-white"
             >
-              Shop catalog
+              Shop the catalog
             </Link>
             <Link
               href="/documents/"
               className="inline-flex h-12 items-center justify-center rounded-[6px] border border-[#cad3ca] bg-white px-4 text-base font-semibold text-[#14342f]"
             >
-              View COAs
+              Read the COAs
             </Link>
           </div>
         </div>
@@ -146,7 +148,7 @@ export default function HomePage() {
             Best sellers
           </h2>
           <Link href="/catalog/" className="inline-flex h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">
-            Shop catalog
+            See the catalog
           </Link>
         </div>
         <FeaturedGrid />
@@ -154,7 +156,7 @@ export default function HomePage() {
 
       <section className="mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-8 sm:pb-12" aria-labelledby="shop-type">
         <h2 id="shop-type" className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
-          Shop by type
+          Take your pick.
         </h2>
         <div className="mt-4 grid gap-[14px] sm:grid-cols-3">
           {(Object.keys(counts) as Array<keyof typeof counts>).map((group) => (
@@ -164,7 +166,7 @@ export default function HomePage() {
               className="flex min-h-24 items-end justify-between rounded-[9px] border border-[#d8ded5] bg-white px-5 py-5"
             >
               <span>
-                <span className="block text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{counts[group]} entries</span>
+                <span className="block text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{counts[group]} listed</span>
                 <span className="mt-2 block text-[1.7rem] leading-none font-[750] tracking-[-0.045em]">{group}</span>
               </span>
               <span aria-hidden="true" className="text-2xl">
@@ -177,15 +179,15 @@ export default function HomePage() {
           href="/catalog/"
           className="mt-3 flex h-14 items-center justify-between rounded-[9px] bg-[#184a3c] px-5 text-base font-semibold text-white"
         >
-          Full catalog
-          <span aria-hidden="true">{catalog.length} entries</span>
+          The full catalog
+          <span aria-hidden="true">{catalog.length} listed</span>
         </Link>
       </section>
 
       <section className="border-y bg-white" aria-labelledby="how">
         <div className="mx-auto grid w-full max-w-[1200px] gap-6 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-3">
           <h2 id="how" className="sr-only">
-            How ResearchPX works
+            Why ResearchPX
           </h2>
           {steps.map(([number, title, body]) => (
             <article key={number}>
@@ -199,18 +201,18 @@ export default function HomePage() {
 
       <section className="mx-auto grid w-full max-w-[1200px] items-center gap-6 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[1fr_220px]" aria-labelledby="coa-block">
         <div>
-          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">LOT DOCUMENTS</p>
+          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e]">ON THE RECORD</p>
           <h2 id="coa-block" className="mt-2 text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
-            Read the certificate.
+            Proof, not promises.
           </h2>
           <p className="mt-3 max-w-xl text-[#3e574c]">
-            Each posted PDF names the compound, lot, laboratory, date, and tests. Match it to the vial in hand.
+            The certificate names the compound, lot, laboratory, date, and tests. The label does not.
           </p>
           <Link
             href="/documents/"
             className="mt-5 inline-flex h-12 items-center rounded-[6px] bg-[#184a3c] px-5 font-semibold text-white"
           >
-            View COAs
+            Open the COAs
           </Link>
         </div>
         <BottleImage
@@ -223,7 +225,7 @@ export default function HomePage() {
 
       <section className="mx-auto w-full max-w-[800px] px-4 pb-6 sm:px-8" aria-labelledby="faq">
         <h2 id="faq" className="text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">
-          Questions
+          Straight answers.
         </h2>
         <div className="mt-3 border-t border-[#d8ded5]">
           {faqs.map((item) => (
@@ -239,7 +241,7 @@ export default function HomePage() {
               </summary>
               <p className="pb-4 text-sm leading-relaxed text-[#3e574c]">
                 {item.a}{" "}
-                {(item.q.startsWith("How does") || item.q.startsWith("What is the return")) && (
+                {"shipping" in item && item.shipping && (
                   <Link href="/shipping/" className="underline underline-offset-4">
                     Shipping and returns
                   </Link>
@@ -251,7 +253,7 @@ export default function HomePage() {
       </section>
 
       <p className="mx-auto w-full max-w-[800px] px-4 pb-12 text-sm leading-relaxed text-[#3e574c] sm:px-8">
-        For research use only. Not for human consumption. Not for human or veterinary use. 21+.
+        Laboratory catalog. Nothing else. For research use only. Not for human consumption. Not for human or veterinary use. 21+.
       </p>
     </>
   );
