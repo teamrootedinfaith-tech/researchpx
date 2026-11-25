@@ -65,12 +65,15 @@ export function ProductDossier({ product, option }: { product: Product; option: 
   if (!facts) return null;
 
   return (
-    <section className="mt-14 border-t-2 border-[#18382a] pt-6" aria-labelledby={`${baseId}-dossier`}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id={`${baseId}-dossier`} className="text-3xl tracking-tight">
-          Dossier
-        </h2>
-        <p className="font-mono text-sm text-[#577560]">{product.kind}</p>
+    <section className="mt-10" aria-labelledby={`${baseId}-dossier`}>
+      <div className="rounded-[9px] bg-[#14342f] px-5 py-7 text-white sm:px-8">
+        <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4]">THE FILE</p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <h2 id={`${baseId}-dossier`} className="text-[clamp(1.8rem,4vw,2.8rem)] font-[750] tracking-[-0.05em]">
+            Read it before you order.
+          </h2>
+          <p className="font-mono text-sm text-white/70">{product.kind}</p>
+        </div>
       </div>
       <div className="mt-4 divide-y border-y md:hidden">
         {tabs.map((item) => (
@@ -98,8 +101,8 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               aria-selected={selected}
               aria-controls={`${baseId}-panel`}
               onClick={() => setTab(item)}
-              className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm ${
-                selected ? "bg-[#1b4a38] text-white" : "border bg-white"
+              className={`inline-flex h-11 shrink-0 items-center rounded-[6px] px-4 text-sm font-semibold ${
+                selected ? "bg-[#184a3c] text-white" : "border border-[#cad3ca] bg-white"
               }`}
             >
               {tabLabel[item]}
@@ -112,7 +115,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
         {tab === "Overview" && (
           <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
             <div className="rounded-2xl border bg-white p-5 md:p-6">
-              <h3 className="text-xl">The listing</h3>
+              <h3 className="text-2xl font-[750] tracking-[-0.04em]">The listing</h3>
               <p className="mt-3 leading-relaxed">{facts.overview}</p>
               <p className="mt-4 text-sm text-[#4d6558]">{product.overview}</p>
             </div>
@@ -135,7 +138,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
         {tab === "Chemistry" && (
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-2xl border bg-white p-5 md:p-6">
-              <h3 className="text-xl">Public identifiers</h3>
+              <h3 className="text-2xl font-[750] tracking-[-0.04em]">Public identifiers</h3>
               <p className="mt-2 text-sm text-[#4d6558]">
                 Taken from the linked record. If a field could not be checked, it is marked as not listed.
               </p>
@@ -157,7 +160,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               </dl>
             </section>
             <section className="rounded-2xl border bg-white p-5 md:p-6">
-              <h3 className="text-xl">In this vial</h3>
+              <h3 className="text-2xl font-[750] tracking-[-0.04em]">In this vial</h3>
               <table className="mt-3 w-full text-left text-sm">
                 <caption className="sr-only">Named components for the first catalog size</caption>
                 <thead>
@@ -218,7 +221,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
 
         {tab === "Research" && (
           <div className="rounded-2xl border bg-white p-5 md:p-6">
-            <h3 className="text-xl">Published literature</h3>
+            <h3 className="text-2xl font-[750] tracking-[-0.04em]">Published literature</h3>
             <p className="mt-3 max-w-3xl leading-relaxed">{facts.researchLead}</p>
             <p className="mt-3 text-sm text-[#4d6558]">
               Citations describe published experiments. They are not lot results, purity figures, or instructions for this vial.

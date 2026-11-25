@@ -57,49 +57,55 @@ export function ProductView({ product }: { product: Product }) {
     });
   }
 
+  const ticker = ["GHK-Cu", "Third-party COA", "BPC-157", "Secure checkout", "Tirzepatide", "Discreet packs", "Wolverine", "Research use only", "GLOW", "NAD+", "TB-500", "Retatrutide"];
+  const lotFile = lotReports[0]?.file;
+
   return (
-    <article className="mx-auto w-full max-w-[1260px] px-4 pb-28 md:px-10 md:pb-16">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-5 text-sm text-muted-foreground">
-        <Link href="/catalog/" className="underline underline-offset-4">
-          Catalog
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span>{product.group}</span>
-        <span aria-hidden="true">/</span>
-        <span className="text-foreground">{product.name}</span>
-      </nav>
+    <article className="pb-28 md:pb-16">
+      <section className="relative overflow-hidden bg-[#14342f] text-white">
+        <div className="home-hero-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto w-full max-w-[1260px] px-4 pt-3 pb-6 md:px-10 md:pt-6 md:pb-12">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-3 text-sm text-white/70">
+            <Link href="/catalog/" className="underline underline-offset-4">
+              Catalog
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span>{product.group}</span>
+            <span aria-hidden="true">/</span>
+            <span className="text-white">{product.name}</span>
+          </nav>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
-        <div>
-          <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl border bg-white">
-            <BottleImage
-              src={option.image}
-              alt={
-                comingSoon
-                  ? `${product.name}, ${option.size}. Bottle photo coming soon.`
-                  : `${product.name}, ${option.size}`
-              }
-              sizes="(max-width: 768px) 340px, 480px"
-              priority
-              className={`w-[78%] object-contain ${closeup && !comingSoon ? "scale-150" : ""}`}
-            />
-          </div>
-          {!comingSoon && (
-            <div className="mt-3 flex justify-center gap-2">
-              <button type="button" className="h-11 rounded-full px-4 text-sm" aria-pressed={!closeup} onClick={() => setCloseup(false)}>
-                Vial
-              </button>
-              <button type="button" className="h-11 rounded-full px-4 text-sm" aria-pressed={closeup} onClick={() => setCloseup(true)}>
-                Label
-              </button>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-10">
+            <div>
+              <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4] uppercase">{product.group} · RUO · 21+</p>
+              <h1 className="mt-2 text-[2.35rem] leading-[0.92] font-[750] tracking-[-0.06em] text-balance text-white sm:text-[clamp(2.8rem,4.4vw,4.4rem)]">{product.name}</h1>
+              <div className="relative mx-auto mt-2 h-[132px] w-full max-w-md sm:h-[220px] lg:mt-4 lg:h-[420px]">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgb(67_131_98/0.55),transparent_58%)]" aria-hidden="true" />
+                <div className="pointer-events-none absolute bottom-1 left-1/2 h-5 w-1/2 -translate-x-1/2 rounded-full bg-black/45 blur-md" aria-hidden="true" />
+                <span className="absolute inset-x-0 bottom-0 flex h-full justify-center">
+                  <BottleImage
+                    src={option.image}
+                    alt={comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : `${product.name}, ${option.size}`}
+                    sizes="(max-width: 1024px) 180px, 420px"
+                    priority
+                    className={`h-full w-auto object-contain object-bottom drop-shadow-[0_18px_14px_rgb(0_0_0/0.45)] ${closeup && !comingSoon ? "scale-150" : "home-float"}`}
+                  />
+                </span>
+              </div>
+              {!comingSoon && (
+                <div className="mt-2 flex justify-center gap-2">
+                  <button type="button" className={`h-11 rounded-[6px] border px-4 text-sm font-semibold ${closeup ? "border-white/40 text-white" : "border-white bg-white text-[#14342f]"}`} aria-pressed={!closeup} onClick={() => setCloseup(false)}>
+                    Vial
+                  </button>
+                  <button type="button" className={`h-11 rounded-[6px] border px-4 text-sm font-semibold ${closeup ? "border-white bg-white text-[#14342f]" : "border-white/40 text-white"}`} aria-pressed={closeup} onClick={() => setCloseup(true)}>
+                    Label
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <div>
-          <p className="text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{product.group}</p>
-          <h1 className="mt-3 text-[clamp(2.4rem,4.4vw,4.6rem)] leading-[1.05] font-[750] tracking-[-0.05em] text-balance">{product.name}</h1>
-          <p className="mt-3 text-4xl font-semibold tabular-nums">
+            <div className="rounded-[12px] bg-white p-4 text-[#14342f] shadow-[0_18px_40px_rgb(0_0_0/0.28)] sm:p-6">
+          <p className="mt-0 text-4xl font-semibold tabular-nums">
             {option.price == null ? "Price to be confirmed" : moneyExact(option.price)}
             {option.price != null && count > 1 && (
               <span className="ml-2 text-base font-normal text-[#4d6558]">{moneyExact(option.price / count)} / vial</span>
@@ -203,10 +209,25 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          <p className="mt-4 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use.</p>
+          <p className="mt-4 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="home-marquee bg-[#0e2420] py-3 text-sm font-semibold tracking-wide text-white">
+        <p className="sr-only">{ticker.join(". ")}</p>
+        <div className="home-marquee-track" aria-hidden="true">
+          {[...ticker, ...ticker].map((item, index) => (
+            <span key={`${item}-${index}`} className="px-4 whitespace-nowrap">
+              {item}
+              <span className="pl-4 text-[#438362]">/</span>
+            </span>
+          ))}
         </div>
       </div>
 
+      <div className="mx-auto w-full max-w-[1260px] px-4 md:px-10">
       <dl className="mt-6 grid grid-cols-3 border-y text-sm">
         {[
           ["Form", materialForm(product)],
@@ -219,6 +240,25 @@ export function ProductView({ product }: { product: Product }) {
           </div>
         ))}
       </dl>
+
+      <section className="mt-8 overflow-hidden rounded-[9px] bg-[#070f0d] px-5 py-8 text-white sm:px-8" aria-labelledby="proof">
+        <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#8fbfa4]">ON THE RECORD</p>
+        <h2 id="proof" className="mt-2 text-[clamp(1.8rem,4vw,3rem)] font-[750] tracking-[-0.06em]">Proof, not promises.</h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80">
+          {lotReports.length
+            ? `The posted certificate for ${product.name} names the compound, lot, laboratory, date, and tests. The words on the label are not that file.`
+            : `No certificate is posted for ${product.name} at ${option.size}. A report for a different size is not treated as a match.`}
+        </p>
+        {lotFile ? (
+          <a href={lotFile} className="mt-5 inline-flex h-12 items-center rounded-[6px] bg-white px-5 font-semibold text-[#14342f]">
+            Open this lot
+          </a>
+        ) : (
+          <Link href={`/help/?topic=${encodeURIComponent("Lot documentation")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} className="mt-5 inline-flex h-12 items-center rounded-[6px] border border-white/50 px-5 font-semibold">
+            Ask for the file
+          </Link>
+        )}
+      </section>
 
       <ProductDossier product={product} option={option} />
 
@@ -239,15 +279,18 @@ export function ProductView({ product }: { product: Product }) {
       )}
 
       {related.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-3xl tracking-tight">More in {product.group.toLowerCase()}</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
+          <h2 id="related" className="text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">More in {product.group.toLowerCase()}</h2>
+          <div className="mt-5 flex min-w-0 snap-x snap-mandatory contain-paint gap-[14px] overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
             {related.map((item) => (
-              <ProductCard key={item.slug} product={item} />
+              <div key={item.slug} className="home-lift w-[78vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none">
+                <ProductCard product={item} heading="h3" />
+              </div>
             ))}
           </div>
         </section>
       )}
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(16,40,32,0.08)] md:hidden">
         <div className="mx-auto flex max-w-[1260px] items-center gap-3">
