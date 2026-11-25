@@ -109,12 +109,12 @@ export default function HomePage() {
         <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-3 px-4 pt-6 pb-5 sm:gap-8 sm:px-8 sm:pt-12 sm:pb-10 lg:grid-cols-[1.05fr_0.95fr] lg:pt-16">
           <div>
             <p className="text-xs font-bold tracking-[0.15em] text-[#8fbfa4]">RUO · 21+</p>
-            <h1 className="mt-2 text-[2.6rem] leading-[0.88] font-[750] tracking-[-0.07em] text-balance text-white sm:mt-3 sm:text-[clamp(3.6rem,6.4vw,6.4rem)]">
-              Labs that check.
-              <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">We built for them.</span>
+            <h1 className="mt-2 text-[2.35rem] leading-[0.9] font-[750] tracking-[-0.07em] text-balance text-white sm:mt-3 sm:text-[clamp(3.4rem,6vw,6rem)]">
+              The standard for
+              <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">serious research.</span>
             </h1>
-            <p className="mt-3 max-w-md text-base leading-snug text-white/80 sm:text-lg">
-              Every posted lot is backed by a third-party COA.
+            <p className="mt-3 max-w-md text-[0.95rem] leading-snug text-white/80 sm:text-lg">
+              High-purity peptides — third-party verified and discreetly shipped. No guesswork, just documented material from a source you can trace.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <Link
