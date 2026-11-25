@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="sticky top-0 z-40">
             <div className="bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea]">
               <Link href="/research-policy/">
-                For laboratory research only. Not for human or veterinary use. Adults 18+.
+                Research use only. Not for human or veterinary use. 18+.
               </Link>
             </div>
             <SiteHeader />

@@ -10,6 +10,13 @@ import Link from "next/link";
 import { useId, useState } from "react";
 
 const tabs = ["Overview", "Chemistry", "Research", "Documents", "Questions"] as const;
+const tabLabel: Record<(typeof tabs)[number], string> = {
+  Overview: "Overview",
+  Chemistry: "Chemistry",
+  Research: "Research",
+  Documents: "COA",
+  Questions: "FAQ",
+};
 type Tab = (typeof tabs)[number];
 
 function CitationList({ citations }: { citations: Citation[] }) {
@@ -61,7 +68,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
     <section className="mt-14 border-t-2 border-[#18382a] pt-6" aria-labelledby={`${baseId}-dossier`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id={`${baseId}-dossier`} className="text-3xl tracking-tight">
-          Compound dossier
+          Dossier
         </h2>
         <p className="font-mono text-sm text-[#577560]">{product.kind}</p>
       </div>
@@ -74,7 +81,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
             aria-expanded={tab === item}
             onClick={() => setTab(item)}
           >
-            {item}
+            {tabLabel[item]}
             <span aria-hidden="true">{tab === item ? "–" : "+"}</span>
           </button>
         ))}
@@ -95,7 +102,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 selected ? "bg-[#1b4a38] text-white" : "border bg-white"
               }`}
             >
-              {item}
+              {tabLabel[item]}
             </button>
           );
         })}
@@ -105,7 +112,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
         {tab === "Overview" && (
           <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
             <div className="rounded-2xl border bg-white p-5 md:p-6">
-              <h3 className="text-xl">What this listing is</h3>
+              <h3 className="text-xl">The listing</h3>
               <p className="mt-3 leading-relaxed">{facts.overview}</p>
               <p className="mt-4 text-sm text-[#4d6558]">{product.overview}</p>
             </div>
@@ -274,7 +281,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                   </dd>
                 </div>
                 <div className="border-t py-3">
-                  <dt className="text-[#526559]">Label artwork</dt>
+                  <dt className="text-[#526559]">Label vs COA</dt>
                   <dd className="mt-1 font-medium">
                     {option.image.endsWith("/image-coming-soon.webp")
                       ? "No bottle photograph is on file for this size."

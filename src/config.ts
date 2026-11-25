@@ -20,7 +20,7 @@ export const site = {
    */
   paymentsLive: false,
   description:
-    "ResearchPX is a laboratory catalog of research peptides, blends, and supplies. Compare vial sizes and pack counts. For laboratory research only. Not for human or veterinary use.",
+    "Research-grade peptides, blends, and supplies. Vial prices, pack prices, and posted COAs. Research use only. Not for human or veterinary use.",
 } as const;
 
 export const inquiryTopics = [

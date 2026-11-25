@@ -11,8 +11,7 @@ export function SiteFooter() {
             Research<span className="text-[#1a5c3a]">PX</span>
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Materials for laboratory research. Not for human or veterinary use, diagnosis, treatment, or personal
-            consumption. Ordering is limited to adults.
+            Research use only. Not for human or veterinary use. 18+.
           </p>
         </div>
         <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
@@ -20,16 +19,16 @@ export function SiteFooter() {
             Catalog
           </Link>
           <Link href="/documents/" className="hover:underline">
-            Lot documents
+            COAs
           </Link>
           <Link href="/shipping/" className="hover:underline">
-            Shipping and returns
+            Shipping
           </Link>
           <Link href="/help/" className="hover:underline">
-            Customer care
+            Help
           </Link>
           <Link href="/research-policy/" className="hover:underline">
-            Research policy
+            Research use
           </Link>
         </nav>
         <div className="grid content-start gap-2 text-sm">

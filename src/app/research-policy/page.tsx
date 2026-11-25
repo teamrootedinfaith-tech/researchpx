@@ -12,21 +12,17 @@ export default function PolicyPage() {
   return (
     <div className="mx-auto w-full max-w-[800px] px-5 py-10 md:px-10">
       <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">RESEARCH POLICY</p>
-      <h1 className="mt-2 text-5xl">Laboratory use only.</h1>
+      <h1 className="mt-2 text-5xl">Research use only.</h1>
       <div className="mt-6 grid gap-4 text-lg leading-relaxed text-[#3e574c]">
         <p>
-          ResearchPX lists materials for laboratory research. They are not for human or veterinary use, diagnosis,
-          treatment, or personal consumption. Catalog quantities refer to material per vial.
+          Research-grade materials. Not for human or veterinary use. Not for diagnosis, treatment, or personal
+          consumption. Amounts are per vial.
         </p>
         <p>
-          Ordering is restricted to adults purchasing for laboratory research. Product photographs identify catalog
-          entries. Kisspeptin-10 and CJC-1295 (No DAC) do not have a bottle photograph yet. A lot number printed on a
-          label is not the certificate. Actual packaging may differ.
+          18+ and laboratory research only. Photos identify the catalog vial. Kisspeptin-10 and CJC-1295 (No DAC) have
+          no bottle photo yet. A lot number on a label is not the COA. Packaging can differ from the photo.
         </p>
-        <p>
-          This site does not provide dosing, preparation, or administration instructions. It does not describe human
-          outcomes, and it does not publish customer reviews.
-        </p>
+        <p>No dosing. No preparation steps. No human outcomes. No reviews.</p>
       </div>
       <ul className="mt-8 grid gap-2 text-sm">
         <li>

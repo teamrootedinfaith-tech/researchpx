@@ -16,10 +16,10 @@ export default function DocumentsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">DOCUMENTATION</p>
-      <h1 className="mt-2 text-5xl">Lot reports and COAs</h1>
+      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">COA</p>
+      <h1 className="mt-2 text-5xl">Certificates</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        Each linked PDF is a certificate posted by Wholesale Peptide Labs. It is shown only for the compound and size named on that certificate. Purity is the figure printed on the report.
+        Each PDF is a supplier COA for the compound and size named on it. Purity is the number printed on that report. Nothing else.
       </p>
 
       <ol className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -38,9 +38,9 @@ export default function DocumentsPage() {
       </ol>
 
       <aside className="mt-8 rounded-xl border bg-white p-5">
-        <h2 className="text-2xl">Label artwork is not the certificate</h2>
+        <h2 className="text-2xl">The label is not the COA</h2>
         <p className="mt-2 max-w-3xl leading-relaxed text-[#3e574c]">
-          Vial photos are the ResearchPX bottle photographs. Some labels print “COA verified” or a lot number. The laboratory document is the PDF. Match that lot number to the vial in hand. Kisspeptin-10 and CJC-1295 (No DAC) do not have a bottle photograph yet. Two reports are below the laboratory’s own &gt;98% purity line: CJC-1295 with DAC, lot 1300, at 92.35%, and IGF1-LR3, lot 1400_IGF, at 95.07%.
+          Bottle photos are the vials. Some labels print “COA verified” or a lot number. The PDF is the certificate. Match that lot to the vial in hand. Kisspeptin-10 and CJC-1295 (No DAC) have no bottle photo yet. Two reports print under the lab’s own &gt;98% line: CJC-1295 with DAC, lot 1300, 92.35%, and IGF1-LR3, lot 1400_IGF, 95.07%.
         </p>
       </aside>
 

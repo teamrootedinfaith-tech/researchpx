@@ -13,8 +13,8 @@ export function CartPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-10 md:px-10">
-      <h1 className="text-5xl">Your cart</h1>
-      <p className="mt-3 text-muted-foreground">Saved in this browser until you sign in and place the order.</p>
+      <h1 className="text-5xl">Cart</h1>
+      <p className="mt-3 text-muted-foreground">Saved here until you sign in and place the order.</p>
       {lines.length === 0 ? (
         <div className="mt-8 rounded-xl border bg-white p-8">
           <p>Your cart is empty.</p>

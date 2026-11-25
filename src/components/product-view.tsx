@@ -91,11 +91,11 @@ export function ProductView({ product }: { product: Product }) {
           )}
           <p className="mt-3 text-center text-sm text-muted-foreground">
             {comingSoon
-              ? "A bottle photograph is not on file for this size."
-              : "Photograph of the ResearchPX vial. A lot number or “COA verified” printed on the label is not the report."}{" "}
+              ? "Bottle photo coming soon."
+              : "The label is not the COA."}{" "}
             {lotReports.length
-              ? "The PDF on the Documents tab is the laboratory certificate. Match its lot number to the vial."
-              : "No certificate is on file for this size."}
+              ? "Open the COA tab and match the lot to the vial."
+              : "No COA is posted for this size."}
           </p>
         </div>
 
@@ -119,9 +119,9 @@ export function ProductView({ product }: { product: Product }) {
 
           <ul className="mt-5 grid grid-cols-2 gap-2 text-sm">
             {[
-              ["Research use", "Laboratory only"],
-              ["COA", lotReports.length ? "On file for this size" : "Not on file for this size"],
-              ["Purchasers", "Adults, 18+"],
+              ["Research use", "RUO only"],
+              ["COA", lotReports.length ? "On file" : "Not posted"],
+              ["Age", "18+"],
               ["Pack", option.pack],
             ].map(([label, value]) => (
               <li key={label} className="rounded-xl border bg-white px-3 py-2">
@@ -185,7 +185,7 @@ export function ProductView({ product }: { product: Product }) {
                           {` · Save ${moneyExact(saved)}`}
                         </span>
                       ) : (
-                        <span className="mt-1 text-xs text-[#4d6558]">Single vial price</span>
+                        <span className="mt-1 text-xs text-[#4d6558]">Single vial</span>
                       )}
                     </button>
                   );
@@ -207,7 +207,7 @@ export function ProductView({ product }: { product: Product }) {
                   />
                 }
               >
-                Ask about price
+                Ask for price
               </Button>
             ) : (
               <>
@@ -235,13 +235,13 @@ export function ProductView({ product }: { product: Product }) {
                   </button>
                 </div>
                 <Button type="button" className="h-12 flex-1 px-4 text-base" onClick={() => requestAdd(option.sku, quantity)}>
-                  Add to bag · {moneyExact(quantity * option.price)}
+                  Add to cart · {moneyExact(quantity * option.price)}
                 </Button>
               </>
             )}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
-            For laboratory research only. Not for human or veterinary use, diagnosis, treatment, or personal consumption.
+            Research use only. Not for human or veterinary use. No dosing on this page.
           </p>
           <p className="mt-3 text-sm">
             <Link href="/shipping/" className="underline underline-offset-4">
@@ -267,7 +267,7 @@ export function ProductView({ product }: { product: Product }) {
         <aside className="mt-10 grid items-center gap-4 rounded-2xl border bg-white p-5 sm:grid-cols-[auto_1fr_auto]">
           <img src={diluent.options[0].image} alt="" width={900} height={900} className="size-20 object-contain" />
           <div>
-            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also in the catalog</p>
+            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also listed</p>
             <h2 className="mt-1 text-2xl">{diluent.name}</h2>
             <p className="mt-1 text-sm text-[#4d6558]">
               A separate laboratory diluent. It is not a reconstitution volume for {product.name}.
@@ -310,11 +310,11 @@ export function ProductView({ product }: { product: Product }) {
                 />
               }
             >
-              Ask about price
+              Ask for price
             </Button>
           ) : (
             <Button type="button" className="h-12 flex-1" onClick={() => requestAdd(option.sku, quantity)}>
-              Add to bag
+              Add to cart
             </Button>
           )}
         </div>

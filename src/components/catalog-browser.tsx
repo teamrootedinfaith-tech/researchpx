@@ -65,13 +65,13 @@ export function CatalogBrowser() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="grid flex-1 gap-2">
           <label htmlFor="catalog-search" className="text-sm font-medium">
-            Search the catalog
+            Search
           </label>
           <input
             id="catalog-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Name, component, or vial size"
+            placeholder="Name, component, or size"
             className="h-12 w-full rounded-lg border bg-white px-3"
             type="search"
           />

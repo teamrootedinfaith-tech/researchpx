@@ -81,7 +81,7 @@ export function ProductCard({
             <>
               <p className="text-sm font-medium">Price to be confirmed</p>
               <Button className="h-10 px-3" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
-                Ask about price
+                Ask for price
               </Button>
             </>
           ) : (
@@ -95,7 +95,7 @@ export function ProductCard({
                 )}
               </p>
               <Button type="button" variant="secondary" className="h-11 px-3" onClick={() => requestAdd(compact ? single.sku : option.sku, 1)}>
-                Add
+                Add to cart
               </Button>
             </>
           )}

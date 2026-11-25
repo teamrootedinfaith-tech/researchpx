@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     },
   });
 
-  const sms = await sendSms(phone, `Your ResearchPX code is ${code}. It expires in 10 minutes.`);
+  const sms = await sendSms(phone, `ResearchPX code ${code}. Expires in 10 minutes.`);
   if (sms.sent) return NextResponse.json({ ok: true, delivered: true });
   if (sms.error) return NextResponse.json({ error: sms.error }, { status: 502 });
   if (process.env.NODE_ENV === "production") {

@@ -95,7 +95,7 @@ export function CartOffers({
           <OfferCard key={offer.id} offer={offer} onAdd={onAdd} onSwitch={onSwitch} />
         ))}
       </ul>
-      <p className="pt-1 text-xs text-muted-foreground">Laboratory research materials only. Not for human or veterinary use.</p>
+      <p className="pt-1 text-xs text-muted-foreground">Research use only. Not for human or veterinary use.</p>
     </section>
   );
 }

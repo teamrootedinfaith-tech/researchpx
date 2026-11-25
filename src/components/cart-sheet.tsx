@@ -18,7 +18,7 @@ export function CartSheet() {
       <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">
           <SheetTitle className="font-sans text-2xl tracking-tight">Your cart</SheetTitle>
-          <SheetDescription>Sign in at checkout. Orders stay on the researcher account.</SheetDescription>
+          <SheetDescription>Sign in at checkout. Orders stay on the account.</SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-5">
           {lines.length === 0 ? (
@@ -110,8 +110,8 @@ export function CartSheet() {
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {lines.length === 0
-              ? "Add a catalog vial to start an order."
-              : "Shipping is chosen at checkout. Bank transfer and crypto take 8% off merchandise."}
+              ? "Add a vial to start."
+              : "Shipping at checkout. Bank or crypto: 8% off merchandise."}
           </p>
           {lines.length === 0 ? (
             <Button className="mt-4 h-12 w-full" disabled>
@@ -122,7 +122,7 @@ export function CartSheet() {
               Checkout
             </Button>
           )}
-          <p className="mt-3 text-center text-xs text-muted-foreground">Discreet shipping · COA on posted lots · Tracked</p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">Discreet · COA on posted lots · Tracked</p>
         </div>
       </SheetContent>
     </Sheet>

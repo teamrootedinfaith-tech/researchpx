@@ -144,7 +144,7 @@ export function CheckoutForm() {
           </p>
           <h1 className="mt-2 text-4xl">Checkout</h1>
           <p className="mt-2 text-sm text-[#4d6558]">
-            Laboratory research materials only. Not for human or veterinary use. Adults only.
+            Research use only. Not for human or veterinary use. 18+.
           </p>
         </div>
 
@@ -161,12 +161,12 @@ export function CheckoutForm() {
         </section>
 
         <section className="rounded-xl border bg-white p-5">
-          <h2 className="text-lg font-semibold">2 · Shipping address</h2>
+          <h2 className="text-lg font-semibold">2 · Ship to</h2>
           <div className="mt-4 grid gap-3">
             <Field label="Full name" id="shipName">
               <Input id="shipName" required value={shipName} onChange={(event) => setShipName(event.target.value)} className={fieldClass} autoComplete="name" />
             </Field>
-            <Field label="Laboratory or organization (optional)" id="organization">
+            <Field label="Lab or organization (optional)" id="organization">
               <Input id="organization" value={organization} onChange={(event) => setOrganization(event.target.value)} className={fieldClass} />
             </Field>
             <Field label="Street address" id="address1">
@@ -195,10 +195,10 @@ export function CheckoutForm() {
         </section>
 
         <section className="rounded-xl border bg-white p-5">
-          <h2 className="text-lg font-semibold">3 · Research purpose</h2>
-          <p className="mt-1 text-sm text-[#4d6558]">Required. Products are for research use only, not for human or veterinary use.</p>
+          <h2 className="text-lg font-semibold">3 · Research use</h2>
+          <p className="mt-1 text-sm text-[#4d6558]">Required. Research use only. Not for human or veterinary use.</p>
           <Label htmlFor="purpose" className="mt-4">
-            Specific laboratory purpose
+            Research purpose
           </Label>
           <select
             id="purpose"
@@ -207,7 +207,7 @@ export function CheckoutForm() {
             onChange={(event) => setPurpose(event.target.value)}
             className="mt-2 h-12 w-full rounded-lg border bg-white px-3 text-base"
           >
-            <option value="">Select a research purpose</option>
+            <option value="">Select a purpose</option>
             {researchPurposes.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -222,7 +222,7 @@ export function CheckoutForm() {
             <PayOption
               checked={paymentMethod === "card"}
               onSelect={() => setPaymentMethod("card")}
-              title="Credit or debit card"
+              title="Card"
               detail={
                 stripeOn
                   ? "Visa, Mastercard, American Express, and Discover through Stripe. Apple Pay appears in the Stripe payment form when the browser supports it."
@@ -232,14 +232,14 @@ export function CheckoutForm() {
             <PayOption
               checked={paymentMethod === "bank"}
               onSelect={() => setPaymentMethod("bank")}
-              title="Bank transfer · 8% off merchandise"
+              title="Bank transfer · 8% off"
               detail="ACH or wire. The order is placed as pending with payment instructions. The 8% discount applies to merchandise after any promo, not to shipping."
               badge="Save 8%"
             />
             <PayOption
               checked={paymentMethod === "crypto"}
               onSelect={() => setPaymentMethod("crypto")}
-              title="Crypto · 8% off merchandise"
+              title="Crypto · 8% off"
               detail="Manual payment until a crypto processor is connected. The order stays pending and shows the wallet instructions the owner configures."
               badge="Save 8%"
             />
@@ -253,7 +253,7 @@ export function CheckoutForm() {
           <label className="mt-5 flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
-              I have read and agree to the research-use terms. These materials are for laboratory research only and are not for human or veterinary use. I am 18 or older.{" "}
+              I agree to the research-use terms. Research use only. Not for human or veterinary use. I am 18 or older.{" "}
               <Link href="/research-policy/" className="underline">
                 Research policy
               </Link>
@@ -314,7 +314,7 @@ export function CheckoutForm() {
           >
             {busy ? "Placing order…" : quote.ok ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
           </Button>
-          <p className="mt-3 text-center text-xs text-[#4d6558]">Discreet shipping · COA on posted lots · Tracked</p>
+          <p className="mt-3 text-center text-xs text-[#4d6558]">Discreet · COA on posted lots · Tracked</p>
           <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
             <Button
               type="button"

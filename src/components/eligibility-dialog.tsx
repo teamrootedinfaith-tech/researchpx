@@ -41,9 +41,9 @@ export function EligibilityDialog() {
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-sans text-2xl tracking-tight">Confirm eligibility</DialogTitle>
+          <DialogTitle className="font-sans text-2xl tracking-tight">Research use. 18+.</DialogTitle>
           <DialogDescription className="text-base leading-relaxed">
-            To add items, confirm that you are at least 18 and purchasing for laboratory research.
+            Confirm your age and that this order is for laboratory research only.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -71,14 +71,14 @@ export function EligibilityDialog() {
           </div>
           <label htmlFor={checkId} className="flex items-start gap-3 text-sm leading-snug">
             <input id={checkId} name="research" type="checkbox" required className="mt-1 size-4 accent-[#1b4a38]" />
-            <span>I am purchasing for laboratory research only.</span>
+            <span>I am ordering for laboratory research only. Not for human or veterinary use.</span>
           </label>
           <p role="alert" className="min-h-5 text-sm text-destructive">
             {message}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" className="h-11 px-5">
-              Confirm and continue
+              Continue
             </Button>
             <Button type="button" variant="outline" className="h-11 px-5" onClick={() => setGateOpen(false)}>
               Cancel

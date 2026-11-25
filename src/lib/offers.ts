@@ -82,7 +82,7 @@ export function cartOffers(bag: Bag): CartOffer[] {
       id: `pack-${next.sku}`,
       product: line.product,
       options: [next],
-      reason: "Pack upgrade",
+      reason: "Next pack",
       detail: `${next.pack} is ${moneyExact(next.price)}, ${moneyExact(next.price / vials)} per vial. ${vials} single vials are ${moneyExact(next.price + saved)}.`,
       replaceSku: line.option.sku,
     });
@@ -105,7 +105,7 @@ export function cartOffers(bag: Bag): CartOffer[] {
       id: `size-${next.option.sku}`,
       product: line.product,
       options: [next.option],
-      reason: "Larger labeled size",
+      reason: "Larger size",
       detail: `${next.option.size} is ${moneyExact(next.option.price!)}, ${moneyExact(next.option.price! / next.amount)} per labeled ${unit}. The ${line.option.size} vial in the cart is ${moneyExact(currentRate)} per labeled ${unit}.`,
     });
   }
@@ -117,8 +117,8 @@ export function cartOffers(bag: Bag): CartOffer[] {
       id: "diluent",
       product: water,
       options: pricedOptions(water, bag),
-      reason: "Laboratory diluent",
-      detail: "Sold separately. Not included with the lyophilized vials in this cart.",
+      reason: "Bac water",
+      detail: "Sold separate. Not in the lyophilized vials.",
     });
   }
 
@@ -137,8 +137,8 @@ export function cartOffers(bag: Bag): CartOffer[] {
       id: `blend-${blend.product.slug}`,
       product: blend.product,
       options: pricedOptions(blend.product, bag),
-      reason: "Named components in one vial",
-      detail: `This blend lists ${blend.overlap.join(", ")}. Those names are already on a separate item in the cart.`,
+      reason: "One-vial blend",
+      detail: `Lists ${blend.overlap.join(", ")}. Those names are already in the cart as separate vials.`,
     });
   }
 
@@ -158,8 +158,8 @@ export function cartOffers(bag: Bag): CartOffer[] {
         id: `companion-${companion.slug}`,
         product: companion,
         options: [option],
-        reason: "Companion compound",
-        detail: `${companion.name} is also named on a blend that shares a component with this cart. It is a separate vial.`,
+        reason: "Separate vial",
+        detail: `${companion.name} is named on a blend that overlaps this cart. It is its own vial.`,
       });
     }
   }

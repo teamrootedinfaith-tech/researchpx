@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     id: "packs",
-    question: "What comes in each pack?",
+    question: "What is in a pack?",
     body: (
       <>
         <p>
@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     id: "documents",
-    question: "How do I check a lot report?",
+    question: "Where is the COA?",
     body: (
       <>
         <p>
@@ -111,10 +111,10 @@ export default function HelpPage() {
     <div className="mx-auto w-full max-w-[1100px] px-5 py-10 md:px-10">
       <div className="grid gap-10 lg:grid-cols-[2fr_3fr]">
         <div>
-          <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">RESEARCHPX CUSTOMER CARE</p>
-          <h1 className="mt-2 text-5xl">How can we help?</h1>
+          <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">HELP</p>
+          <h1 className="mt-2 text-5xl">Questions.</h1>
           <p className="mt-4 max-w-md leading-relaxed text-[#3e574c]">
-            Choose a topic for a quick answer, or prepare a question about a specific item or shipment.
+            Packs, COAs, tracking, and orders. Research use only.
           </p>
         </div>
         <div className="divide-y border-y">
@@ -140,10 +140,9 @@ export default function HelpPage() {
       <section id="inquiry" className="mt-14 grid gap-8 rounded-2xl border bg-white p-5 md:p-10 lg:grid-cols-[2fr_3fr]">
         <div>
           <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">ORDER AND PRODUCT QUESTIONS</p>
-          <h2 className="mt-2 text-4xl">Prepare an inquiry</h2>
+          <h2 className="mt-2 text-4xl">Ask</h2>
           <p className="mt-4 max-w-md leading-relaxed">
-            Create a copy of your question for customer care. This page keeps the draft in your browser. Sending to the
-            support team will be available after a support inbox is connected.
+            Draft stays in this browser. Mail sends when a support inbox is connected.
           </p>
         </div>
         <InquiryForm />

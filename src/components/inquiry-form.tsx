@@ -32,7 +32,7 @@ function InquiryFields({ search }: { search: string }) {
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        const body = ["ResearchPX customer care inquiry", topic, reference.trim(), question.trim()]
+        const body = ["ResearchPX inquiry", topic, reference.trim(), question.trim()]
           .filter(Boolean)
           .join("\n\n");
         const url = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" }));

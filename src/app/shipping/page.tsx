@@ -24,10 +24,10 @@ const placeholders = [
 export default function ShippingPage() {
   return (
     <div className="mx-auto w-full max-w-[900px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">FULFILLMENT</p>
-      <h1 className="mt-2 text-5xl">Shipping and returns</h1>
+      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">SHIPPING</p>
+      <h1 className="mt-2 text-5xl">Shipping</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        You can build a bag today. ResearchPX is not shipping paid orders yet, and final rates are not on this page.
+        Rates and handling time are not confirmed. Do not assume a ship date.
       </p>
 
       <section className="mt-10">

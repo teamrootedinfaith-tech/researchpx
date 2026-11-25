@@ -48,7 +48,7 @@ export function AccountView() {
       <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">ACCOUNT</p>
       <h1 className="mt-2 text-4xl">{label}</h1>
       <p className="mt-2 text-sm text-[#4d6558]">
-        Orders and the certificates posted for those lots stay with this account. Materials are for laboratory research only.
+        Orders and posted COAs stay on this account. Research use only.
       </p>
       <Button
         type="button"
@@ -61,12 +61,12 @@ export function AccountView() {
       >
         Sign out
       </Button>
-      <h2 className="mt-10 text-2xl">Order history</h2>
+      <h2 className="mt-10 text-2xl">Orders</h2>
       {orders.length === 0 ? (
         <p className="mt-4 text-[#4d6558]">
           No orders yet.{" "}
           <Link href="/catalog/" className="underline">
-            Browse the catalog
+            Shop peptides
           </Link>
           .
         </p>
@@ -91,7 +91,7 @@ export function AccountView() {
               </ul>
               <p className="mt-3 text-sm">
                 <Link href="/documents/" className="underline">
-                  Posted certificates
+                  COAs
                 </Link>
               </p>
             </li>

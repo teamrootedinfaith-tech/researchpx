@@ -41,11 +41,11 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
         <p className="font-mono text-xs tracking-[0.16em] text-[#8fbfa4]">ACCOUNT REQUIRED</p>
         <h1 className="mt-3 text-4xl text-balance text-white">Sign in to check out.</h1>
         <p className="mt-4 leading-relaxed">
-          Orders are placed from a researcher account, so the order, its certificates, and the order history stay in one place.
+          Orders, COAs, and history stay on the account.
         </p>
         <ul className="mt-6 grid gap-2 text-sm">
-          <li>Track each order and its lot certificate</li>
-          <li>Materials are for laboratory research only</li>
+          <li>Track the order and its COA</li>
+          <li>Research use only</li>
           <li>Not for human or veterinary use</li>
         </ul>
       </section>
@@ -68,7 +68,7 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
             }}
           >
             <h2 className="text-3xl">Sign in or sign up.</h2>
-            <p className="text-sm text-[#4d6558]">We text a 6-digit code. No password to remember.</p>
+            <p className="text-sm text-[#4d6558]">A 6-digit code. No password.</p>
             <div className="grid gap-2">
               <Label htmlFor="phone">Mobile number</Label>
               <Input id="phone" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required className="h-12 text-base" placeholder="(555) 123-4567" />
@@ -82,10 +82,10 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
             {devNotice && <p className="rounded-lg bg-[#e7f0e4] px-3 py-2 text-sm">{devNotice}</p>}
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="h-12 text-base" disabled={busy}>
-              {codeSent ? "Verify and continue" : "Text me a code"}
+              {codeSent ? "Verify" : "Text me a code"}
             </Button>
             <button type="button" className="text-sm underline" onClick={() => setMode("email")}>
-              Prefer email? Sign in with email
+              Use email instead
             </button>
           </form>
         )}
@@ -138,7 +138,7 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
           <p className="mt-2 text-xs text-[#4d6558]">Google appears when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set.</p>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-[#4d6558]">
-          Everything sold here is for laboratory research and is not for human or veterinary use. By continuing you confirm you are an adult researcher.
+          Research use only. Not for human or veterinary use. 18+.
         </p>
       </section>
     </div>

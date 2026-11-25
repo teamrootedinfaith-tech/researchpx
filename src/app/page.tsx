@@ -9,10 +9,10 @@ const hero = [
 ];
 
 const trust = [
-  ["Posted certificates", "Lot, lab, date, and tests on the PDF"],
-  ["Independent labs", "Assays from the laboratories that signed them"],
+  ["COA on posted lots", "Compound, lot, lab, date, tests"],
+  ["Third-party tested", "The lab named on the PDF"],
   ["Research use only", "Not for human or veterinary use"],
-  ["Encrypted checkout", "Account required before payment"],
+  ["Secure checkout", "Sign in before you pay"],
 ];
 
 export default function HomePage() {
@@ -20,13 +20,13 @@ export default function HomePage() {
     <>
       <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-4 pt-8 pb-6 sm:px-8 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
         <div>
-          <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">RESEARCHPX</p>
+          <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">RESEARCH USE ONLY</p>
           <h1 className="mt-3 text-[2.7rem] leading-[0.92] font-semibold tracking-[-0.06em] text-balance sm:text-7xl">
-            Research peptides.
-            <span className="mt-1 block font-serif font-normal italic">Labeled and priced.</span>
+            Research-grade peptides.
+            <span className="mt-1 block font-serif font-normal italic">On the record.</span>
           </h1>
           <p className="mt-4 max-w-md text-lg leading-snug text-[#3e574c]">
-            Vial size, pack price, and the certificate on file. Laboratory research only.
+            Vial price. Pack price. COA when a lot is posted. Not for human or veterinary use.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
@@ -36,7 +36,7 @@ export default function HomePage() {
               Shop peptides
             </Link>
             <Link href="/documents/" className="inline-flex h-12 items-center px-2 text-base underline underline-offset-4">
-              View certificates
+              View COAs
             </Link>
           </div>
         </div>
@@ -65,7 +65,7 @@ export default function HomePage() {
 
       <section className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-4xl tracking-tight sm:text-5xl">Shop peptides</h2>
+          <h2 className="text-4xl tracking-tight sm:text-5xl">The lineup</h2>
           <Link href="/catalog/" className="inline-flex h-11 items-center underline underline-offset-4">
             Full catalog
           </Link>
@@ -91,9 +91,9 @@ export default function HomePage() {
 
       <section className="mx-auto grid w-full max-w-[1200px] gap-4 px-4 pb-4 sm:grid-cols-3 sm:px-8">
         {[
-          ["Plain prices", "Each size shows a single-vial price. Packs show the lower per-vial price."],
-          ["The lot on the PDF", "Match the compound and lot number to the vial in hand."],
-          ["An account to order", "Orders and posted certificates stay with the researcher account."],
+          ["Price on the pack", "1 vial, 2 vials, 3 vials, or a box of 10. The per-vial price drops as the count rises."],
+          ["COA in hand", "Match the compound and lot on the PDF to the vial you received."],
+          ["RUO. 18+.", "Not for human or veterinary use. An account is required to order."],
         ].map(([title, body]) => (
           <article key={title} className="rounded-2xl border bg-white p-5">
             <h2 className="text-2xl tracking-tight">{title}</h2>
@@ -104,29 +104,28 @@ export default function HomePage() {
 
       <section className="mx-auto grid w-full max-w-[1200px] gap-8 px-4 py-10 sm:px-8 lg:grid-cols-2">
         <div>
-          <h2 className="text-4xl tracking-tight">Certificates</h2>
+          <h2 className="text-4xl tracking-tight">COAs</h2>
           <p className="mt-3 max-w-md text-[#3e574c]">
-            Posted PDFs name the compound, lot, laboratory, date, and tests. A line on the label is not the certificate.
+            Posted PDFs name the compound, lot, lab, date, and tests. The label is not the certificate.
           </p>
           <Link href="/documents/" className="mt-5 inline-flex h-12 items-center rounded-lg bg-[#1b4a38] px-5 font-semibold text-white">
-            Open documents
+            Open COAs
           </Link>
         </div>
         <div className="grid gap-3">
           <article className="rounded-2xl border p-5">
-            <h2 className="text-2xl tracking-tight">Packs</h2>
+            <h2 className="text-2xl tracking-tight">Vial count</h2>
             <p className="mt-2 text-sm text-[#3e574c]">
-              1 vial, 2 vials, 3 vials, or a box of 10. The two-vial price is lower per vial. Three vials and a box of 10
-              share a deeper per-vial rate. GHK-Cu 50 mg stays $34, or $64 for two.
+              2 vials, 3 vials, or a box of 10. Per-vial price drops with the count. GHK-Cu 50 mg is $34, or $64 for two.
             </p>
             <Link href="/products/ghk-cu/" className="mt-3 inline-flex h-11 items-center underline underline-offset-4">
-              See GHK-Cu packs
+              See packs
             </Link>
           </article>
           <article className="rounded-2xl border p-5">
-            <h2 className="text-2xl tracking-tight">8% off merchandise</h2>
+            <h2 className="text-2xl tracking-tight">8% off</h2>
             <p className="mt-2 text-sm text-[#3e574c]">
-              Bank transfer and crypto take 8% off merchandise, not shipping. Card checkout uses Stripe when keys are set.
+              Bank transfer or crypto. Merchandise only. Shipping stays full price. Cards run through Stripe when keys are set.
             </p>
           </article>
         </div>
@@ -136,8 +135,8 @@ export default function HomePage() {
         <h2 className="text-4xl tracking-tight">Questions</h2>
         <ul className="mt-4 divide-y border-y">
           {[
-            ["/help/#packs", "What comes in each pack?"],
-            ["/help/#documents", "How do I check a lot report?"],
+            ["/help/#packs", "What is in a pack?"],
+            ["/help/#documents", "Where is the COA?"],
             ["/help/#delivery", "Where is my shipment?"],
           ].map(([href, label]) => (
             <li key={href}>
