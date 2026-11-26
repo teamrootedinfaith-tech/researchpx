@@ -1,7 +1,7 @@
 import { preload } from "react-dom";
+import { certificates } from "@/data/certificates";
 import { FeaturedGrid } from "@/components/featured-grid";
 import { RestockForm } from "@/components/restock-form";
-import { BottleImage } from "@/components/bottle-image";
 import { catalog } from "@/data/catalog";
 import Link from "next/link";
 
@@ -10,6 +10,38 @@ const vials = [
   { src: "/images/hero/Tirzepatide_30mg.webp", name: "GLP2-TZ", className: "right-[18%] z-0 h-[86%] rotate-6 sm:right-[2%]", float: "home-float" },
   { src: "/images/hero/GHK-Cu_50mg.webp", name: "GHK-Cu", className: "left-1/2 z-10 h-full -translate-x-1/2", float: "home-float-fast" },
 ];
+
+function CoaPreview() {
+  const lot = certificates.find((item) => item.lot === "5567" && item.productName.startsWith("GHK-Cu"));
+  if (!lot) return null;
+  return (
+    <article className="rounded-[9px] border border-[#d8ded5] bg-white p-5 text-[#14342f] shadow-sm">
+      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#48745e] uppercase">{lot.lab}</p>
+      <h3 className="mt-2 text-2xl font-[750] tracking-[-0.04em]">{lot.productName}</h3>
+      <dl className="mt-4 grid gap-2 text-sm">
+        <div className="flex justify-between gap-3 border-b border-[#e6ebe6] pb-2">
+          <dt className="text-[#4d6558]">Lot</dt>
+          <dd className="font-semibold">{lot.lot}</dd>
+        </div>
+        <div className="flex justify-between gap-3 border-b border-[#e6ebe6] pb-2">
+          <dt className="text-[#4d6558]">Date</dt>
+          <dd className="font-semibold">{lot.date}</dd>
+        </div>
+        <div className="flex justify-between gap-3 border-b border-[#e6ebe6] pb-2">
+          <dt className="text-[#4d6558]">HPLC purity as printed</dt>
+          <dd className="font-semibold">{lot.purity}%</dd>
+        </div>
+        <div>
+          <dt className="text-[#4d6558]">Tests on this PDF</dt>
+          <dd className="mt-1 font-medium">{lot.tests.join(" · ")}</dd>
+        </div>
+      </dl>
+      <a href={lot.file} className="mt-4 inline-flex h-11 items-center text-sm font-semibold underline underline-offset-4">
+        Open this lot
+      </a>
+    </article>
+  );
+}
 
 const ticker = [
   "Third-party COA",
@@ -274,7 +306,7 @@ export default function HomePage() {
       </section>
 
       <section className="home-rise bg-[#102823] text-white" aria-labelledby="coa-block">
-        <div className="mx-auto grid w-full max-w-[1200px] items-center gap-6 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_240px]">
+        <div className="mx-auto grid w-full max-w-[1200px] items-center gap-6 px-4 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_minmax(260px,340px)]">
         <div>
           <p className="text-xs font-bold tracking-[0.15em] text-[#8fbfa4]">ON THE RECORD</p>
           <h2 id="coa-block" className="mt-2 text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">
@@ -290,12 +322,7 @@ export default function HomePage() {
             Open the COAs
           </Link>
         </div>
-        <BottleImage
-          src="/images/GHK-Cu_50mg.webp"
-          alt="GHK-Cu 50 mg vial"
-          sizes="220px"
-          className="home-float mx-auto h-48 w-auto object-contain mix-blend-multiply sm:h-64"
-        />
+        <CoaPreview />
         </div>
       </section>
 

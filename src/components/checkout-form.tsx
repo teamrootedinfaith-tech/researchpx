@@ -22,7 +22,7 @@ type Placed = {
   publishableKey?: string;
 };
 
-const fieldClass = "h-12 bg-white text-base";
+const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
 
 export function CheckoutForm() {
   const { bag, setQuantity, clear, subtotal } = useCart();
@@ -125,8 +125,8 @@ export function CheckoutForm() {
   }
 
   return (
-    <div className="mx-auto grid w-full min-w-0 max-w-[1180px] gap-8 overflow-x-hidden px-4 pt-6 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:pb-8">
-      <div className="grid gap-5">
+    <div className="mx-auto grid w-full min-w-0 max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-6 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:pb-8">
+      <div className="grid min-w-0 max-w-full gap-5">
         <div>
           <p className="text-sm text-[#4d6558]">
             {account ? (
@@ -339,7 +339,7 @@ export function CheckoutForm() {
         </section>
       </div>
 
-      <aside className="h-fit rounded-xl border bg-white p-5 lg:sticky lg:top-4">
+      <aside className="h-fit min-w-0 max-w-full rounded-xl border bg-white p-5 lg:sticky lg:top-4">
         <h2 className="text-sm font-semibold tracking-[0.12em]">ORDER SUMMARY</h2>
         {!quote.ok ? (
           <p className="mt-4 text-sm text-[#4d6558]">{quote.error}</p>
