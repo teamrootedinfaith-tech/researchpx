@@ -43,9 +43,20 @@ export function productPath(product: Product, sku?: string) {
 
 export type SortKey = "featured" | "name" | "price-asc" | "price-desc";
 
+export const unlistedSlugs = new Set(["kisspeptin-10", "cjc-1295-no-dac"]);
+
+export function isListed(product: Product) {
+  return !unlistedSlugs.has(product.slug);
+}
+
+export function listedCatalog() {
+  return catalog.filter(isListed);
+}
+
 export function filterCatalog(query: string, group: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return catalog.filter((product) => {
+    if (!isListed(product)) return false;
     if (group !== "All" && product.group !== group) return false;
     if (words.length === 0) return true;
     const haystack = [
@@ -123,9 +134,9 @@ export function componentNote(component: string) {
 }
 
 export function relatedProducts(product: Product, limit = 4) {
-  return catalog.filter((entry) => entry.slug !== product.slug && entry.group === product.group).slice(0, limit);
+  return catalog.filter((entry) => isListed(entry) && entry.slug !== product.slug && entry.group === product.group).slice(0, limit);
 }
 
 export function optionCount() {
-  return catalog.reduce((total, product) => total + product.options.length, 0);
+  return listedCatalog().reduce((total, product) => total + product.options.length, 0);
 }

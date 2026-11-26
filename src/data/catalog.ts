@@ -128,8 +128,8 @@ export const catalog: Product[] = [
     group: "Blends",
     kind: "Amylin analogue and GLP-1 analogue",
     overview:
-      "One vial combines the C-AMYLIN compound with semaglutide. Each accounts for 5 mg of the 10 mg total.",
-    components: ["C-AMYLIN (supplier label: Cagrilitide)", "Semaglutide"],
+      "One vial combines the C-AMYLIN compound with GLP1-SM. Each accounts for 5 mg of the 10 mg total.",
+    components: ["C-AMYLIN (supplier label: Cagrilitide)", "GLP1-SM"],
     keywords: ["cagrilintide", "cagrilitide", "semaglutide", "blend"],
     options: [
       {
@@ -319,14 +319,14 @@ export const catalog: Product[] = [
     options: [{ sku: "PT-141_10mg", size: "10 mg", pack: "1 vial", price: 50, image: "/images/PT-141_10mg.webp" }],
   },
   {
-    name: "Retatrutide",
+    name: "GLP3-RT",
     slug: "retatrutide",
     group: "Compounds",
     kind: "Three-receptor agonist peptide",
     overview:
-      "Retatrutide, also listed as G3-R, is a single peptide studied at three receptors: GIP, GLP-1 and glucagon. Both sizes contain the same named compound.",
-    components: ["Retatrutide"],
-    keywords: ["g3-r"],
+      "GLP3-RT, supplier code G3-R, is a single peptide studied at three receptors: GIP, GLP-1 and glucagon. Both sizes contain the same named compound.",
+    components: ["GLP3-RT"],
+    keywords: ["g3-r", "retatrutide", "glp3-rt"],
     options: [
       { sku: "Retatrutide_10mg", size: "10 mg", pack: "1 vial", price: 75, image: "/images/Retatrutide_10mg.webp" },
       { sku: "Retatrutide_30mg", size: "30 mg", pack: "1 vial", price: 155, image: "/images/Retatrutide_30mg.webp" },
@@ -344,14 +344,14 @@ export const catalog: Product[] = [
     options: [{ sku: "Selank_5mg", size: "5 mg", pack: "1 vial", price: 25, image: "/images/Selank_5mg.webp" }],
   },
   {
-    name: "Semaglutide",
+    name: "GLP1-SM",
     slug: "semaglutide",
     group: "Compounds",
     kind: "GLP-1 analogue",
     overview:
-      "Semaglutide (G1-S) is a modified peptide that acts at the GLP-1 receptor. The two catalog options differ in mass per vial.",
-    components: ["Semaglutide"],
-    keywords: ["g1-s", "glp-1"],
+      "GLP1-SM (supplier code G1-S) is a modified peptide that acts at the GLP-1 receptor. The two catalog options differ in mass per vial.",
+    components: ["GLP1-SM"],
+    keywords: ["g1-s", "glp-1", "semaglutide", "glp1-sm"],
     options: [
       { sku: "Semaglutide_5mg", size: "5 mg", pack: "1 vial", price: 38, image: "/images/Semaglutide_5mg.webp" },
       { sku: "Semaglutide_10mg", size: "10 mg", pack: "1 vial", price: 55, image: "/images/Semaglutide_10mg.webp" },
@@ -424,14 +424,14 @@ export const catalog: Product[] = [
     options: [{ sku: "Tesamorelin_10mg", size: "10 mg", pack: "1 vial", price: 65, image: "/images/Tesamorelin_10mg.webp" }],
   },
   {
-    name: "Tirzepatide",
+    name: "GLP2-TZ",
     slug: "tirzepatide",
     group: "Compounds",
     kind: "Dual-receptor agonist peptide",
     overview:
-      "Tirzepatide (G2-T) is a single peptide studied at both GIP and GLP-1 receptors. The 10 mg and 30 mg presentations differ in vial content.",
-    components: ["Tirzepatide"],
-    keywords: ["g2-t"],
+      "GLP2-TZ (supplier code G2-T) is a single peptide studied at both GIP and GLP-1 receptors. The 10 mg and 30 mg presentations differ in vial content.",
+    components: ["GLP2-TZ"],
+    keywords: ["g2-t", "tirzepatide", "glp2-tz"],
     options: [
       { sku: "Tirzepatide_10mg", size: "10 mg", pack: "1 vial", price: 65, image: "/images/Tirzepatide_10mg.webp" },
       { sku: "Tirzepatide_30mg", size: "30 mg", pack: "1 vial", price: 120, image: "/images/Tirzepatide_30mg.webp" },

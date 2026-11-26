@@ -46,7 +46,7 @@ export function CartSheet() {
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {option.size} · {option.pack}
-                        {packSavings(product, option) ? ` · Save ${moneyExact(packSavings(product, option)!)}` : ""}
+                        {packSavings(product, option) ? ` · Save ${moneyExact(packSavings(product, option)! * quantity)}` : ""}
                       </p>
                       <div className="mt-2 flex items-center gap-2">
                         <button

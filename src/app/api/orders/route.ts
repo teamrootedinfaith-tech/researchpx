@@ -24,7 +24,6 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
 
   const body = (await request.json().catch(() => null)) as
     | {
@@ -82,10 +81,10 @@ export async function POST(request: Request) {
   const order = await prisma.order.create({
     data: {
       number,
-      userId: user.id,
+      userId: user?.id ?? null,
       status,
       email: body.email!.trim(),
-      phone: body.phone?.trim() ?? user.phone ?? "",
+      phone: body.phone?.trim() ?? user?.phone ?? "",
       shipName: body.shipName!.trim(),
       organization: body.organization?.trim() ?? "",
       address1: body.address1!.trim(),

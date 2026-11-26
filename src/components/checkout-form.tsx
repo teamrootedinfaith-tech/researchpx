@@ -1,7 +1,6 @@
 "use client";
 
 import { CartOffers } from "@/components/cart-offers";
-import { SignInGate } from "@/components/sign-in-gate";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +39,7 @@ export function CheckoutForm() {
   const [postalCode, setPostalCode] = useState("");
   const [country, setCountry] = useState("United States");
   const [purpose, setPurpose] = useState("");
-  const [shippingMethod, setShippingMethod] = useState<string>("ground");
+  const [shippingMethod, setShippingMethod] = useState<string>("two-day");
   const [promoInput, setPromoInput] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>("bank");
@@ -97,7 +96,7 @@ export function CheckoutForm() {
     [lines, paymentMethod, promoCode, shippingMethod],
   );
 
-  if (account === undefined || !account) return <SignInGate next="/checkout/" />;
+  if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
 
   if (placed) {
     return (
@@ -126,21 +125,33 @@ export function CheckoutForm() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-4 pt-6 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:pb-8">
+    <div className="mx-auto grid w-full min-w-0 max-w-[1180px] gap-8 overflow-x-hidden px-4 pt-6 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:pb-8">
       <div className="grid gap-5">
         <div>
           <p className="text-sm text-[#4d6558]">
-            Signed in{account.email ? ` as ${account.email}` : account.phone ? ` as ${account.phone}` : ""}.{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={async () => {
-                await fetch("/api/auth/logout/", { method: "POST" });
-                window.location.href = "/checkout/";
-              }}
-            >
-              Sign out
-            </button>
+            {account ? (
+              <>
+                Signed in{account.email ? ` as ${account.email}` : account.phone ? ` as ${account.phone}` : ""}.{" "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={async () => {
+                    await fetch("/api/auth/logout/", { method: "POST" });
+                    window.location.href = "/checkout/";
+                  }}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                Guest checkout.{" "}
+                <Link href="/account/" className="underline">
+                  Sign in
+                </Link>{" "}
+                if you want orders and COAs saved on an account.
+              </>
+            )}
           </p>
           <h1 className="mt-2 text-4xl">Checkout</h1>
           <p className="mt-2 text-sm text-[#4d6558]">
@@ -246,6 +257,14 @@ export function CheckoutForm() {
             <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
               I agree to the research-use terms. Research use only. Not for human or veterinary use. I am 21 or older.{" "}
+              <Link href="/terms/" className="underline">
+                Terms
+              </Link>
+              {", "}
+              <Link href="/privacy/" className="underline">
+                Privacy
+              </Link>
+              {", and "}
               <Link href="/research-policy/" className="underline">
                 Research policy
               </Link>
@@ -330,13 +349,14 @@ export function CheckoutForm() {
               {quote.lines.map((line) => {
                 const match = getOption(line.sku);
                 const saved = match ? packSavings(match.product, match.option) : null;
+                const savedTotal = saved == null ? null : saved * line.quantity;
                 return (
                   <li key={line.sku} className="flex justify-between gap-3 text-sm">
                     <span>
                       {line.name}
                       <span className="block text-[#4d6558]">
                         {line.size} · {line.pack} × {line.quantity}
-                        {saved ? ` · Save ${moneyExact(saved)} vs single vials` : ""}
+                        {savedTotal ? ` · Save ${moneyExact(savedTotal)} vs single vials` : ""}
                       </span>
                     </span>
                     <span className="tabular-nums">{moneyExact(line.unitPrice * line.quantity)}</span>
@@ -362,7 +382,7 @@ export function CheckoutForm() {
         <fieldset className="mt-5 grid gap-2">
           <legend className="text-sm font-medium">Shipping method</legend>
           <p className="text-xs text-[#4d6558]">
-            Free tracked shipping at {moneyExact(freeShippingThreshold)} of merchandise. Rates are provisional until the owner confirms them.
+            Free tracked shipping at {moneyExact(freeShippingThreshold)} of merchandise. 2-Day Shipping stays available as a paid option.
           </p>
           {shippingMethods.map((method) => (
             <label key={method.id} className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm">

@@ -30,7 +30,11 @@ export function AccountView() {
           setState("signed-out");
           return;
         }
-        const data = (await response.json()) as { user: { email: string | null; phone: string | null; name: string | null } };
+        const data = (await response.json()) as { user: { email: string | null; phone: string | null; name: string | null } | null };
+        if (!data.user) {
+          setState("signed-out");
+          return;
+        }
         setLabel(data.user.name || data.user.email || data.user.phone || "Researcher");
         const ordersResponse = await fetch("/api/orders/");
         const ordersData = (await ordersResponse.json()) as { orders?: Order[] };

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Link from "next/link";
 import { useState } from "react";
 
 export function SignInGate({ next = "/checkout/" }: { next?: string }) {
@@ -136,6 +137,13 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
             Continue with Google
           </a>
           <p className="mt-2 text-xs text-[#4d6558]">Google appears when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set.</p>
+          <p className="mt-3 text-xs text-[#4d6558]">
+            <Link href="/terms/" className="underline">Terms</Link>
+            {" · "}
+            <Link href="/privacy/" className="underline">Privacy</Link>
+            {" · "}
+            <Link href="/research-policy/" className="underline">Research use</Link>
+          </p>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-[#4d6558]">
           Research use only. Not for human or veterinary use. 21+.

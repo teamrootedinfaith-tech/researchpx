@@ -68,7 +68,7 @@ export function ProductView({ product }: { product: Product }) {
 
   const lotFile = lotReports[0]?.file;
   const popularCount = countTiers.some((item) => vialCount(item.pack) === 2) ? 2 : 3;
-  const slides = comingSoon ? [option.image] : [option.image, option.image];
+  const slides = [option.image];
 
   return (
     <article className="bg-white pb-28 text-[#14342f] md:pb-16">
@@ -144,6 +144,13 @@ export function ProductView({ product }: { product: Product }) {
                 );
               })}
             </div>
+          )}
+
+          {lotReports[0]?.file && (
+            <a href={lotReports[0].file} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+              Lot {lotReports[0].lot}
+              {lotReports[0].purity ? ` · HPLC ${lotReports[0].purity}% as printed` : ""}
+            </a>
           )}
 
           {countTiers.length > 0 && vialPhoto && (

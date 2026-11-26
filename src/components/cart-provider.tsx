@@ -108,13 +108,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const requestAdd = useCallback(
     (sku: string, quantity = 1) => {
       const safeQuantity = Math.max(1, Math.min(99, quantity));
-      if (getCartSnapshot().eligible) {
-        add(sku, safeQuantity);
-        setCartOpen(true);
-        return;
-      }
-      pending.current = { sku, quantity: safeQuantity };
-      setGateOpen(true);
+      add(sku, safeQuantity);
+      setCartOpen(true);
     },
     [add],
   );

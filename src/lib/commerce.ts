@@ -1,19 +1,19 @@
-/** Public commerce settings. Rates marked provisional must be confirmed before launch. */
+/** Public commerce settings. */
 
-export const freeShippingThreshold = 250;
+export const freeShippingThreshold = 200;
 
 export const shippingMethods = [
   {
-    id: "ground",
-    label: "Tracked ground",
-    detail: "Provisional rate · 3–5 business days after carrier pickup",
-    price: 9.95,
+    id: "two-day",
+    label: "2-Day Shipping",
+    detail: "Tracked. Primary paid option.",
+    price: 24.95,
   },
   {
-    id: "expedited",
-    label: "Expedited",
-    detail: "Provisional rate · 1–2 business days after carrier pickup",
-    price: 24.95,
+    id: "ground",
+    label: "Standard tracked",
+    detail: "Tracked ground. Free on merchandise of $200 or more.",
+    price: 9.95,
   },
 ] as const;
 
@@ -50,8 +50,8 @@ export const rewardsHook = {
 
 export function shippingQuote(merchandiseAfterPromo: number, methodId: string) {
   const method = shippingMethods.find((item) => item.id === methodId) ?? shippingMethods[0];
-  const price = merchandiseAfterPromo >= freeShippingThreshold ? 0 : method.price;
-  return { method, price };
+  const freeGround = method.id === "ground" && merchandiseAfterPromo >= freeShippingThreshold;
+  return { method, price: freeGround ? 0 : method.price };
 }
 
 export function roundMoney(amount: number) {

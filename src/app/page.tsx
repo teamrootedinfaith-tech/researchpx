@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { FeaturedGrid } from "@/components/featured-grid";
 import { RestockForm } from "@/components/restock-form";
 import { BottleImage } from "@/components/bottle-image";
@@ -6,26 +7,25 @@ import Link from "next/link";
 
 const vials = [
   { src: "/images/hero/BPC-157_10mg.webp", name: "BPC-157", className: "left-[18%] z-0 h-[86%] -rotate-6 sm:left-[2%]", float: "home-float-slow" },
-  { src: "/images/hero/Tirzepatide_30mg.webp", name: "Tirzepatide", className: "right-[18%] z-0 h-[86%] rotate-6 sm:right-[2%]", float: "home-float" },
+  { src: "/images/hero/Tirzepatide_30mg.webp", name: "GLP2-TZ", className: "right-[18%] z-0 h-[86%] rotate-6 sm:right-[2%]", float: "home-float" },
   { src: "/images/hero/GHK-Cu_50mg.webp", name: "GHK-Cu", className: "left-1/2 z-10 h-full -translate-x-1/2", float: "home-float-fast" },
 ];
 
-const products = ["GHK-Cu", "BPC-157", "Tirzepatide", "Wolverine", "GLOW", "NAD+", "TB-500", "Retatrutide"];
-
-const trust = [
-  { label: "Third-party COA", icon: "coa" },
-  { label: "Secure checkout", icon: "lock" },
-  { label: "Discreet packs", icon: "box" },
-  { label: "Research use only", icon: "flask" },
-] as const;
-
-const ticker = products.flatMap((name, index) => [name, trust[index % trust.length]]);
+const ticker = [
+  "Third-party COA",
+  "HPLC purity",
+  "HPLC identity",
+  "HPLC quantity",
+  "Secure checkout",
+  "Discreet packs",
+  "Research use only",
+];
 
 const standards = [
   {
     eyebrow: "Third-party COA",
     title: "Every posted lot.",
-    body: "A third-party certificate names the compound, lot, laboratory, date, and tests.",
+    body: "An independent laboratory certificate names the compound, lot, date, and the HPLC results printed on it.",
     href: "/documents/",
     link: "See the COAs",
     src: "/images/hero/GHK-Cu_50mg.webp",
@@ -47,7 +47,7 @@ const standards = [
     href: "/documents/",
     link: "Open the lots",
     src: "/images/hero/Tirzepatide_30mg.webp",
-    alt: "Tirzepatide research vial",
+    alt: "GLP2-TZ research vial",
   },
 ];
 
@@ -68,12 +68,12 @@ const faqs = [
   },
   {
     q: "What about shipping?",
-    a: "Rates, handling time, and ship-from location are not published yet. When a tracking number exists, use the carrier named on the confirmation.",
+    a: "2-Day Shipping is the paid option. Standard tracked is $9.95, and it is free once merchandise reaches $200. When a tracking number exists, use the carrier on the confirmation.",
     shipping: true,
   },
   {
     q: "What about a return?",
-    a: "The return window and refund method are not published yet. If something arrives damaged or wrong, keep the packaging and send the order number with photos of the box and the vial label.",
+    a: "If something arrives damaged or wrong, keep the packaging and send the order number with photos of the box and the vial label.",
     shipping: true,
   },
   {
@@ -82,44 +82,14 @@ const faqs = [
   },
 ];
 
-function TrustIcon({ name }: { name: (typeof trust)[number]["icon"] }) {
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (name === "coa") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-        <path {...common} d="M7 3.5h7.5L19 8v12.5H7z" />
-        <path {...common} d="M14 3.5V8h5M9 13.5l1.8 1.8L15 11" />
-      </svg>
-    );
-  }
-  if (name === "flask") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-        <path {...common} d="M9 3h6M10 3v6.2L5.8 18a3.2 3.2 0 0 0 2.8 4.5h6.8a3.2 3.2 0 0 0 2.8-4.5L14 9.2V3" />
-      </svg>
-    );
-  }
-  if (name === "lock") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-        <rect {...common} x="5" y="10.5" width="14" height="9.5" rx="1.5" />
-        <path {...common} d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-      <path {...common} d="M3.5 8.5 12 4l8.5 4.5L12 13z" />
-      <path {...common} d="M3.5 8.5V16L12 20.5 20.5 16V8.5" />
-    </svg>
-  );
-}
-
 export default function HomePage() {
+  preload("/images/hero/GHK-Cu_50mg.webp", { as: "image", fetchPriority: "high" });
+  preload("/images/hero/Tirzepatide_30mg.webp", { as: "image", fetchPriority: "high" });
+  const listed = catalog.filter((product) => !["kisspeptin-10", "cjc-1295-no-dac"].includes(product.slug));
   const counts = {
-    Compounds: catalog.filter((product) => product.group === "Compounds").length,
-    Blends: catalog.filter((product) => product.group === "Blends").length,
-    Supplies: catalog.filter((product) => product.group === "Supplies").length,
+    Compounds: listed.filter((product) => product.group === "Compounds").length,
+    Blends: listed.filter((product) => product.group === "Blends").length,
+    Supplies: listed.filter((product) => product.group === "Supplies").length,
   };
 
   return (
@@ -130,11 +100,11 @@ export default function HomePage() {
           <div>
             <p className="text-xs font-bold tracking-[0.15em] text-[#8fbfa4]">RUO · 21+</p>
             <h1 className="mt-2 text-[2.35rem] leading-[0.9] font-[750] tracking-[-0.07em] text-balance text-white sm:mt-3 sm:text-[clamp(3.4rem,6vw,6rem)]">
-              The standard for
-              <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">serious research.</span>
+              Every lot
+              <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">on the record.</span>
             </h1>
             <p className="mt-3 max-w-md text-[0.95rem] leading-snug text-white/80 sm:text-lg">
-              High-purity peptides — third-party verified and discreetly shipped. No guesswork, just documented material from a source you can trace.
+              Independent third-party lab certificates, published per lot. HPLC purity, identity, and quantity as printed. Sealed and discreet.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <Link
@@ -151,7 +121,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="relative mx-auto h-[176px] w-full max-w-[460px] sm:h-[340px] lg:h-[440px]">
+          <div className="relative mx-auto h-[168px] w-full max-w-[460px] sm:h-[340px] lg:h-[440px]">
             <div className="absolute bottom-2 left-1/2 h-6 w-2/3 -translate-x-1/2 rounded-full bg-black/40 blur-md" aria-hidden="true" />
             {vials.map((vial, index) => (
               <span key={vial.src} className={`absolute bottom-0 block ${vial.className}`}>
@@ -161,9 +131,9 @@ export default function HomePage() {
                   width={235}
                   height={520}
                   decoding="async"
-                  loading={index === 2 ? "eager" : "lazy"}
-                  fetchPriority={index === 2 ? "high" : "low"}
-                  className={`home-float h-full w-auto object-contain object-bottom drop-shadow-[0_18px_14px_rgb(0_0_0/0.45)] ${vial.float}`}
+                  loading={index === 0 ? "lazy" : "eager"}
+                  fetchPriority={index === 0 ? "low" : "high"}
+                  className="h-full max-h-full w-auto max-w-full object-contain object-bottom"
                 />
               </span>
             ))}
@@ -172,20 +142,11 @@ export default function HomePage() {
       </section>
 
       <div className="home-marquee bg-[#0e2420] py-3 text-sm font-semibold tracking-wide text-white">
-        <p className="sr-only">{ticker.map((item) => (typeof item === "string" ? item : item.label)).join(". ")}</p>
+        <p className="sr-only">{ticker.join(". ")}</p>
         <div className="home-marquee-track" aria-hidden="true">
-          {[...ticker, ...ticker].map((item, index) => (
-            <span key={index} className="inline-flex items-center gap-2 px-4 whitespace-nowrap">
-              {typeof item === "string" ? (
-                item
-              ) : (
-                <>
-                  <span className="text-[#8fbfa4]">
-                    <TrustIcon name={item.icon} />
-                  </span>
-                  {item.label}
-                </>
-              )}
+          {[...ticker, ...ticker, ...ticker, ...ticker].map((item, index) => (
+            <span key={`${item}-${index}`} className="px-4 whitespace-nowrap">
+              {item}
               <span className="pl-4 text-[#438362]">/</span>
             </span>
           ))}
@@ -292,7 +253,7 @@ export default function HomePage() {
           className="home-lift mt-3 flex h-14 items-center justify-between rounded-[9px] bg-[#438362] px-5 text-base font-semibold text-white"
         >
           The full catalog
-          <span aria-hidden="true">{catalog.length} listed</span>
+          <span aria-hidden="true">{listed.length} listed</span>
         </Link>
         </div>
       </section>
@@ -333,7 +294,7 @@ export default function HomePage() {
           src="/images/GHK-Cu_50mg.webp"
           alt="GHK-Cu 50 mg vial"
           sizes="220px"
-          className="home-float mx-auto h-48 w-auto object-contain drop-shadow-[0_18px_14px_rgb(0_0_0/0.45)] sm:h-64"
+          className="home-float mx-auto h-48 w-auto object-contain mix-blend-multiply sm:h-64"
         />
         </div>
       </section>

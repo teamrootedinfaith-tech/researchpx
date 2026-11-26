@@ -38,7 +38,7 @@ export function CartPage() {
                     <p className="text-sm text-muted-foreground">
                       {match.option.size} · {match.option.pack}
                       {packSavings(match.product, match.option)
-                        ? ` · Save ${moneyExact(packSavings(match.product, match.option)!)}`
+                        ? ` · Save ${moneyExact(packSavings(match.product, match.option)! * quantity)}`
                         : ""}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
@@ -64,7 +64,7 @@ export function CartPage() {
             <span className="tabular-nums">{moneyExact(subtotal)}</span>
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {shippingHint(bag, subtotal)} Rates are provisional.
+            {shippingHint(bag, subtotal)}
           </p>
           <CartOffers
             bag={bag}

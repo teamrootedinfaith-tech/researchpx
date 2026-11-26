@@ -49,7 +49,7 @@ export function CartOffers({
   }
 
   return (
-    <section className="mt-2" aria-roledescription="carousel" aria-label={heading}>
+    <section className="mt-2 min-w-0 max-w-full overflow-x-hidden" aria-roledescription="carousel" aria-label={heading}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold tracking-[0.14em] text-[#1a5c3a]">{heading}</h2>
         <div className="hidden gap-1 md:flex">
@@ -76,7 +76,7 @@ export function CartOffers({
       {showHint && <p className="mt-1 text-sm text-muted-foreground">{shippingHint(bag, subtotal)}</p>}
       <ul
         ref={scroller}
-        className="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-2 flex w-full min-w-0 snap-x snap-mandatory contain-paint gap-3 overflow-x-auto scroll-smooth pb-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         tabIndex={0}
         aria-label="Suggested additions"
         onScroll={updateEdges}
@@ -115,7 +115,7 @@ function OfferCard({
   const vials = vialCount(option.pack);
 
   return (
-    <li className="w-[82%] shrink-0 snap-start rounded-2xl border border-[#c5dccb] bg-[#e5f2e8] p-3">
+    <li className="w-[min(78%,17.5rem)] shrink-0 snap-start rounded-2xl border border-[#c5dccb] bg-[#e5f2e8] p-3">
       <img src={option.image} alt="" width={1080} height={1080} className="mx-auto aspect-square w-full object-contain object-center" />
       <p className="mt-2 text-[0.68rem] font-medium tracking-[0.14em] text-[#1a5c3a] uppercase">{offer.reason}</p>
       <p className="font-medium leading-tight">{offer.product.name}</p>

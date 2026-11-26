@@ -19,8 +19,7 @@ export default function PolicyPage() {
           consumption. Amounts are per vial.
         </p>
         <p>
-          Visitors confirm they are 21 or older. Orders are for laboratory research only. Photos identify the catalog vial. Kisspeptin-10 and CJC-1295 (No DAC) have
-          no bottle photo yet. A lot number on a label is not the COA. Packaging can differ from the photo.
+          Visitors confirm they are 21 or older. Orders are for laboratory research only. Photos identify the catalog vial. A lot number on a label is not the COA. Packaging can differ from the photo.
         </p>
         <p>No dosing. No preparation steps. No human outcomes. No reviews.</p>
       </div>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogBrowser } from "@/components/catalog-browser";
-import { catalog } from "@/data/catalog";
-import { optionCount } from "@/lib/catalog";
+import { optionCount, listedCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -16,7 +15,7 @@ export default function CatalogPage() {
       <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">RESEARCH USE ONLY</p>
       <h1 className="mt-2 text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">Peptides</h1>
       <p className="mt-3 max-w-2xl text-[#3e574c]">
-        {catalog.length} entries. {optionCount()} vial sizes. Search by name or component. Prices in USD.
+        {listedCatalog().length} entries. {optionCount()} vial sizes. Search by name or component. Prices in USD.
       </p>
       <div className="mt-8">
         <CatalogBrowser />

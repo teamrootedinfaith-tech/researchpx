@@ -483,7 +483,7 @@ export const facts: Record<string, ProductFacts> = {
   },
   retatrutide: {
     overview:
-      "Retatrutide is a single peptide. A 2023 New England Journal of Medicine paper identifies it as LY3437943 and as an agonist of the GIP, GLP-1, and glucagon receptors. A PubChem formula, CAS, and residue sequence were not returned for this name, so they are omitted.",
+      "GLP3-RT is a single peptide. A 2023 New England Journal of Medicine paper identifies the studied compound as LY3437943 and as an agonist of the GIP, GLP-1, and glucagon receptors. A PubChem formula, CAS, and residue sequence were not returned for this name, so they are omitted.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Code used in the cited paper", value: "LY3437943" },
@@ -538,7 +538,7 @@ export const facts: Record<string, ProductFacts> = {
   },
   semaglutide: {
     overview:
-      "Semaglutide is a modified GLP-1 analogue. PubChem CID 56843331 gives the formula C187H291N45O59 and CAS 910463-68-2. A simple residue string was not on the biologic line-notation heading, so the sequence is omitted. A 2015 medicinal-chemistry paper describes the design of the analogue and assays of albumin binding and GLP-1 receptor potency.",
+      "GLP1-SM is a modified GLP-1 analogue. PubChem CID 56843331 gives the formula C187H291N45O59 and CAS 910463-68-2. A simple residue string was not on the biologic line-notation heading, so the sequence is omitted. A 2015 medicinal-chemistry paper describes the design of the analogue and assays of albumin binding and GLP-1 receptor potency.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C187H291N45O59", href: pub(56843331) },
@@ -732,7 +732,7 @@ export const facts: Record<string, ProductFacts> = {
   },
   tirzepatide: {
     overview:
-      "Tirzepatide is a single peptide the catalog describes as studied at the GIP and GLP-1 receptors. PubChem CID 166567236 gives the formula C225H348N48O68 and CAS 2023788-19-2. A simple residue string was not on the line-notation heading, so the sequence is omitted rather than reconstructed.",
+      "GLP2-TZ is a single peptide the catalog describes as studied at the GIP and GLP-1 receptors. PubChem CID 166567236 gives the formula C225H348N48O68 and CAS 2023788-19-2. A simple residue string was not on the line-notation heading, so the sequence is omitted rather than reconstructed.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C225H348N48O68", href: pub(166567236) },

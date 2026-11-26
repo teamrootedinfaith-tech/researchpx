@@ -3,7 +3,7 @@
 import { ProductCard } from "@/components/product-card";
 import { catalog, groups } from "@/data/catalog";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
-import { filterCatalog, sortCatalog, type SortKey } from "@/lib/catalog";
+import { filterCatalog, isListed, sortCatalog, type SortKey } from "@/lib/catalog";
 import { useMemo, useSyncExternalStore } from "react";
 
 const sorts: Array<{ id: SortKey; label: string }> = [
@@ -53,10 +53,10 @@ export function CatalogBrowser() {
   const results = useMemo(() => sortCatalog(filterCatalog(query, group), sort), [group, query, sort]);
   const counts = useMemo(() => {
     return {
-      All: catalog.length,
-      Compounds: catalog.filter((item) => item.group === "Compounds").length,
-      Blends: catalog.filter((item) => item.group === "Blends").length,
-      Supplies: catalog.filter((item) => item.group === "Supplies").length,
+      All: catalog.filter(isListed).length,
+      Compounds: catalog.filter((item) => isListed(item) && item.group === "Compounds").length,
+      Blends: catalog.filter((item) => isListed(item) && item.group === "Blends").length,
+      Supplies: catalog.filter((item) => isListed(item) && item.group === "Supplies").length,
     };
   }, []);
 
@@ -113,9 +113,9 @@ export function CatalogBrowser() {
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">
-        {results.length === catalog.length
+        {results.length === catalog.filter(isListed).length
           ? `${results.length} catalog entries`
-          : `${results.length} of ${catalog.length} catalog entries`}
+          : `${results.length} of ${catalog.filter(isListed).length} catalog entries`}
       </p>
 
       {results.length === 0 ? (

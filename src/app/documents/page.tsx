@@ -47,7 +47,7 @@ export default function DocumentsPage() {
       <aside className="mt-8 rounded-xl border bg-white p-5">
         <h2 className="text-2xl">The label is not the COA</h2>
         <p className="mt-2 max-w-3xl leading-relaxed text-[#3e574c]">
-          Bottle photos are the vials. Some labels print “COA verified” or a lot number. The PDF is the certificate. Match that lot to the vial in hand. Kisspeptin-10 and CJC-1295 (No DAC) have no bottle photo yet. Two reports print under the lab’s own &gt;98% line: CJC-1295 with DAC, lot 1300, 92.35%, and IGF1-LR3, lot 1400_IGF, 95.07%.
+          Bottle photos are the vials. Some labels print “COA verified” or a lot number. The PDF is the certificate. Match that lot to the vial in hand. Two reports print under the lab’s own &gt;98% line: CJC-1295 with DAC, lot 1300, 92.35%, and IGF1-LR3, lot 1400_IGF, 95.07%.
         </p>
       </aside>
 

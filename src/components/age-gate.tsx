@@ -155,8 +155,12 @@ export function AgeGate() {
           By entering you agree to our{" "}
           <Link href="/terms/" className="underline underline-offset-4">
             Terms & Conditions
-          </Link>{" "}
-          and{" "}
+          </Link>
+          {", "}
+          <Link href="/privacy/" className="underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          {", and "}
           <Link href="/research-policy/" className="underline underline-offset-4">
             Research Use Only Policy
           </Link>

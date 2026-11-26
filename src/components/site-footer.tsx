@@ -30,6 +30,9 @@ export function SiteFooter() {
           <Link href="/terms/" className="hover:underline">
             Terms
           </Link>
+          <Link href="/privacy/" className="hover:underline">
+            Privacy
+          </Link>
           <Link href="/research-policy/" className="hover:underline">
             Research use
           </Link>

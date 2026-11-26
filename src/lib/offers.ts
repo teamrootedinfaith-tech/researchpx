@@ -1,5 +1,5 @@
 import { catalog, type Option, type Product } from "@/data/catalog";
-import { getOption, moneyExact, packSavings, vialCount } from "@/lib/catalog";
+import { getOption, isListed, moneyExact, packSavings, vialCount } from "@/lib/catalog";
 import { sellableOptions } from "@/lib/packs";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 
@@ -145,6 +145,7 @@ export function cartOffers(bag: Bag): CartOffer[] {
   if (offers.length < 4) {
     const companions = catalog.filter(
       (product) =>
+        isListed(product) &&
         product.group !== "Blends" &&
         product.group !== "Supplies" &&
         !slugs.has(product.slug) &&
@@ -167,22 +168,8 @@ export function cartOffers(bag: Bag): CartOffer[] {
   return offers.slice(0, 4);
 }
 
-export function shippingHint(bag: Bag, subtotal: number) {
+export function shippingHint(_bag: Bag, subtotal: number) {
   const gap = roundMoney(freeShippingThreshold - subtotal);
   if (gap <= 0) return "This cart qualifies for free tracked shipping.";
-  const choices = cartOffers(bag).flatMap((offer) =>
-    offer.options.map((option) => ({
-      name: offer.product.name,
-      size: option.size,
-      price: option.price ?? 0,
-    })),
-  );
-  const under = choices.filter((item) => item.price > 0 && item.price <= gap).sort((a, b) => b.price - a.price)[0];
-  const reach = choices.filter((item) => item.price >= gap).sort((a, b) => a.price - b.price)[0];
-  const pick = under ?? reach;
-  if (!pick) return `Add ${moneyExact(gap)} more for free tracked shipping.`;
-  if (pick.price >= gap) {
-    return `Add ${moneyExact(gap)} more for free tracked shipping. ${pick.name}, ${pick.size} (${moneyExact(pick.price)}) reaches that amount.`;
-  }
-  return `Add ${moneyExact(gap)} more for free tracked shipping. ${pick.name}, ${pick.size} (${moneyExact(pick.price)}) is still under that amount.`;
+  return `Add ${moneyExact(gap)} more for free tracked shipping.`;
 }

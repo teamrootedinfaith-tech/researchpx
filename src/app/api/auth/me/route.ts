@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ user: null }, { status: 401 });
+  if (!user) return NextResponse.json({ authenticated: false, user: null });
   return NextResponse.json({
     user: { id: user.id, email: user.email, phone: user.phone, name: user.name },
   });
