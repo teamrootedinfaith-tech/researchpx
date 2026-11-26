@@ -10,10 +10,12 @@ export function money(amount: number) {
 }
 
 export function moneyExact(amount: number) {
+  const whole = Math.abs(amount - Math.round(amount)) < 0.001;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    minimumFractionDigits: 2,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
   }).format(amount);
 }
 
