@@ -10,9 +10,25 @@ export type CardCharge = {
   email: string;
 };
 
+export type RecurringItem = {
+  sku: string;
+  name: string;
+  quantity: number;
+  unitAmountCents: number;
+};
+
+/** First delivery is charged with the checkout payment. The subscription starts on the next cycle. */
+export type RecurringPlan = {
+  orderNumber: string;
+  email: string;
+  cadence: "month" | "2month" | "3month";
+  items: RecurringItem[];
+};
+
 export type CardProcessor = {
   id: "stripe";
   createPayment: (charge: CardCharge) => Promise<{ clientSecret: string; paymentIntentId: string }>;
+  createSubscription: (plan: RecurringPlan) => Promise<{ subscriptionId: string }>;
   verifyWebhook: (rawBody: string, signature: string) => { paymentIntentId: string; paid: boolean } | null;
 };
 
@@ -36,6 +52,33 @@ export function getCardProcessor(): CardProcessor | null {
       });
       if (!intent.client_secret) throw new Error("Stripe did not return a client secret.");
       return { clientSecret: intent.client_secret, paymentIntentId: intent.id };
+    },
+    async createSubscription(plan) {
+      const months = plan.cadence === "3month" ? 3 : plan.cadence === "2month" ? 2 : 1;
+      const customer = await stripe.customers.create({
+        email: plan.email,
+        metadata: { orderNumber: plan.orderNumber },
+      });
+      const items = [];
+      for (const item of plan.items) {
+        const product = await stripe.products.create({ name: item.name, metadata: { sku: item.sku } });
+        const price = await stripe.prices.create({
+          currency: "usd",
+          unit_amount: item.unitAmountCents,
+          recurring: { interval: "month", interval_count: months },
+          product: product.id,
+        });
+        items.push({ price: price.id, quantity: item.quantity });
+      }
+      const trialEnd = Math.floor(Date.now() / 1000) + months * 30 * 24 * 60 * 60;
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items,
+        trial_end: trialEnd,
+        payment_settings: { save_default_payment_method: "on_subscription" },
+        metadata: { orderNumber: plan.orderNumber, cadence: plan.cadence },
+      });
+      return { subscriptionId: subscription.id };
     },
     verifyWebhook(rawBody, signature) {
       const secret = process.env.STRIPE_WEBHOOK_SECRET;

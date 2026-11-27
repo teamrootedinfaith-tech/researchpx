@@ -1,17 +1,21 @@
 "use client";
 
 import { getOption } from "@/lib/catalog";
+import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 const BAG_KEY = "researchpx.bag";
+const SUB_KEY = "researchpx.subs";
 const ELIGIBLE_KEY = "researchpx.eligible";
 
 type Bag = Record<string, number>;
+export type SubscriptionLine = { sku: string; quantity: number; cadence: Cadence };
 type PendingAdd = { sku: string; quantity: number };
-type CartSnapshot = { bag: Bag; eligible: boolean };
+type CartSnapshot = { bag: Bag; subs: SubscriptionLine[]; eligible: boolean };
 
 const emptyBag: Bag = {};
-const serverCart: CartSnapshot = { bag: emptyBag, eligible: false };
+const emptySubs: SubscriptionLine[] = [];
+const serverCart: CartSnapshot = { bag: emptyBag, subs: emptySubs, eligible: false };
 let cartSnapshot: CartSnapshot = serverCart;
 let cartHydrated = false;
 const cartListeners = new Set<() => void>();
@@ -36,6 +40,24 @@ function readBag(): Bag {
   }
 }
 
+function readSubs(): SubscriptionLine[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SUB_KEY) || "[]") as unknown;
+    if (!Array.isArray(saved)) return [];
+    const next: SubscriptionLine[] = [];
+    for (const item of saved) {
+      if (!item || typeof item !== "object") continue;
+      const line = item as { sku?: unknown; quantity?: unknown; cadence?: unknown };
+      if (typeof line.sku !== "string" || !canSubscribe(line.sku) || !isCadence(line.cadence)) continue;
+      if (!Number.isInteger(line.quantity) || (line.quantity as number) < 1 || (line.quantity as number) > 99) continue;
+      next.push({ sku: line.sku, quantity: line.quantity as number, cadence: line.cadence });
+    }
+    return next;
+  } catch {
+    return [];
+  }
+}
+
 function emitCart() {
   cartListeners.forEach((listener) => listener());
 }
@@ -44,8 +66,10 @@ function ensureCart() {
   if (cartHydrated || typeof window === "undefined") return;
   cartHydrated = true;
   const bag = readBag();
+  const subs = readSubs();
   cartSnapshot = {
     bag: Object.keys(bag).length ? bag : emptyBag,
+    subs: subs.length ? subs : emptySubs,
     eligible: localStorage.getItem(ELIGIBLE_KEY) === "yes",
   };
 }
@@ -67,6 +91,7 @@ function getCartServerSnapshot() {
 function updateCart(next: CartSnapshot) {
   cartSnapshot = next;
   localStorage.setItem(BAG_KEY, JSON.stringify(next.bag));
+  localStorage.setItem(SUB_KEY, JSON.stringify(next.subs));
   if (next.eligible) localStorage.setItem(ELIGIBLE_KEY, "yes");
   else localStorage.removeItem(ELIGIBLE_KEY);
   emitCart();
@@ -74,6 +99,7 @@ function updateCart(next: CartSnapshot) {
 
 type CartContextValue = {
   bag: Bag;
+  subscriptions: SubscriptionLine[];
   count: number;
   subtotal: number;
   eligible: boolean;
@@ -82,8 +108,11 @@ type CartContextValue = {
   gateOpen: boolean;
   setGateOpen: (open: boolean) => void;
   requestAdd: (sku: string, quantity?: number) => void;
+  requestSubscribe: (sku: string, cadence: Cadence) => void;
   setQuantity: (sku: string, quantity: number) => void;
+  setSubscriptionQuantity: (sku: string, cadence: Cadence, quantity: number) => void;
   remove: (sku: string) => void;
+  removeSubscription: (sku: string, cadence: Cadence) => void;
   clear: () => void;
   confirmEligibility: () => void;
   resetEligibility: () => void;
@@ -92,7 +121,7 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const { bag, eligible } = useSyncExternalStore(subscribeCart, getCartSnapshot, getCartServerSnapshot);
+  const { bag, subs, eligible } = useSyncExternalStore(subscribeCart, getCartSnapshot, getCartServerSnapshot);
   const [cartOpen, setCartOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const pending = useRef<PendingAdd | null>(null);
@@ -113,6 +142,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     },
     [add],
   );
+
+  const requestSubscribe = useCallback((sku: string, cadence: Cadence) => {
+    if (!canSubscribe(sku)) return;
+    const current = getCartSnapshot().subs;
+    const existing = current.find((line) => line.sku === sku && line.cadence === cadence);
+    const subs = existing
+      ? current.map((line) => (line.sku === sku && line.cadence === cadence ? { ...line, quantity: Math.min(99, line.quantity + 1) } : line))
+      : [...current, { sku, quantity: 1, cadence }];
+    updateCart({ ...getCartSnapshot(), subs });
+    setCartOpen(true);
+  }, []);
 
   const confirmEligibility = useCallback(() => {
     updateCart({ ...getCartSnapshot(), eligible: true });
@@ -141,15 +181,32 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     updateCart({ ...getCartSnapshot(), bag: next });
   }, []);
 
-  const clear = useCallback(() => {
-    updateCart({ ...getCartSnapshot(), bag: emptyBag });
+  const setSubscriptionQuantity = useCallback((sku: string, cadence: Cadence, quantity: number) => {
+    const current = getCartSnapshot().subs.filter((line) => !(line.sku === sku && line.cadence === cadence));
+    const subs = quantity <= 0 ? current : [...current, { sku, quantity: Math.min(99, quantity), cadence }];
+    updateCart({ ...getCartSnapshot(), subs });
   }, []);
 
-  const count = Object.values(bag).reduce((total, quantity) => total + quantity, 0);
-  const subtotal = subtotalFromBag(bag);
+  const removeSubscription = useCallback((sku: string, cadence: Cadence) => {
+    updateCart({
+      ...getCartSnapshot(),
+      subs: getCartSnapshot().subs.filter((line) => !(line.sku === sku && line.cadence === cadence)),
+    });
+  }, []);
+
+  const clear = useCallback(() => {
+    updateCart({ ...getCartSnapshot(), bag: emptyBag, subs: emptySubs });
+  }, []);
+
+  const count = Object.values(bag).reduce((total, quantity) => total + quantity, 0) + subs.reduce((total, line) => total + line.quantity, 0);
+  const subtotal = subtotalFromBag(bag) + subs.reduce((total, line) => {
+    const price = getOption(line.sku)?.option.price;
+    return total + (price == null ? 0 : subscribeUnitPrice(price) * line.quantity);
+  }, 0);
   const value = useMemo<CartContextValue>(
     () => ({
       bag,
+      subscriptions: subs,
       count,
       subtotal,
       eligible,
@@ -158,13 +215,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       gateOpen,
       setGateOpen,
       requestAdd,
+      requestSubscribe,
       setQuantity,
+      setSubscriptionQuantity,
       remove,
+      removeSubscription,
       clear,
       confirmEligibility,
       resetEligibility,
     }),
-    [bag, cartOpen, clear, confirmEligibility, count, eligible, gateOpen, remove, requestAdd, resetEligibility, setQuantity, subtotal],
+    [bag, cartOpen, clear, confirmEligibility, count, eligible, gateOpen, remove, removeSubscription, requestAdd, requestSubscribe, resetEligibility, setQuantity, setSubscriptionQuantity, subs, subtotal],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

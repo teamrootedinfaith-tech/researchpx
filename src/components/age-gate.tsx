@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 const STORAGE_KEY = "rpx.ageUntil";
 const COOKIE = "rpx_age_ok";
@@ -33,17 +35,27 @@ function remember() {
   document.cookie = `${COOKIE}=${until}; Max-Age=${THIRTY_DAYS / 1000}; Path=/; SameSite=Lax`;
 }
 
+function legalPath(pathname: string) {
+  return pathname.startsWith("/terms") || pathname.startsWith("/privacy") || pathname.startsWith("/research-policy");
+}
+
 export function AgeGate() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [age, setAge] = useState(false);
   const [research, setResearch] = useState(false);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const ready = age && research;
+  const legal = legalPath(pathname);
 
   useEffect(() => {
-    if (!readUntil()) setOpen(true);
-  }, []);
+    if (legal) {
+      setOpen(false);
+      return;
+    }
+    setOpen(!readUntil());
+  }, [legal]);
 
   useEffect(() => {
     if (!open) return;
@@ -90,57 +102,50 @@ export function AgeGate() {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-[#10241f]/55 backdrop-blur-sm" />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="relative w-full max-w-md rounded-2xl bg-[#14342f] px-5 py-6 text-white shadow-xl sm:px-7 sm:py-8"
-      >
-        <p className="text-center text-2xl font-semibold tracking-[-0.06em]">
-          Research<span className="text-[#8fbfa4]">PX</span>
-        </p>
-        <h2 id={titleId} className="mt-4 text-center text-3xl tracking-tight">
-          Before you enter
-        </h2>
-        <p className="mt-3 text-center text-sm leading-relaxed text-white/85">
-          This catalog is for researchers 21 and older. Products are for lawful laboratory research use only. Confirm both statements to continue.
-        </p>
-        <div className="mt-5 grid gap-1 rounded-xl border border-white/25 px-3 py-1">
-          <label className="flex min-h-12 cursor-pointer items-start gap-3 py-2 text-sm leading-snug">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 shrink-0 accent-[#8fbfa4]"
-              checked={age}
-              onChange={(event) => setAge(event.target.checked)}
-            />
-            <span>I confirm I am at least 21 years of age.</span>
-          </label>
-          <label className="flex min-h-12 cursor-pointer items-start gap-3 py-2 text-sm leading-snug">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 shrink-0 accent-[#8fbfa4]"
-              checked={research}
-              onChange={(event) => setResearch(event.target.checked)}
-            />
-            <span>I confirm I am a researcher and that products on this site are for research use only, not for human or veterinary use.</span>
-          </label>
-        </div>
-        <div className="mt-5 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-[80] grid min-h-dvh min-w-0 grid-cols-1 overflow-x-hidden overflow-y-auto bg-[#0b1614] lg:h-dvh lg:grid-cols-2 lg:overflow-hidden"
+    >
+      <div className="flex min-w-0 flex-col justify-between px-5 py-6 text-white sm:px-10 sm:py-10 lg:overflow-y-auto lg:px-14 lg:py-12">
+        <div className="mx-auto w-full max-w-[34rem]">
+          <p className="text-[1.35rem] font-[750] tracking-[-0.05em]">
+            Research<span className="text-[#438362]">PX</span>
+          </p>
+          <h2 id={titleId} className="mt-8 text-[2.65rem] leading-[0.9] font-[750] tracking-[-0.055em] text-balance sm:mt-12 sm:text-6xl lg:text-[4.4rem]">
+            Researcher
+            <br />
+            verification<span className="text-[#438362]">.</span>
+          </h2>
+          <p className="mt-4 max-w-[36rem] text-sm leading-relaxed text-[#c5d0cb] sm:mt-6 sm:text-[0.95rem]">
+            ResearchPX supplies research compounds strictly for in-vitro laboratory research — not for human or veterinary consumption. By entering you confirm you are at least 21 and agree to our{" "}
+            <Link href="/terms/" className="text-white underline underline-offset-4">
+              Terms
+            </Link>
+            ,{" "}
+            <Link href="/research-policy/" className="text-white underline underline-offset-4">
+              Research Use Only Policy
+            </Link>
+            , and{" "}
+            <Link href="/privacy/" className="text-white underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <div className="mt-5 grid gap-2.5 sm:mt-8">
+            <CheckCard checked={age} onChange={setAge}>
+              I am at least <strong className="font-semibold text-white">21 years of age.</strong>
+            </CheckCard>
+            <CheckCard checked={research} onChange={setResearch}>
+              I confirm I am a <strong className="font-semibold text-white">qualified researcher</strong> purchasing for{" "}
+              <strong className="font-semibold text-white">in vitro / laboratory research</strong> only — not for human or veterinary use.
+            </CheckCard>
+          </div>
           <button
             type="button"
-            className="h-12 rounded-lg border border-white/70 bg-transparent px-3 text-base font-medium"
-            onClick={() => {
-              window.location.assign("https://www.google.com");
-            }}
-          >
-            I do not qualify
-          </button>
-          <button
-            type="button"
-            className="h-12 rounded-lg bg-white px-3 text-base font-semibold text-[#14342f] disabled:cursor-not-allowed disabled:bg-white/35 disabled:text-white/70"
+            className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-base font-semibold text-[#0b1614] transition hover:bg-[#f3f6f4] disabled:cursor-not-allowed disabled:bg-white/35 disabled:text-[#0b1614]/45 sm:mt-6 sm:w-auto sm:min-w-56"
             disabled={!ready}
             onClick={() => {
               if (!ready) return;
@@ -148,25 +153,60 @@ export function AgeGate() {
               setOpen(false);
             }}
           >
-            Enter site
+            Enter ResearchPX →
           </button>
+          <p className="mt-4 max-w-[34rem] text-xs leading-relaxed text-[#9aaba4]">
+            By proceeding you affirm the statements above are true. Products are not for human or veterinary use, not for use in diagnostic procedures, and have not been evaluated by the U.S. Food and Drug Administration.
+          </p>
+          <p className="mt-5 text-sm text-[#c5d0cb]">
+            Not a researcher?{" "}
+            <a href="https://www.google.com" className="underline underline-offset-4">
+              Exit
+            </a>
+          </p>
         </div>
-        <p className="mt-4 text-center text-xs leading-relaxed text-white/75">
-          By entering you agree to our{" "}
-          <Link href="/terms/" className="underline underline-offset-4">
-            Terms & Conditions
-          </Link>
-          {", "}
-          <Link href="/privacy/" className="underline underline-offset-4">
-            Privacy Policy
-          </Link>
-          {", and "}
-          <Link href="/research-policy/" className="underline underline-offset-4">
-            Research Use Only Policy
-          </Link>
-          .
-        </p>
+      </div>
+      <div className="relative aspect-[3/4] w-full min-w-0 bg-[#10211c] lg:aspect-auto lg:h-full lg:min-h-dvh">
+        <Image
+          src="/images/welcome-gate-vials.jpg"
+          alt="A gloved hand holding ResearchPX BPC-157 10 mg and GHK-Cu 50 mg vials."
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover object-center"
+        />
       </div>
     </div>
+  );
+}
+
+function CheckCard({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label
+      className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-snug text-[#d5dfdb] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#438362] sm:px-4 sm:py-3.5 ${
+        checked ? "border-[#438362] bg-[#438362]/12" : "border-[#ffffff14] hover:border-[#43836240] hover:bg-white/[0.03]"
+      }`}
+    >
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="sr-only" />
+      <span
+        aria-hidden="true"
+        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border ${checked ? "border-[#438362] bg-[#438362]" : "border-white/35 bg-transparent"}`}
+      >
+        {checked && (
+          <svg viewBox="0 0 16 16" className="size-3.5 text-white">
+            <path d="M3.2 8.2 6.4 11.4 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
+      <span className="min-w-0">{children}</span>
+    </label>
   );
 }

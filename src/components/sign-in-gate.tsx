@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignInGate({ next = "/checkout/" }: { next?: string }) {
+export function SignInGate({ next = "/checkout/", note }: { next?: string; note?: string }) {
   const [mode, setMode] = useState<"phone" | "email" | "password">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -42,7 +42,7 @@ export function SignInGate({ next = "/checkout/" }: { next?: string }) {
         <p className="font-mono text-xs tracking-[0.16em] text-[#8fbfa4]">ACCOUNT REQUIRED</p>
         <h1 className="mt-3 text-4xl text-balance text-white">Sign in to check out.</h1>
         <p className="mt-4 leading-relaxed">
-          Orders, COAs, and history stay on the account.
+          {note ?? "Orders, COAs, and history stay on the account."}
         </p>
         <ul className="mt-6 grid gap-2 text-sm">
           <li>Track the order and its COA</li>

@@ -11,12 +11,13 @@ import { BottleImage } from "@/components/bottle-image";
 import { KitThumb, PackVisual } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
+import { cadences, canSubscribe, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export function ProductView({ product }: { product: Product }) {
-  const { requestAdd } = useCart();
+  const { requestAdd, requestSubscribe } = useCart();
   const search = useSyncExternalStore(subscribeToLocation, locationSearch, locationSearchServer);
   const requested = new URLSearchParams(search).get("sku");
   const options = sellableOptions(product);
@@ -153,11 +154,8 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          {lotReports[0]?.file && (
-            <a href={lotReports[0].file} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-              Lot {lotReports[0].lot}
-              {lotReports[0].purity ? ` · HPLC ${lotReports[0].purity}% as printed` : ""}
-            </a>
+          {option.price != null && canSubscribe(option.sku) && (
+            <SubscribeCard listPrice={option.price} onSubscribe={(cadence) => requestSubscribe(option.sku, cadence)} />
           )}
 
           {countTiers.length > 0 && vialPhoto && (
@@ -343,6 +341,52 @@ export function ProductView({ product }: { product: Product }) {
       </div>
       )}
     </article>
+  );
+}
+
+function SubscribeCard({ listPrice, onSubscribe }: { listPrice: number; onSubscribe: (cadence: Cadence) => void }) {
+  const [cadence, setCadence] = useState<Cadence>("month");
+  const price = subscribeUnitPrice(listPrice);
+  return (
+    <section className="mt-4 min-w-0 rounded-xl border border-[#c5dccb] bg-white p-3">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-[#184a3c]">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
+            <path fill="none" stroke="currentColor" strokeWidth="1.7" d="M20 12a8 8 0 0 1-13.5 5.8L4 16M4 12a8 8 0 0 1 13.5-5.8L20 8" />
+            <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M4 20v-4h4M20 4v4h-4" />
+          </svg>
+          Subscribe & Save 10%
+        </p>
+        <div className="text-right">
+          <p className="text-[0.65rem] tracking-[0.14em] text-[#4d6558]">PER DELIVERY</p>
+          <p className="mt-0.5">
+            <span className="text-sm text-[#4d6558] line-through">{moneyExact(listPrice)}</span>
+            <span className="ml-2 font-semibold tabular-nums">{moneyExact(price)}</span>
+          </p>
+        </div>
+      </div>
+      <p className="mt-1 text-sm text-[#4d6558]">Auto-delivered · Skip, pause or cancel anytime</p>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Delivery cadence">
+        {cadences.map((item) => {
+          const current = item.id === cadence;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={current}
+              onClick={() => setCadence(item.id)}
+              className={`h-10 rounded-full border px-3 text-sm font-semibold ${current ? "border-[#184a3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#c5dccb] bg-white text-[#14342f]"}`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+      <Button type="button" className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => onSubscribe(cadence)}>
+        Subscribe · {moneyExact(price)}
+      </Button>
+      <p className="mt-2 text-xs leading-relaxed text-[#4d6558]">Sign-in required at checkout for subscriptions. Manage anytime from Account → Subscriptions.</p>
+    </section>
   );
 }
 

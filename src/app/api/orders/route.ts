@@ -4,6 +4,7 @@ import { researchPurposes } from "@/lib/commerce";
 import { prisma } from "@/lib/db";
 import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
+import { cadenceMonths, type Cadence } from "@/lib/subscribe";
 
 function orderNumber() {
   const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as
     | {
-        lines?: { sku: string; quantity: number }[];
+        lines?: { sku: string; quantity: number; cadence?: Cadence | null }[];
         shippingMethod?: string;
         promoCode?: string;
         paymentMethod?: PaymentChoice;
@@ -69,7 +70,15 @@ export async function POST(request: Request) {
   });
   if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: 400 });
 
-  if (paymentMethod === "card" && !getCardProcessor()) {
+  const subscriptionLines = quote.lines.filter((line) => line.cadence);
+  if (subscriptionLines.length && !user) {
+    return NextResponse.json({ error: "Sign in to check out with a subscription." }, { status: 401 });
+  }
+  if (subscriptionLines.length && paymentMethod !== "card") {
+    return NextResponse.json({ error: "Recurring subscriptions require card payment via Stripe." }, { status: 400 });
+  }
+
+  if (paymentMethod === "card" && !subscriptionLines.length && !getCardProcessor()) {
     return NextResponse.json(
       { error: "Card payments need Stripe test keys. Bank transfer and crypto can still be placed as pending." },
       { status: 503 },
@@ -101,6 +110,7 @@ export async function POST(request: Request) {
       shippingCents: cents(quote.shipping),
       paymentMethod,
       paymentDiscountCents: cents(quote.paymentDiscount),
+      subscribeCents: cents(quote.subscribeSavings),
       totalCents: cents(quote.total),
       lines: {
         create: quote.lines.map((line) => ({
@@ -110,13 +120,57 @@ export async function POST(request: Request) {
           pack: line.pack,
           quantity: line.quantity,
           unitCents: cents(line.unitPrice),
+          cadence: line.cadence ?? "",
         })),
       },
     },
     include: { lines: true },
   });
 
-  if (paymentMethod === "card") {
+  if (subscriptionLines.length && user) {
+    const processor = getCardProcessor();
+    const grouped = new Map<string, typeof subscriptionLines>();
+    for (const line of subscriptionLines) {
+      const key = line.cadence ?? "month";
+      grouped.set(key, [...(grouped.get(key) ?? []), line]);
+    }
+    for (const [cadence, lines] of grouped) {
+      let stripeSubscriptionId: string | null = null;
+      if (processor) {
+        const created = await processor.createSubscription({
+          orderNumber: order.number,
+          email: order.email,
+          cadence: cadence as Cadence,
+          items: lines.map((line) => ({
+            sku: line.sku,
+            name: `${line.name} ${line.size}`,
+            quantity: line.quantity,
+            unitAmountCents: cents(line.unitPrice),
+          })),
+        });
+        stripeSubscriptionId = created.subscriptionId;
+      }
+      const months = cadenceMonths(cadence as Cadence);
+      const nextDelivery = new Date();
+      nextDelivery.setMonth(nextDelivery.getMonth() + months);
+      await prisma.subscription.createMany({
+        data: lines.map((line) => ({
+          userId: user.id,
+          sku: line.sku,
+          name: line.name,
+          size: line.size,
+          pack: line.pack,
+          quantity: line.quantity,
+          cadence,
+          unitCents: cents(line.unitPrice),
+          stripeSubscriptionId,
+          nextDeliveryAt: nextDelivery,
+        })),
+      });
+    }
+  }
+
+  if (paymentMethod === "card" && getCardProcessor()) {
     const processor = getCardProcessor();
     if (!processor) return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
     const payment = await processor.createPayment({
@@ -139,7 +193,12 @@ export async function POST(request: Request) {
   return NextResponse.json({
     orderNumber: order.number,
     status: order.status,
-    instructions: manualPaymentInstructions(paymentMethod),
+    instructions:
+      subscriptionLines.length && !getCardProcessor()
+        ? "The subscription is saved on the account. Card billing starts when Stripe keys are connected. The first delivery stays pending until then."
+        : paymentMethod === "card"
+          ? "Card payment is confirmed in Stripe."
+          : manualPaymentInstructions(paymentMethod),
     total: quote.total,
     paymentDiscount: quote.paymentDiscount,
   });

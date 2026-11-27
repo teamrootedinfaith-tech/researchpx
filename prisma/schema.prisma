@@ -15,9 +15,10 @@ model User {
   name         String?
   googleSub    String?     @unique
   createdAt    DateTime    @default(now())
-  orders       Order[]
-  sessions     Session[]
-  phoneCodes   PhoneCode[]
+  orders        Order[]
+  sessions      Session[]
+  phoneCodes    PhoneCode[]
+  subscriptions Subscription[]
 }
 
 model Session {
@@ -63,6 +64,7 @@ model Order {
   shippingCents        Int
   paymentMethod        String
   paymentDiscountCents Int
+  subscribeCents       Int         @default(0)
   totalCents           Int
   stripePaymentIntentId String?
   createdAt            DateTime    @default(now())
@@ -85,4 +87,22 @@ model OrderLine {
   pack      String
   quantity  Int
   unitCents Int
+  cadence   String @default("")
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sku                  String
+  name                 String
+  size                 String
+  pack                 String
+  quantity             Int
+  cadence              String
+  unitCents            Int
+  status               String    @default("active")
+  stripeSubscriptionId String?
+  nextDeliveryAt       DateTime?
+  createdAt            DateTime  @default(now())
 }

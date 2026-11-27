@@ -2,12 +2,14 @@
 
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
+import { SignInGate } from "@/components/sign-in-gate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold, researchPurposes, shippingMethods } from "@/lib/commerce";
 import { quoteCart, type PaymentChoice } from "@/lib/quote";
+import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
@@ -25,7 +27,7 @@ type Placed = {
 const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
 
 export function CheckoutForm() {
-  const { bag, setQuantity, clear, subtotal } = useCart();
+  const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
   const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);
   const [email, setEmail] = useState("");
@@ -77,13 +79,17 @@ export function CheckoutForm() {
   }, []);
 
   const lines = useMemo(
-    () =>
-      Object.entries(bag).map(([sku, quantity]) => ({
-        sku,
-        quantity,
-      })),
-    [bag],
+    () => [
+      ...Object.entries(bag).map(([sku, quantity]) => ({ sku, quantity, cadence: null })),
+      ...subscriptions.map((line) => ({ sku: line.sku, quantity: line.quantity, cadence: line.cadence })),
+    ],
+    [bag, subscriptions],
   );
+  const hasSubscription = subscriptions.length > 0;
+
+  useEffect(() => {
+    if (hasSubscription) setPaymentMethod("card");
+  }, [hasSubscription]);
 
   const quote = useMemo(
     () =>
@@ -97,6 +103,37 @@ export function CheckoutForm() {
   );
 
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
+
+  if (hasSubscription && !account) {
+    return (
+      <div className="mx-auto grid w-full min-w-0 max-w-[720px] gap-6 px-4 py-8">
+        <div>
+          <h1 className="text-4xl">Checkout</h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#14342f]">
+            Subscriptions require an account to manage deliveries. One-time orders can still check out as a guest.
+          </p>
+        </div>
+        {quote.ok && (
+          <ul className="grid gap-3 rounded-xl border bg-white p-4 text-sm">
+            {quote.lines.map((line) => (
+              <li key={`${line.sku}-${line.cadence ?? "once"}`} className="flex justify-between gap-3">
+                <span>
+                  {line.name}
+                  <span className="block text-[#4d6558]">
+                    {line.size} · {line.pack} × {line.quantity}
+                    {line.cadence ? ` · ${cadenceLabel(line.cadence)} · Save 10%` : ""}
+                  </span>
+                </span>
+                <span className="tabular-nums">{moneyExact(line.unitPrice * line.quantity)}</span>
+              </li>
+            ))}
+            {quote.subscribeSavings > 0 && <li className="flex justify-between border-t pt-3"><span>Subscribe & Save 10%</span><span>−{moneyExact(quote.subscribeSavings)}</span></li>}
+          </ul>
+        )}
+        <SignInGate next="/checkout/" note="Subscriptions require an account so you can skip, pause, or cancel deliveries." />
+      </div>
+    );
+  }
 
   if (placed) {
     return (
@@ -245,14 +282,17 @@ export function CheckoutForm() {
               onSelect={() => setPaymentMethod("bank")}
               title="Bank transfer"
               detail="ACH or wire. The order stays pending until the transfer is confirmed."
+              disabled={hasSubscription}
             />
             <PayOption
               checked={paymentMethod === "crypto"}
               onSelect={() => setPaymentMethod("crypto")}
               title="Crypto"
               detail="The order stays pending until the payment is confirmed."
+              disabled={hasSubscription}
             />
           </div>
+          {hasSubscription && <p className="mt-3 text-sm text-[#4d6558]">Recurring subscriptions require card payment via Stripe.</p>}
           <label className="mt-5 flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
             <span>
@@ -351,11 +391,12 @@ export function CheckoutForm() {
                 const saved = match ? packSavings(match.product, match.option) : null;
                 const savedTotal = saved == null ? null : saved * line.quantity;
                 return (
-                  <li key={line.sku} className="flex justify-between gap-3 text-sm">
+                  <li key={`${line.sku}-${line.cadence ?? "once"}`} className="flex justify-between gap-3 text-sm">
                     <span>
                       {line.name}
                       <span className="block text-[#4d6558]">
                         {line.size} · {line.pack} × {line.quantity}
+                        {line.cadence ? ` · ${cadenceLabel(line.cadence)} · Save 10%` : ""}
                         {savedTotal ? ` · Save ${moneyExact(savedTotal)} vs single vials` : ""}
                       </span>
                     </span>
@@ -366,6 +407,7 @@ export function CheckoutForm() {
             </ul>
             <div className="mt-4 grid gap-2 border-t pt-4 text-sm">
               <Row label="Merchandise" value={moneyExact(quote.merchandise)} />
+              {quote.subscribeSavings > 0 && <Row label="Subscribe & Save 10%" value={`−${moneyExact(quote.subscribeSavings)}`} />}
               {quote.promo > 0 && <Row label={`Promo ${quote.promoCode}`} value={`−${moneyExact(quote.promo)}`} />}
               {quote.paymentDiscount > 0 && (
                 <Row label="8% off applied" value={`−${moneyExact(quote.paymentDiscount)}`} />
@@ -472,15 +514,17 @@ function PayOption({
   onSelect,
   title,
   detail,
+  disabled = false,
 }: {
   checked: boolean;
   onSelect: () => void;
   title: string;
   detail: string;
+  disabled?: boolean;
 }) {
   return (
-    <label className={`flex cursor-pointer gap-3 rounded-lg border bg-white px-3 py-3 ${checked ? "border-[#14342f]" : ""}`}>
-      <input type="radio" name="payment" className="mt-1" checked={checked} onChange={onSelect} />
+    <label className={`flex gap-3 rounded-lg border bg-white px-3 py-3 ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${checked ? "border-[#14342f]" : ""}`}>
+      <input type="radio" name="payment" className="mt-1" checked={checked} disabled={disabled} onChange={onSelect} />
       <span>
         <span className="font-medium">{title}</span>
         <span className="mt-1 block text-sm text-[#4d6558]">{detail}</span>
