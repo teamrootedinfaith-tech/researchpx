@@ -31,6 +31,13 @@ type Order = {
   lines: Line[];
 };
 
+function planName(tier: MembershipTier, cycle: string) {
+  if (tier === "none") return "No plan";
+  const name = tier === "vip" ? "VIP" : tier === "founder" ? "Founder" : "Member";
+  if (!cycle || tier === "member") return name;
+  return `${name} ${cycle === "annual" ? "Annual" : "Monthly"}`;
+}
+
 async function choosePlan(
   choice: "member" | "vip" | "founder" | "cancel",
   cycle: "monthly" | "annual",
@@ -141,7 +148,7 @@ export function AccountView() {
       </Button>
       <h2 id="membership" className="mt-10 text-2xl">Membership & Points</h2>
       <div className="mt-4 rounded-xl border bg-white p-4">
-        <p className="font-medium capitalize">{tier === "none" ? "No plan" : tier}{cycle ? ` · ${cycle}` : ""}</p>
+        <p className="font-medium">{planName(tier, cycle)}</p>
         <p className="mt-1 text-sm text-[#4d6558]">{points} points</p>
         {tier !== "none" && (
           <ul className="mt-3 grid gap-1 text-sm">
@@ -152,12 +159,12 @@ export function AccountView() {
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           {(["member", "vip", "founder"] as const).map((choice) => (
-            <Button key={choice} type="button" variant="outline" className="h-10 capitalize" onClick={() => choosePlan(choice, choice === "member" ? "monthly" : "monthly", setTier, setCycle, setMembershipNote)}>
-              {choice === "member" ? "Member · Free" : `${choice} monthly`}
+            <Button key={choice} type="button" variant="outline" className="h-10" onClick={() => choosePlan(choice, "monthly", setTier, setCycle, setMembershipNote)}>
+              {choice === "member" ? "Member · Free" : choice === "vip" ? "VIP Monthly" : "Founder Monthly"}
             </Button>
           ))}
-          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote)}>VIP annual</Button>
-          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote)}>Founder annual</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote)}>VIP Annual</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote)}>Founder Annual</Button>
           {tier !== "none" && (
             <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("cancel", "monthly", setTier, setCycle, setMembershipNote)}>Cancel plan</Button>
           )}

@@ -34,6 +34,8 @@ export function ProductView({ product }: { product: Product }) {
   const sizes = [...new Set(options.map((item) => item.size))];
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [showSticky, setShowSticky] = useState(false);
+  const [subscribe, setSubscribe] = useState(false);
+  const [cadence, setCadence] = useState<Cadence>("month");
   const atcRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
   const count = vialCount(option.pack);
@@ -154,10 +156,6 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          {option.price != null && canSubscribe(option.sku) && (
-            <SubscribeCard listPrice={option.price} onSubscribe={(cadence) => requestSubscribe(option.sku, cadence)} />
-          )}
-
           {countTiers.length > 0 && vialPhoto && (
             <div className="mt-4">
               <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">MORE VIALS — TAP TO ADD</p>
@@ -198,14 +196,56 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
+          {option.price != null && canSubscribe(option.sku) && (
+            <div className="mt-3 min-w-0 rounded-[10px] border-2 border-dashed border-[#184a3c] p-3">
+              <label className="flex min-w-0 cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={subscribe}
+                  onChange={(event) => setSubscribe(event.target.checked)}
+                  className="mt-0.5 size-5 shrink-0 accent-[#184a3c]"
+                />
+                <span className="min-w-0">
+                  <span className="block font-semibold text-[#14342f]">Subscribe & Save 10%</span>
+                  <span className="mt-0.5 block text-sm text-[#4d6558]">Zero Commitment, Cancel Anytime</span>
+                </span>
+              </label>
+              {subscribe && (
+                <div className="mt-3 grid gap-2 pl-8">
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Delivery cadence">
+                    {cadences.map((item) => {
+                      const current = item.id === cadence;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={current}
+                          onClick={() => setCadence(item.id)}
+                          className={`h-10 rounded-full border px-3 text-sm font-semibold ${current ? "border-[#184a3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#c5dccb] bg-white text-[#14342f]"}`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#4d6558]">Sign-in required at checkout for subscriptions. Manage anytime from Account → Subscriptions.</p>
+                </div>
+              )}
+            </div>
+          )}
+
           <div ref={atcRef} className="mt-4 grid gap-2">
             {option.price == null ? (
               <Button className="h-14 w-full text-base" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
                 Ask for price
               </Button>
             ) : (
-              <Button type="button" className="h-14 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(option.sku, 1)}>
-                Add to cart {moneyExact(option.price)}
+              <Button
+                type="button"
+                className="h-14 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
+                onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
+              >
+                {subscribe && canSubscribe(option.sku) ? `Subscribe · ${moneyExact(subscribeUnitPrice(option.price))}` : `Add to cart ${moneyExact(option.price)}`}
               </Button>
             )}
           </div>
@@ -316,7 +356,9 @@ export function ProductView({ product }: { product: Product }) {
             <p className="truncate text-xs text-[#4d6558]">
               {option.size} · {option.pack}
             </p>
-            <p className="font-semibold tabular-nums">{option.price == null ? "Price to be confirmed" : moneyExact(option.price)}</p>
+            <p className="font-semibold tabular-nums">
+              {option.price == null ? "Price to be confirmed" : moneyExact(subscribe && canSubscribe(option.sku) ? subscribeUnitPrice(option.price) : option.price)}
+            </p>
           </div>
           {option.price == null ? (
             <Button
@@ -333,60 +375,18 @@ export function ProductView({ product }: { product: Product }) {
               Ask for price
             </Button>
           ) : (
-            <Button type="button" className="h-12 flex-1" onClick={() => requestAdd(option.sku, 1)}>
-              Add to cart
+            <Button
+              type="button"
+              className="h-12 flex-1"
+              onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
+            >
+              {subscribe && canSubscribe(option.sku) ? "Subscribe" : "Add to cart"}
             </Button>
           )}
         </div>
       </div>
       )}
     </article>
-  );
-}
-
-function SubscribeCard({ listPrice, onSubscribe }: { listPrice: number; onSubscribe: (cadence: Cadence) => void }) {
-  const [cadence, setCadence] = useState<Cadence>("month");
-  const price = subscribeUnitPrice(listPrice);
-  return (
-    <section className="mt-4 min-w-0 rounded-xl border border-[#c5dccb] bg-white p-3">
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-[#184a3c]">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-            <path fill="none" stroke="currentColor" strokeWidth="1.7" d="M20 12a8 8 0 0 1-13.5 5.8L4 16M4 12a8 8 0 0 1 13.5-5.8L20 8" />
-            <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M4 20v-4h4M20 4v4h-4" />
-          </svg>
-          Subscribe & Save 10%
-        </p>
-        <div className="text-right">
-          <p className="text-[0.65rem] tracking-[0.14em] text-[#4d6558]">PER DELIVERY</p>
-          <p className="mt-0.5">
-            <span className="text-sm text-[#4d6558] line-through">{moneyExact(listPrice)}</span>
-            <span className="ml-2 font-semibold tabular-nums">{moneyExact(price)}</span>
-          </p>
-        </div>
-      </div>
-      <p className="mt-1 text-sm text-[#4d6558]">Auto-delivered · Skip, pause or cancel anytime</p>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Delivery cadence">
-        {cadences.map((item) => {
-          const current = item.id === cadence;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={current}
-              onClick={() => setCadence(item.id)}
-              className={`h-10 rounded-full border px-3 text-sm font-semibold ${current ? "border-[#184a3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#c5dccb] bg-white text-[#14342f]"}`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-      <Button type="button" className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => onSubscribe(cadence)}>
-        Subscribe · {moneyExact(price)}
-      </Button>
-      <p className="mt-2 text-xs leading-relaxed text-[#4d6558]">Sign-in required at checkout for subscriptions. Manage anytime from Account → Subscriptions.</p>
-    </section>
   );
 }
 
