@@ -277,7 +277,6 @@ export function ProductView({ product }: { product: Product }) {
           )}
 
           <p className="mt-4 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
-          {diluent && <DiluentCard productName={product.name} diluent={diluent} />}
         </div>
       </div>
 
@@ -303,6 +302,8 @@ export function ProductView({ product }: { product: Product }) {
       </details>
 
       <ProductDossier product={product} option={option} />
+
+      {diluent && <DiluentCard productName={product.name} diluent={diluent} />}
 
       {related.length > 0 && (
         <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
@@ -361,7 +362,7 @@ function DiluentCard({ productName, diluent }: { productName: string; diluent: P
   if (!chosen || chosen.price == null) return null;
 
   return (
-    <aside className="mt-4 min-w-0 rounded-2xl border border-[#d8ded5] bg-white p-4">
+    <aside className="mt-8 min-w-0 rounded-2xl border border-[#d8ded5] bg-white p-4">
       <div className="flex min-w-0 items-start gap-3">
         <img
           src={chosen.image.includes("/images/w720/") ? chosen.image : chosen.image.replace("/images/", "/images/w720/")}
