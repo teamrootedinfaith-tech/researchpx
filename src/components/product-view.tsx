@@ -240,6 +240,7 @@ export function ProductView({ product }: { product: Product }) {
                   )}
                 </div>
               </div>
+              <p className="mt-2 text-sm leading-snug text-[#3e574c]">Same lot, one shipment, lower handling—case pricing passed directly to your lab.</p>
               <Button
                 type="button"
                 className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
