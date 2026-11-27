@@ -32,14 +32,10 @@ export function PackVisual({ src, alt, count }: { src: string; alt: string; coun
     );
   }
   return (
-    <div className="relative aspect-square w-full">
-      <Vial src={src} alt="" className="absolute bottom-0 left-0 h-[78%] w-[58%] object-contain object-center" />
-      <Vial
-        src={src}
-        alt={alt}
-        className="absolute bottom-0 left-1/2 z-10 h-[86%] w-[62%] -translate-x-1/2 object-contain object-center"
-      />
-      <Vial src={src} alt="" className="absolute right-0 bottom-0 h-[78%] w-[58%] object-contain object-center" />
+    <div className="grid aspect-square w-full grid-cols-3 items-center">
+      <Vial src={src} alt="" className="h-full w-full object-contain object-center" />
+      <Vial src={src} alt="" className="h-full w-full object-contain object-center" />
+      <Vial src={src} alt={alt} className="h-full w-full object-contain object-center" />
     </div>
   );
 }

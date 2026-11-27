@@ -32,7 +32,6 @@ export function ProductView({ product }: { product: Product }) {
     options[0];
   const sizes = [...new Set(options.map((item) => item.size))];
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
-  const [quantity, setQuantity] = useState(1);
   const [showSticky, setShowSticky] = useState(false);
   const atcRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -61,7 +60,6 @@ export function ProductView({ product }: { product: Product }) {
   }
 
   function choose(nextSku: string) {
-    setQuantity(1);
     replaceSearch((params) => {
       params.set("sku", nextSku);
     });
@@ -208,16 +206,9 @@ export function ProductView({ product }: { product: Product }) {
                 Ask for price
               </Button>
             ) : (
-              <>
-                <div className="flex h-12 w-fit items-center rounded-[6px] border border-[#cad3ca] bg-white">
-                  <button type="button" className="h-12 w-12 text-lg" aria-label="Decrease quantity" disabled={quantity === 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
-                  <output className="min-w-6 text-center tabular-nums" aria-live="polite">{quantity}</output>
-                  <button type="button" className="h-12 w-12 text-lg" aria-label="Increase quantity" disabled={quantity === 99} onClick={() => setQuantity((value) => Math.min(99, value + 1))}>+</button>
-                </div>
-                <Button type="button" className="h-14 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(option.sku, quantity)}>
-                  Add to cart {moneyExact(quantity * option.price)}
-                </Button>
-              </>
+              <Button type="button" className="h-14 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(option.sku, 1)}>
+                Add to cart {moneyExact(option.price)}
+              </Button>
             )}
           </div>
           {box && box.price != null && vialPhoto && (
@@ -344,7 +335,7 @@ export function ProductView({ product }: { product: Product }) {
               Ask for price
             </Button>
           ) : (
-            <Button type="button" className="h-12 flex-1" onClick={() => requestAdd(option.sku, quantity)}>
+            <Button type="button" className="h-12 flex-1" onClick={() => requestAdd(option.sku, 1)}>
               Add to cart
             </Button>
           )}
