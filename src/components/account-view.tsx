@@ -3,6 +3,7 @@
 import { SignInGate } from "@/components/sign-in-gate";
 import { Button } from "@/components/ui/button";
 import { moneyExact } from "@/lib/catalog";
+import { isMembershipTier, membershipPerks, type MembershipTier } from "@/lib/membership";
 import { cadenceLabel, isCadence } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -30,6 +31,38 @@ type Order = {
   lines: Line[];
 };
 
+async function choosePlan(
+  choice: "member" | "vip" | "founder" | "cancel",
+  cycle: "monthly" | "annual",
+  setTier: (value: MembershipTier) => void,
+  setCycle: (value: string) => void,
+  setNote: (value: string) => void,
+) {
+  const response = await fetch("/api/membership/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(choice === "cancel" ? { action: "cancel" } : { tier: choice, cycle }),
+  });
+  const data = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    billing?: string;
+    membership?: { membershipTier: string; membershipCycle: string };
+  };
+  if (!response.ok || !data.membership || !isMembershipTier(data.membership.membershipTier)) {
+    setNote(data.error || "The plan could not be saved.");
+    return;
+  }
+  setTier(data.membership.membershipTier);
+  setCycle(data.membership.membershipCycle);
+  setNote(
+    data.billing === "pending_keys"
+      ? "Your plan is saved. Card billing starts when Stripe price IDs are connected."
+      : data.billing === "cancelled"
+        ? "Plan cancelled. Nothing further will be billed."
+        : "Plan saved.",
+  );
+}
+
 async function updateSubscription(id: string, action: string, setSubscriptions: (value: Subscription[]) => void) {
   const response = await fetch("/api/subscriptions/", {
     method: "POST",
@@ -47,6 +80,10 @@ export function AccountView() {
   const [label, setLabel] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [tier, setTier] = useState<MembershipTier>("none");
+  const [cycle, setCycle] = useState("");
+  const [points, setPoints] = useState(0);
+  const [membershipNote, setMembershipNote] = useState("");
 
   useEffect(() => {
     fetch("/api/auth/me/")
@@ -67,6 +104,15 @@ export function AccountView() {
         const subsResponse = await fetch("/api/subscriptions/");
         const subsData = (await subsResponse.json()) as { subscriptions?: Subscription[] };
         setSubscriptions(subsData.subscriptions ?? []);
+        const membershipResponse = await fetch("/api/membership/");
+        const membershipData = (await membershipResponse.json()) as {
+          membership?: { membershipTier: string; membershipCycle: string; pointsBalance: number } | null;
+        };
+        if (membershipData.membership && isMembershipTier(membershipData.membership.membershipTier)) {
+          setTier(membershipData.membership.membershipTier);
+          setCycle(membershipData.membership.membershipCycle);
+          setPoints(membershipData.membership.pointsBalance);
+        }
         setState("ready");
       })
       .catch(() => setState("signed-out"));
@@ -93,6 +139,31 @@ export function AccountView() {
       >
         Sign out
       </Button>
+      <h2 id="membership" className="mt-10 text-2xl">Membership & Points</h2>
+      <div className="mt-4 rounded-xl border bg-white p-4">
+        <p className="font-medium capitalize">{tier === "none" ? "No plan" : tier}{cycle ? ` · ${cycle}` : ""}</p>
+        <p className="mt-1 text-sm text-[#4d6558]">{points} points</p>
+        {tier !== "none" && (
+          <ul className="mt-3 grid gap-1 text-sm">
+            {membershipPerks[tier].filter((perk) => perk.included).map((perk) => (
+              <li key={perk.label}>✓ {perk.label}</li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(["member", "vip", "founder"] as const).map((choice) => (
+            <Button key={choice} type="button" variant="outline" className="h-10 capitalize" onClick={() => choosePlan(choice, choice === "member" ? "monthly" : "monthly", setTier, setCycle, setMembershipNote)}>
+              {choice === "member" ? "Member · Free" : `${choice} monthly`}
+            </Button>
+          ))}
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote)}>VIP annual</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote)}>Founder annual</Button>
+          {tier !== "none" && (
+            <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("cancel", "monthly", setTier, setCycle, setMembershipNote)}>Cancel plan</Button>
+          )}
+        </div>
+        {membershipNote && <p className="mt-3 text-sm text-[#4d6558]">{membershipNote}</p>}
+      </div>
       <h2 id="subscriptions" className="mt-10 text-2xl">Subscriptions</h2>
       {subscriptions.length === 0 ? (
         <p className="mt-4 text-[#4d6558]">No active subscriptions yet.</p>

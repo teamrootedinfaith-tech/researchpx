@@ -91,6 +91,44 @@ export function getCardProcessor(): CardProcessor | null {
   };
 }
 
+/**
+ * Paid tiers bill through Stripe Price IDs once Rob adds them:
+ * STRIPE_PRICE_VIP_MONTHLY, STRIPE_PRICE_VIP_ANNUAL,
+ * STRIPE_PRICE_FOUNDER_MONTHLY, STRIPE_PRICE_FOUNDER_ANNUAL.
+ * Until those exist, the plan is saved on the account and nothing is charged.
+ */
+export function membershipPriceId(tier: "vip" | "founder", cycle: "monthly" | "annual") {
+  const key = `STRIPE_PRICE_${tier.toUpperCase()}_${cycle.toUpperCase()}`;
+  const value = process.env[key]?.trim();
+  return value || null;
+}
+
+export async function startMembershipBilling(input: {
+  email: string;
+  tier: "vip" | "founder";
+  cycle: "monthly" | "annual";
+  userId: string;
+}) {
+  const priceId = membershipPriceId(input.tier, input.cycle);
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key || !process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || !priceId) {
+    return { ready: false as const };
+  }
+  const stripe = new Stripe(key);
+  const customer = await stripe.customers.create({
+    email: input.email,
+    metadata: { userId: input.userId, membershipTier: input.tier },
+  });
+  const subscription = await stripe.subscriptions.create({
+    customer: customer.id,
+    items: [{ price: priceId }],
+    payment_behavior: "default_incomplete",
+    payment_settings: { save_default_payment_method: "on_subscription" },
+    metadata: { userId: input.userId, membershipTier: input.tier, cycle: input.cycle },
+  });
+  return { ready: true as const, subscriptionId: subscription.id };
+}
+
 export function manualPaymentInstructions(method: "bank" | "crypto") {
   if (method === "bank") {
     const text = process.env.BANK_INSTRUCTIONS?.trim();

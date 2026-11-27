@@ -7,6 +7,7 @@ import {
   shippingQuote,
   toCents,
 } from "@/lib/commerce";
+import { memberDiscountEligible, membershipRate, pointsMultiplier, type MembershipTier } from "@/lib/membership";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 
 export type PaymentChoice = "card" | "bank" | "crypto";
@@ -16,6 +17,7 @@ export function quoteCart(input: {
   shippingMethod: string;
   promoCode: string;
   paymentMethod: PaymentChoice;
+  membershipTier?: MembershipTier;
 }) {
   const priced = [];
   for (const line of input.lines) {
@@ -34,7 +36,6 @@ export function quoteCart(input: {
       return { ok: false as const, error: `${match.product.name} ${match.option.size} is not available on Subscribe & Save.` };
     }
     const listPrice = match.option.price;
-    const unitPrice = cadence ? subscribeUnitPrice(listPrice) : listPrice;
     priced.push({
       sku: line.sku,
       name: match.product.name,
@@ -42,34 +43,62 @@ export function quoteCart(input: {
       pack: match.option.pack,
       quantity: line.quantity,
       listPrice,
-      unitPrice,
+      unitPrice: listPrice,
       cadence,
+      memberEligible: memberDiscountEligible(line.sku),
     });
   }
   if (!priced.length) return { ok: false as const, error: "Your cart is empty." };
 
+  const tier = input.membershipTier ?? "none";
   const merchandise = roundMoney(priced.reduce((sum, line) => sum + line.listPrice * line.quantity, 0));
-  const subscribeSavings = roundMoney(priced.reduce((sum, line) => sum + (line.listPrice - line.unitPrice) * line.quantity, 0));
-  const afterSubscribe = roundMoney(merchandise - subscribeSavings);
+  const subscribeAmount = roundMoney(
+    priced.reduce((sum, line) => sum + (line.cadence ? (line.listPrice - subscribeUnitPrice(line.listPrice)) * line.quantity : 0), 0),
+  );
+  const memberRate = membershipRate(tier);
+  const membershipAmount = roundMoney(
+    priced.reduce((sum, line) => sum + (line.memberEligible ? line.listPrice * line.quantity * memberRate : 0), 0),
+  );
+  const bankAmount = input.paymentMethod === "card" ? 0 : roundMoney(merchandise * manualPaymentDiscount);
+  const candidates = [
+    subscribeAmount > 0 ? { kind: "subscribe" as const, rate: 0.1, amount: subscribeAmount } : null,
+    membershipAmount > 0 ? { kind: "membership" as const, rate: memberRate, amount: membershipAmount } : null,
+    bankAmount > 0 ? { kind: "bank" as const, rate: manualPaymentDiscount, amount: bankAmount } : null,
+  ].filter((item) => item != null);
+  candidates.sort((left, right) => right.rate - left.rate || right.amount - left.amount);
+  const winner = candidates[0]?.kind ?? "none";
+
+  for (const line of priced) {
+    if (winner === "subscribe" && line.cadence) line.unitPrice = subscribeUnitPrice(line.listPrice);
+    if (winner === "membership" && line.memberEligible) line.unitPrice = roundMoney(line.listPrice * (1 - memberRate));
+  }
+  const subscribeSavings = winner === "subscribe" ? subscribeAmount : 0;
+  const membershipSavings = winner === "membership" ? membershipAmount : 0;
+  const charged = roundMoney(priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0));
   const code = input.promoCode.trim().toUpperCase();
   const promoRate = code ? promoCodes[code] : undefined;
   if (code && promoRate == null) return { ok: false as const, error: "That promo code is not valid." };
-  const promo = roundMoney(afterSubscribe * (promoRate ?? 0));
-  const afterPromo = roundMoney(afterSubscribe - promo);
-  const shipping = shippingQuote(afterPromo, input.shippingMethod);
-  const paymentDiscount =
-    input.paymentMethod === "card" ? 0 : roundMoney(afterPromo * manualPaymentDiscount);
-  const total = roundMoney(afterPromo - paymentDiscount + shipping.price);
+  const promo = roundMoney(charged * (promoRate ?? 0));
+  const afterPromo = roundMoney(charged - promo);
+  const paymentDiscount = winner === "bank" ? roundMoney(afterPromo * manualPaymentDiscount) : 0;
+  const shippingQuoteResult = shippingQuote(afterPromo, input.shippingMethod);
+  const founderShipsFree = tier === "founder" && shippingQuoteResult.method.id === "two-day";
+  const shippingPrice = founderShipsFree ? 0 : shippingQuoteResult.price;
+  const total = roundMoney(afterPromo - paymentDiscount + shippingPrice);
+  const pointsEstimate = Math.floor((afterPromo - paymentDiscount) * pointsMultiplier(tier));
 
   return {
     ok: true as const,
     lines: priced,
     merchandise,
     subscribeSavings,
+    membershipSavings,
+    appliedDiscount: winner,
+    pointsEstimate,
     promoCode: promoRate ? code : "",
     promo,
-    shippingMethod: shipping.method.id,
-    shipping: shipping.price,
+    shippingMethod: shippingQuoteResult.method.id,
+    shipping: shippingPrice,
     paymentDiscount,
     total,
     freeShippingThreshold,

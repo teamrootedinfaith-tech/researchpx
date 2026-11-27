@@ -9,12 +9,21 @@ import { Label } from "@/components/ui/label";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold, researchPurposes, shippingMethods } from "@/lib/commerce";
 import { quoteCart, type PaymentChoice } from "@/lib/quote";
+import { isMembershipTier } from "@/lib/membership";
 import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
 
-type Account = { id: string; email: string | null; phone: string | null; name: string | null };
+type Account = {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+  membershipTier?: string;
+  membershipCycle?: string;
+  pointsBalance?: number;
+};
 
 type Placed = {
   orderNumber: string;
@@ -98,8 +107,9 @@ export function CheckoutForm() {
         shippingMethod,
         promoCode,
         paymentMethod,
+        membershipTier: isMembershipTier(account?.membershipTier) ? account.membershipTier : "none",
       }),
-    [lines, paymentMethod, promoCode, shippingMethod],
+    [account?.membershipTier, lines, paymentMethod, promoCode, shippingMethod],
   );
 
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
@@ -408,6 +418,9 @@ export function CheckoutForm() {
             <div className="mt-4 grid gap-2 border-t pt-4 text-sm">
               <Row label="Merchandise" value={moneyExact(quote.merchandise)} />
               {quote.subscribeSavings > 0 && <Row label="Subscribe & Save 10%" value={`−${moneyExact(quote.subscribeSavings)}`} />}
+              {quote.membershipSavings > 0 && <Row label="Membership" value={`−${moneyExact(quote.membershipSavings)}`} />}
+              {quote.pointsEstimate > 0 && <Row label="Estimated points" value={String(quote.pointsEstimate)} />}
+              <p className="text-xs leading-relaxed text-[#4d6558]">Discounts do not stack; the highest eligible discount applies automatically.</p>
               {quote.promo > 0 && <Row label={`Promo ${quote.promoCode}`} value={`−${moneyExact(quote.promo)}`} />}
               {quote.paymentDiscount > 0 && (
                 <Row label="8% off applied" value={`−${moneyExact(quote.paymentDiscount)}`} />
@@ -453,7 +466,13 @@ export function CheckoutForm() {
               setError("");
               return;
             }
-            const trial = quoteCart({ lines, shippingMethod, promoCode: next, paymentMethod });
+            const trial = quoteCart({
+              lines,
+              shippingMethod,
+              promoCode: next,
+              paymentMethod,
+              membershipTier: isMembershipTier(account?.membershipTier) ? account.membershipTier : "none",
+            });
             if (!trial.ok) {
               setError(trial.error);
               return;

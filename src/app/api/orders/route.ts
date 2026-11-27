@@ -4,6 +4,7 @@ import { researchPurposes } from "@/lib/commerce";
 import { prisma } from "@/lib/db";
 import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
+import { isMembershipTier } from "@/lib/membership";
 import { cadenceMonths, type Cadence } from "@/lib/subscribe";
 
 function orderNumber() {
@@ -62,11 +63,13 @@ export async function POST(request: Request) {
     if (!body[field]?.trim()) return NextResponse.json({ error: "Complete the contact and shipping fields." }, { status: 400 });
   }
 
+  const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
   const quote = quoteCart({
     lines: body.lines ?? [],
     shippingMethod: body.shippingMethod ?? "ground",
     promoCode: body.promoCode ?? "",
     paymentMethod,
+    membershipTier,
   });
   if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: 400 });
 
@@ -111,6 +114,8 @@ export async function POST(request: Request) {
       paymentMethod,
       paymentDiscountCents: cents(quote.paymentDiscount),
       subscribeCents: cents(quote.subscribeSavings),
+      membershipCents: cents(quote.membershipSavings),
+      pointsEarned: quote.pointsEstimate,
       totalCents: cents(quote.total),
       lines: {
         create: quote.lines.map((line) => ({
@@ -126,6 +131,13 @@ export async function POST(request: Request) {
     },
     include: { lines: true },
   });
+
+  if (user && quote.pointsEstimate > 0) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { pointsBalance: { increment: quote.pointsEstimate } },
+    });
+  }
 
   if (subscriptionLines.length && user) {
     const processor = getCardProcessor();

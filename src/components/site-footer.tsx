@@ -18,6 +18,9 @@ export function SiteFooter() {
           <Link href="/catalog/" className="hover:underline">
             Catalog
           </Link>
+          <Link href="/membership/" className="hover:underline">
+            Membership
+          </Link>
           <Link href="/documents/" className="hover:underline">
             COA library
           </Link>

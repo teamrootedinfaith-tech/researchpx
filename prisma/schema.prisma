@@ -13,8 +13,11 @@ model User {
   phone        String?     @unique
   passwordHash String?
   name         String?
-  googleSub    String?     @unique
-  createdAt    DateTime    @default(now())
+  googleSub        String?  @unique
+  membershipTier   String   @default("none")
+  membershipCycle  String   @default("")
+  pointsBalance    Int      @default(0)
+  createdAt        DateTime @default(now())
   orders        Order[]
   sessions      Session[]
   phoneCodes    PhoneCode[]
@@ -65,6 +68,8 @@ model Order {
   paymentMethod        String
   paymentDiscountCents Int
   subscribeCents       Int         @default(0)
+  membershipCents      Int         @default(0)
+  pointsEarned         Int         @default(0)
   totalCents           Int
   stripePaymentIntentId String?
   createdAt            DateTime    @default(now())
