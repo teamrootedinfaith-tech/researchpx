@@ -5,7 +5,7 @@ import { moneyExact } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Shipping",
-  description: "ResearchPX shipping options: 2-Day Shipping, standard tracked, and free tracked shipping at $200.",
+  description: "Free Express 2-Day Shipping on orders $200+. Standard tracked and Express 2-Day Shipping rates below that. Founder members ship Express 2-Day free on every order.",
   alternates: { canonical: "/shipping/" },
 };
 
@@ -18,18 +18,20 @@ export default function ShippingPage() {
       <p className="font-mono text-xs tracking-[0.16em] text-[#48745e]">SHIPPING</p>
       <h1 className="mt-2 text-5xl font-[750] tracking-[-0.05em]">Shipping</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        Two paid choices, plus free tracked shipping once merchandise reaches {moneyExact(freeShippingThreshold)}.
+        Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+. Founder members get Free Express 2-Day Shipping on every order, with no minimum.
       </p>
 
       <section className="mt-8 grid gap-3">
         <article className="rounded-[9px] border bg-white p-5">
           <h2 className="text-2xl font-[750] tracking-[-0.04em]">{twoDay?.label}</h2>
-          <p className="mt-2 text-[#3e574c]">{twoDay ? moneyExact(twoDay.price) : ""} · {twoDay?.detail}</p>
+          <p className="mt-2 text-[#3e574c]">
+            {twoDay ? moneyExact(twoDay.price) : ""} under {moneyExact(freeShippingThreshold)}. Free on orders {moneyExact(freeShippingThreshold)}+ and on every Founder order. Checkout selects this option when it is free. {twoDay?.detail}
+          </p>
         </article>
         <article className="rounded-[9px] border bg-white p-5">
           <h2 className="text-2xl font-[750] tracking-[-0.04em]">{ground?.label}</h2>
           <p className="mt-2 text-[#3e574c]">
-            {ground ? moneyExact(ground.price) : ""} under {moneyExact(freeShippingThreshold)}. Free tracked shipping at {moneyExact(freeShippingThreshold)} or more. {ground?.detail}
+            {ground ? moneyExact(ground.price) : ""} under {moneyExact(freeShippingThreshold)}. Also free whenever Express 2-Day Shipping is free, so slower shipping is not charged. {ground?.detail}
           </p>
         </article>
       </section>

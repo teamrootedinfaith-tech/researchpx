@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { moneyExact } from "@/lib/catalog";
+import { freeShippingThreshold } from "@/lib/commerce";
 
 export const metadata: Metadata = {
   title: "Terms and conditions",
@@ -20,6 +22,13 @@ export default function TermsPage() {
         </p>
         <p>No dosing, preparation, or administration guidance is provided. No reviews are published.</p>
         <p>Orders require an account. Payment is chosen at checkout.</p>
+        <p>
+          Free Express 2-Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more. Founder members receive Free Express 2-Day Shipping on every order. Other shipping charges are the amounts shown at checkout. See the{" "}
+          <Link href="/shipping/" className="underline underline-offset-4">
+            shipping page
+          </Link>
+          .
+        </p>
         <p>
           The{" "}
           <Link href="/research-policy/" className="underline underline-offset-4">

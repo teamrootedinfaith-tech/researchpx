@@ -7,17 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
-import { Check } from "lucide-react";
 import Link from "next/link";
-
-function moneyRemaining(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(roundMoney(amount));
-}
 
 function ShippingGoal({ subtotal, empty }: { subtotal: number; empty: boolean }) {
   const active = !empty && subtotal > 0;
@@ -25,16 +15,15 @@ function ShippingGoal({ subtotal, empty }: { subtotal: number; empty: boolean })
   const ratio = unlocked ? 1 : active ? Math.min(1, subtotal / freeShippingThreshold) : 0;
   const remaining = roundMoney(Math.max(0, freeShippingThreshold - subtotal));
   const message = !active
-    ? `Free standard shipping on orders ${moneyExact(freeShippingThreshold)}+`
+    ? `Free Express 2-Day Shipping on orders ${moneyExact(freeShippingThreshold)}+`
     : unlocked
-      ? "Free standard shipping unlocked"
-      : `Add ${moneyRemaining(remaining)} more for free standard shipping`;
+      ? "✓ Free Express 2-Day Shipping unlocked"
+      : `Add ${moneyExact(remaining)} more for Free Express 2-Day Shipping`;
 
   return (
     <div className="shrink-0 border-b border-[#d7e6dc] bg-[#f3f7f4] px-4 py-2" data-testid="shipping-goal">
-      <p className={`flex min-h-5 items-center gap-1.5 text-[13px] leading-none font-medium ${active ? "text-[#184a3c]" : "text-[#5d7368]"}`}>
-        {unlocked && <Check className="size-3.5 shrink-0 text-[#438362]" aria-hidden="true" />}
-        <span>{message}</span>
+      <p className={`text-[13px] leading-snug font-medium ${active ? "text-[#184a3c]" : "text-[#5d7368]"}`}>
+        {message}
       </p>
       <div
         className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#184a3c]/12"

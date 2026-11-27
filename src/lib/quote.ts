@@ -3,6 +3,7 @@ import {
   freeShippingThreshold,
   manualPaymentDiscount,
   promoCodes,
+  qualifiesForFreeExpress,
   roundMoney,
   shippingQuote,
   toCents,
@@ -81,9 +82,10 @@ export function quoteCart(input: {
   const promo = roundMoney(charged * (promoRate ?? 0));
   const afterPromo = roundMoney(charged - promo);
   const paymentDiscount = winner === "bank" ? roundMoney(afterPromo * manualPaymentDiscount) : 0;
-  const shippingQuoteResult = shippingQuote(afterPromo, input.shippingMethod);
-  const founderShipsFree = tier === "founder" && shippingQuoteResult.method.id === "two-day";
-  const shippingPrice = founderShipsFree ? 0 : shippingQuoteResult.price;
+  const founder = tier === "founder";
+  const freeExpress = qualifiesForFreeExpress(afterPromo, founder);
+  const shippingQuoteResult = shippingQuote(afterPromo, input.shippingMethod, { founder });
+  const shippingPrice = shippingQuoteResult.price;
   const total = roundMoney(afterPromo - paymentDiscount + shippingPrice);
   const pointsEstimate = Math.floor((afterPromo - paymentDiscount) * pointsMultiplier(tier));
 
@@ -102,6 +104,7 @@ export function quoteCart(input: {
     paymentDiscount,
     total,
     freeShippingThreshold,
+    freeExpress,
     amountTowardFreeShipping: afterPromo,
   };
 }

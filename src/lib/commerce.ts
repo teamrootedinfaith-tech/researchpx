@@ -5,14 +5,14 @@ export const freeShippingThreshold = 200;
 export const shippingMethods = [
   {
     id: "two-day",
-    label: "2-Day Shipping",
-    detail: "Tracked. Primary paid option.",
+    label: "Express 2-Day Shipping",
+    detail: "Tracked.",
     price: 24.95,
   },
   {
     id: "ground",
     label: "Standard tracked",
-    detail: "Tracked ground. Free on merchandise of $200 or more.",
+    detail: "Tracked ground.",
     price: 9.95,
   },
 ] as const;
@@ -48,10 +48,15 @@ export const rewardsHook = {
   pointsPerDollar: 1,
 };
 
-export function shippingQuote(merchandiseAfterPromo: number, methodId: string) {
+/** Orders at the threshold, and every Founder order, ship free on both methods. */
+export function qualifiesForFreeExpress(merchandiseAfterPromo: number, founder = false) {
+  return founder || merchandiseAfterPromo >= freeShippingThreshold;
+}
+
+export function shippingQuote(merchandiseAfterPromo: number, methodId: string, options?: { founder?: boolean }) {
   const method = shippingMethods.find((item) => item.id === methodId) ?? shippingMethods[0];
-  const freeGround = method.id === "ground" && merchandiseAfterPromo >= freeShippingThreshold;
-  return { method, price: freeGround ? 0 : method.price };
+  const freeExpress = qualifiesForFreeExpress(merchandiseAfterPromo, options?.founder === true);
+  return { method, price: freeExpress ? 0 : method.price, freeExpress };
 }
 
 export function roundMoney(amount: number) {

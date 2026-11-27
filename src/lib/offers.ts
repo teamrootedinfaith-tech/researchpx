@@ -250,6 +250,6 @@ export function drawerUpsells(skusInCart: Iterable<string>, limit = 4): DrawerUp
 
 export function shippingHint(_bag: Bag, subtotal: number) {
   const gap = roundMoney(freeShippingThreshold - subtotal);
-  if (gap <= 0) return "This cart qualifies for free tracked shipping.";
-  return `Add ${moneyExact(gap)} more for free tracked shipping.`;
+  if (gap <= 0) return "This cart qualifies for Free Express 2-Day Shipping.";
+  return `Add ${moneyExact(gap)} more for Free Express 2-Day Shipping.`;
 }

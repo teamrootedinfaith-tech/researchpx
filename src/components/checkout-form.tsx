@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
-import { freeShippingThreshold, researchPurposes, shippingMethods } from "@/lib/commerce";
+import { freeShippingThreshold, researchPurposes, shippingMethods, shippingQuote } from "@/lib/commerce";
 import { quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
 
 type Account = {
@@ -100,6 +100,8 @@ export function CheckoutForm() {
     if (hasSubscription) setPaymentMethod("card");
   }, [hasSubscription]);
 
+  const membershipTier = isMembershipTier(account?.membershipTier) ? account.membershipTier : "none";
+  const founder = membershipTier === "founder";
   const quote = useMemo(
     () =>
       quoteCart({
@@ -107,10 +109,16 @@ export function CheckoutForm() {
         shippingMethod,
         promoCode,
         paymentMethod,
-        membershipTier: isMembershipTier(account?.membershipTier) ? account.membershipTier : "none",
+        membershipTier,
       }),
-    [account?.membershipTier, lines, paymentMethod, promoCode, shippingMethod],
+    [lines, membershipTier, paymentMethod, promoCode, shippingMethod],
   );
+  const freeExpress = quote.ok && quote.freeExpress;
+  const wasFreeExpress = useRef(false);
+  useEffect(() => {
+    if (freeExpress && !wasFreeExpress.current) setShippingMethod("two-day");
+    wasFreeExpress.current = freeExpress;
+  }, [freeExpress]);
 
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
 
@@ -434,26 +442,36 @@ export function CheckoutForm() {
           </>
         )}
 
-        <fieldset className="mt-5 grid gap-2">
+        <fieldset className="mt-5 grid gap-2" data-testid="shipping-options">
           <legend className="text-sm font-medium">Shipping method</legend>
-          <p className="text-xs text-[#4d6558]">
-            Free tracked shipping at {moneyExact(freeShippingThreshold)} of merchandise. 2-Day Shipping stays available as a paid option.
+          <p className="text-xs leading-relaxed text-[#4d6558]">
+            {freeExpress
+              ? "Free Express 2-Day Shipping is selected. Standard tracked is also free on this order."
+              : `Free Express 2-Day Shipping on orders ${moneyExact(freeShippingThreshold)}+. Under that, standard tracked is ${moneyExact(shippingMethods.find((method) => method.id === "ground")?.price ?? 0)} and Express 2-Day Shipping is ${moneyExact(shippingMethods.find((method) => method.id === "two-day")?.price ?? 0)}. Founder members get Free Express 2-Day Shipping on every order.`}
           </p>
-          {shippingMethods.map((method) => (
-            <label key={method.id} className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm">
-              <input
-                type="radio"
-                name="shipping"
-                className="mt-1"
-                checked={shippingMethod === method.id}
-                onChange={() => setShippingMethod(method.id)}
-              />
-              <span>
-                {method.label}
-                <span className="block text-xs text-[#4d6558]">{method.detail}</span>
-              </span>
-            </label>
-          ))}
+          {shippingMethods.map((method) => {
+            const merchandise = quote.ok ? quote.amountTowardFreeShipping : subtotal;
+            const price = shippingQuote(merchandise, method.id, { founder }).price;
+            return (
+              <label key={method.id} className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm">
+                <input
+                  type="radio"
+                  name="shipping"
+                  value={method.id}
+                  className="mt-1"
+                  checked={shippingMethod === method.id}
+                  onChange={() => setShippingMethod(method.id)}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span>{method.label}</span>
+                    <span className="shrink-0 font-medium tabular-nums">{price === 0 ? "Free ($0)" : moneyExact(price)}</span>
+                  </span>
+                  <span className="block text-xs text-[#4d6558]">{method.detail}</span>
+                </span>
+              </label>
+            );
+          })}
         </fieldset>
 
         <form
@@ -471,7 +489,7 @@ export function CheckoutForm() {
               shippingMethod,
               promoCode: next,
               paymentMethod,
-              membershipTier: isMembershipTier(account?.membershipTier) ? account.membershipTier : "none",
+              membershipTier,
             });
             if (!trial.ok) {
               setError(trial.error);

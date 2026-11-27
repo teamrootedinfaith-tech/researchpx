@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
   const quote = quoteCart({
     lines: body.lines ?? [],
-    shippingMethod: body.shippingMethod ?? "ground",
+    shippingMethod: body.shippingMethod ?? "two-day",
     promoCode: body.promoCode ?? "",
     paymentMethod,
     membershipTier,

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { moneyExact } from "@/lib/catalog";
+import { freeShippingThreshold } from "@/lib/commerce";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -17,7 +19,11 @@ export default function PrivacyPage() {
           ResearchPX is a laboratory-research catalog. Materials are for research use only, not for human or veterinary use. You must be 21 or older to enter and to order.
         </p>
         <p>
-          Checkout collects the contact and shipping details you type: name, email, phone if you add one, organization, and address. That information is used to place the order and to show it on the account when you are signed in. Guest checkout stores the order with those details and does not require an account.
+          Checkout collects the contact and shipping details you type: name, email, phone if you add one, organization, and address. That information is used to place the order and to show it on the account when you are signed in. Guest checkout stores the order with those details and does not require an account. The shipping amount stored on the order is the checkout charge: standard tracked or Express 2-Day Shipping. Free Express 2-Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and on every Founder order. See the{" "}
+          <Link href="/shipping/" className="underline underline-offset-4">
+            shipping page
+          </Link>
+          .
         </p>
         <p>
           An optional account stores an email or phone number and a password hash or a sign-in code so you can see your orders. Signing in is not required to buy.

@@ -32,7 +32,7 @@ export const membershipPerks = {
   member: [
     { label: "2.5× points per $1", included: true },
     { label: "Member discount on every order", included: false },
-    { label: "Free 2-day shipping", included: false },
+    { label: "Free Express 2-Day Shipping on every order", included: false },
     { label: "Early access + member drops", included: false },
     { label: "Priority fulfillment (ships first)", included: false },
   ],
@@ -41,14 +41,14 @@ export const membershipPerks = {
     { label: "7.5% off every order", included: true },
     { label: "Early access + member drops", included: true },
     { label: "Priority fulfillment (ships first)", included: true },
-    { label: "Free 2-day shipping", included: false },
+    { label: "Free Express 2-Day Shipping on every order", included: false },
   ],
   founder: [
     { label: "10× points per $1", included: true },
     { label: "10% off every order", included: true },
-    { label: "Free 2-day shipping", included: true },
+    { label: "Free Express 2-Day Shipping on every order", included: true },
     { label: "Early access + member drops", included: true },
-    { label: "Priority fulfillment + Express shipping", included: true },
+    { label: "Priority fulfillment (ships first)", included: true },
     { label: "+2,500 bonus points / month", included: true },
   ],
 } as const;

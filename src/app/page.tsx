@@ -3,7 +3,12 @@ import { certificates } from "@/data/certificates";
 import { FeaturedGrid } from "@/components/featured-grid";
 import { RestockForm } from "@/components/restock-form";
 import { catalog } from "@/data/catalog";
+import { moneyExact } from "@/lib/catalog";
+import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import Link from "next/link";
+
+const expressShipping = shippingMethods.find((method) => method.id === "two-day");
+const standardShipping = shippingMethods.find((method) => method.id === "ground");
 
 const vials = [
   { src: "/images/hero/BPC-157_10mg.webp", name: "BPC-157", className: "left-[18%] z-0 h-[86%] -rotate-6 sm:left-[2%]", float: "home-float-slow" },
@@ -100,7 +105,7 @@ const faqs = [
   },
   {
     q: "What about shipping?",
-    a: "2-Day Shipping is the paid option. Standard tracked is $9.95, and it is free once merchandise reaches $200. When a tracking number exists, use the carrier on the confirmation.",
+    a: `Express 2-Day Shipping is ${moneyExact(expressShipping?.price ?? 0)} and standard tracked is ${moneyExact(standardShipping?.price ?? 0)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and checkout selects it. Founder members get Free Express 2-Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
     shipping: true,
   },
   {

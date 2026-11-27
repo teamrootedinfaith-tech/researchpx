@@ -10,6 +10,7 @@ import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
 import { KitThumb, PackVisual } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
+import { freeShippingThreshold } from "@/lib/commerce";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadences, canSubscribe, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
@@ -304,6 +305,12 @@ export function ProductView({ product }: { product: Product }) {
               Discreet packs
             </li>
           </ul>
+          <p className="mt-3 text-sm leading-snug text-[#3e574c]">
+            Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+.{" "}
+            <Link href="/shipping/" className="underline underline-offset-4">
+              Shipping details
+            </Link>
+          </p>
           {lotFile ? (
             <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
               <a href={lotFile} className="inline-flex min-h-11 items-center underline underline-offset-4">

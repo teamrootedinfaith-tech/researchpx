@@ -4,7 +4,8 @@ import type { Product } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
 import { baseSku } from "@/lib/packs";
 import { citationHref, factsFor, type Citation } from "@/data/facts";
-import { componentNote, composition, materialForm } from "@/lib/catalog";
+import { componentNote, composition, materialForm, moneyExact } from "@/lib/catalog";
+import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { CertificateCard } from "@/components/certificate-card";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
@@ -266,7 +267,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               },
               {
                 q: "Where are shipping and return terms?",
-                a: "Rates, handling time, and the return window are not published. The shipping page lists what is already defined and what the owner still has to confirm.",
+                a: `Express 2-Day Shipping is ${moneyExact(shippingMethods.find((method) => method.id === "two-day")?.price ?? 0)} and standard tracked is ${moneyExact(shippingMethods.find((method) => method.id === "ground")?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and on every Founder order. Handling time and the return window are not published.`,
               },
             ].map((item) => (
               <details key={item.q} className="group py-1">

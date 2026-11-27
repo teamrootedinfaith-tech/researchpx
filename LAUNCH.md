@@ -110,7 +110,7 @@ Cards go through the adapter in `src/lib/payments.ts` (`getCardProcessor`). Stri
 
 `LAB10` is a sample promo for 10% off merchandise. Replace or remove it in `src/lib/commerce.ts`.
 
-Free shipping at $250, tracked ground at $9.95, and expedited at $24.95 are provisional. Tax is not calculated. Package protection and reward points are hooks in `src/lib/commerce.ts` and are not shown.
+Free Express 2-Day Shipping applies at $200 of merchandise, and on every Founder order. Below that, standard tracked is $9.95 and Express 2-Day Shipping is $24.95. When Express 2-Day is free, standard tracked is $0 as well. Tax is not calculated. Package protection and reward points are hooks in `src/lib/commerce.ts` and are not shown.
 
 The site is a Next.js server app (no static export) so auth cookies, order APIs, and the Stripe webhook can run. SQLite is for local development only.
 
