@@ -63,7 +63,7 @@ export function cartOffers(bag: Bag): CartOffer[] {
 
   function push(offer: CartOffer) {
     if (seen.has(offer.id) || !offer.options.length) return;
-    seen.add(offer.product.slug + offer.reason);
+    seen.add(offer.id);
     offers.push(offer);
   }
 

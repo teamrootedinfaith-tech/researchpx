@@ -1,11 +1,14 @@
 function Vial({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const small = src.includes("/images/w720/") ? src : src.replace("/images/", "/images/w720/");
   return (
     <img
-      src={src}
+      src={small}
       alt={alt}
       width={1080}
       height={1080}
       decoding="async"
+      loading="lazy"
+      fetchPriority="low"
       className={className}
     />
   );

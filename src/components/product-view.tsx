@@ -20,7 +20,16 @@ export function ProductView({ product }: { product: Product }) {
   const search = useSyncExternalStore(subscribeToLocation, locationSearch, locationSearchServer);
   const requested = new URLSearchParams(search).get("sku");
   const options = sellableOptions(product);
-  const option = options.find((item) => item.sku === requested) ?? options[0];
+  const requestedOption = options.find((item) => item.sku === requested);
+  const packChoices = options.filter((item) => {
+    const vials = vialCount(item.pack);
+    return item.price != null && vials >= 1 && vials <= 3;
+  });
+  const option =
+    packChoices.find((item) => item.sku === requested) ??
+    packChoices.find((item) => item.size === requestedOption?.size && vialCount(item.pack) === 1) ??
+    packChoices[0] ??
+    options[0];
   const sizes = [...new Set(options.map((item) => item.size))];
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [quantity, setQuantity] = useState(1);
@@ -190,29 +199,6 @@ export function ProductView({ product }: { product: Product }) {
                   );
                 })}
               </div>
-              {box && box.price != null && (
-                <div className={`mt-2 flex items-center gap-3 rounded-xl border bg-white p-3 ${option.sku === box.sku ? "border-2 border-[#184a3c]" : "border-[#d8ded5]"}`}>
-                  <button type="button" className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left" aria-pressed={option.sku === box.sku} onClick={() => choose(box.sku)}>
-                    <KitThumb src={vialPhoto} alt="" />
-                    <span className="min-w-0">
-                      <span className="flex flex-wrap items-center gap-2 font-semibold">
-                        Box of 10
-                        <span className="rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] tracking-wide text-white">CASE PRICE</span>
-                      </span>
-                      <span className="mt-0.5 block text-sm text-[#4d6558]">10 vials · {moneyExact(box.price / 10)} / vial</span>
-                    </span>
-                    <span className="ml-auto text-right">
-                      <span className="block text-xl font-semibold tabular-nums">{moneyExact(box.price)}</span>
-                      {tierQuote(box) && tierQuote(box)!.saved > 0 && (
-                        <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold text-white">Save {tierQuote(box)!.percent}%</span>
-                      )}
-                    </span>
-                  </button>
-                  <button type="button" className="grid size-11 shrink-0 place-items-center rounded-[6px] bg-[#184a3c] text-2xl text-white" aria-label={`Add box of 10, ${product.name} ${box.size}`} onClick={() => requestAdd(box.sku, 1)}>
-                    +
-                  </button>
-                </div>
-              )}
             </div>
           )}
 
@@ -234,6 +220,35 @@ export function ProductView({ product }: { product: Product }) {
               </>
             )}
           </div>
+          {box && box.price != null && vialPhoto && (
+            <div className="mt-3 min-w-0 rounded-xl border border-[#d8ded5] bg-[#f6f7f5] p-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <KitThumb src={vialPhoto} alt="" />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
+                    Box of 10
+                    <span className="rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] tracking-wide text-white">CASE PRICE</span>
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#4d6558]">10 vials · {moneyExact(box.price / 10)} / vial</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-xl font-semibold tabular-nums">{moneyExact(box.price)}</p>
+                  {tierQuote(box) && tierQuote(box)!.saved > 0 && (
+                    <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      Save {tierQuote(box)!.percent}%
+                    </span>
+                  )}
+                </div>
+              </div>
+              <Button
+                type="button"
+                className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
+                onClick={() => requestAdd(box.sku, 1)}
+              >
+                Add box of 10
+              </Button>
+            </div>
+          )}
           <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[0.7rem] font-semibold leading-tight text-[#14342f]">
             <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M7 3.5h7.5L19 8v12.5H7zM14 3.5V8h5M9 13.5l1.8 1.8L15 11" /></svg>
@@ -262,6 +277,7 @@ export function ProductView({ product }: { product: Product }) {
           )}
 
           <p className="mt-4 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
+          {diluent && <DiluentCard productName={product.name} diluent={diluent} />}
         </div>
       </div>
 
@@ -287,22 +303,6 @@ export function ProductView({ product }: { product: Product }) {
       </details>
 
       <ProductDossier product={product} option={option} />
-
-      {diluent && (
-        <aside className="mt-10 grid items-center gap-4 rounded-2xl border bg-white p-5 sm:grid-cols-[auto_1fr_auto]">
-          <img src={diluent.options[0].image} alt="" width={1080} height={1080} className="aspect-square size-20 bg-[#f6f7f5] object-contain object-center" />
-          <div>
-            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also listed</p>
-            <h2 className="mt-1 text-2xl">{diluent.name}</h2>
-            <p className="mt-1 text-sm text-[#4d6558]">
-              A separate laboratory diluent. It is not a reconstitution volume for {product.name}.
-            </p>
-          </div>
-          <Link href={`/products/${diluent.slug}/`} className="underline underline-offset-4">
-            View diluent
-          </Link>
-        </aside>
-      )}
 
       {related.length > 0 && (
         <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
@@ -350,5 +350,62 @@ export function ProductView({ product }: { product: Product }) {
       </div>
       )}
     </article>
+  );
+}
+
+function DiluentCard({ productName, diluent }: { productName: string; diluent: Product }) {
+  const { requestAdd } = useCart();
+  const sizes = diluent.options.filter((item) => item.price != null && vialCount(item.pack) === 1);
+  const [sku, setSku] = useState(sizes[0]?.sku ?? "");
+  const chosen = sizes.find((item) => item.sku === sku) ?? sizes[0];
+  if (!chosen || chosen.price == null) return null;
+
+  return (
+    <aside className="mt-4 min-w-0 rounded-2xl border border-[#d8ded5] bg-white p-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <img
+          src={chosen.image.includes("/images/w720/") ? chosen.image : chosen.image.replace("/images/", "/images/w720/")}
+          alt=""
+          width={1080}
+          height={1080}
+          className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center"
+          decoding="async"
+          loading="lazy"
+        />
+        <div className="min-w-0">
+          <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also listed</p>
+          <h2 className="mt-1 text-xl font-semibold">{diluent.name}</h2>
+          <p className="mt-1 text-sm text-[#4d6558]">
+            A separate laboratory diluent. It is not a reconstitution volume for {productName}.
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Bacteriostatic water size">
+        {sizes.map((item) => {
+          const current = item.sku === chosen.sku;
+          return (
+            <button
+              key={item.sku}
+              type="button"
+              aria-pressed={current}
+              onClick={() => setSku(item.sku)}
+              className={`h-11 rounded-[6px] border px-3 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
+            >
+              {item.size} · {moneyExact(item.price ?? 0)}
+            </button>
+          );
+        })}
+      </div>
+      <Button
+        type="button"
+        className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
+        onClick={() => requestAdd(chosen.sku, 1)}
+      >
+        Add to cart · {moneyExact(chosen.price)}
+      </Button>
+      <Link href={`/products/${diluent.slug}/`} className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+        View details
+      </Link>
+    </aside>
   );
 }
