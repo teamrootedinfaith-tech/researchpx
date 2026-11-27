@@ -197,38 +197,49 @@ export function ProductView({ product }: { product: Product }) {
           )}
 
           {option.price != null && canSubscribe(option.sku) && (
-            <div className="mt-3 min-w-0 rounded-[10px] border-2 border-dashed border-[#184a3c] p-3">
-              <label className="flex min-w-0 cursor-pointer items-start gap-3">
+            <div className={`mt-3 min-w-0 rounded-xl border p-3 transition-colors ${subscribe ? "border-[#14342f] bg-[#f4f8f6]" : "border-[#e4e8e4] bg-white"}`}>
+              <label className="flex min-w-0 cursor-pointer items-center gap-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#14342f]">
                 <input
                   type="checkbox"
                   checked={subscribe}
                   onChange={(event) => setSubscribe(event.target.checked)}
-                  className="mt-0.5 size-5 shrink-0 accent-[#184a3c]"
+                  className="peer sr-only"
                 />
-                <span className="min-w-0">
-                  <span className="block font-semibold text-[#14342f]">Subscribe & Save 10%</span>
-                  <span className="mt-0.5 block text-sm text-[#4d6558]">Zero Commitment, Cancel Anytime</span>
+                <span
+                  aria-hidden="true"
+                  className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border ${subscribe ? "border-[#14342f] bg-[#14342f] text-white" : "border-[#14342f] bg-white"}`}
+                >
+                  {subscribe && (
+                    <svg viewBox="0 0 16 16" className="size-3">
+                      <path d="M3.2 8.2 6.4 11.4 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-[#14342f]">Subscribe & Save 10%</span>
+                  <span className="mt-0.5 block text-xs text-[#4d6558]">Zero commitment, cancel anytime</span>
+                </span>
+                <span className="shrink-0 text-right leading-tight">
+                  <span className="block text-xs text-[#8aa094] line-through tabular-nums">{moneyExact(option.price)}</span>
+                  <span className="block text-sm font-semibold text-[#14342f] tabular-nums">{moneyExact(subscribeUnitPrice(option.price))}</span>
                 </span>
               </label>
               {subscribe && (
-                <div className="mt-3 grid gap-2 pl-8">
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Delivery cadence">
-                    {cadences.map((item) => {
-                      const current = item.id === cadence;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-pressed={current}
-                          onClick={() => setCadence(item.id)}
-                          className={`h-10 rounded-full border px-3 text-sm font-semibold ${current ? "border-[#184a3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#c5dccb] bg-white text-[#14342f]"}`}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#4d6558]">Sign-in required at checkout for subscriptions. Manage anytime from Account → Subscriptions.</p>
+                <div className="mt-2.5 grid grid-cols-3 gap-1.5" role="group" aria-label="Delivery cadence">
+                  {cadences.map((item) => {
+                    const current = item.id === cadence;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={current}
+                        onClick={() => setCadence(item.id)}
+                        className={`h-9 rounded-full border px-1 text-[11px] font-semibold whitespace-nowrap sm:text-sm ${current ? "border-[#14342f] bg-white text-[#14342f]" : "border-[#d5ddd8] bg-white/70 text-[#4d6558]"}`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
