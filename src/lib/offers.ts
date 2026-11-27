@@ -168,6 +168,86 @@ export function cartOffers(bag: Bag): CartOffer[] {
   return offers.slice(0, 4);
 }
 
+export type DrawerUpsell = {
+  sku: string;
+  name: string;
+  size: string;
+  price: number;
+  image: string;
+};
+
+/**
+ * Single-unit companions for the cart drawer.
+ * Bacteriostatic water leads, then the catalog's best-selling peptides.
+ * Hidden and unpriced listings (Kisspeptin-10, CJC-1295 No DAC) never qualify.
+ */
+const drawerUpsellOrder: Array<{ slug: string; size: string }> = [
+  { slug: "bacteriostatic-water", size: "10 mL" },
+  { slug: "ghk-cu", size: "50 mg" },
+  { slug: "bpc-157", size: "10 mg" },
+  { slug: "tb-500", size: "10 mg" },
+  { slug: "tirzepatide", size: "10 mg" },
+  { slug: "wolverine", size: "10 mg" },
+  { slug: "mots-c", size: "10 mg" },
+  { slug: "glow", size: "70 mg" },
+  { slug: "klow", size: "80 mg" },
+  { slug: "ipamorelin", size: "5 mg" },
+  { slug: "epithalon", size: "10 mg" },
+  { slug: "selank", size: "5 mg" },
+];
+
+function slugsInCart(skus: Iterable<string>) {
+  const slugs = new Set<string>();
+  for (const sku of skus) {
+    const match = getOption(sku);
+    if (match) slugs.add(match.product.slug);
+  }
+  return slugs;
+}
+
+function singleUnit(product: Product, preferredSize?: string) {
+  const singles = sellableOptions(product).filter((option) => option.price != null && vialCount(option.pack) === 1);
+  if (!singles.length) return null;
+  if (preferredSize) {
+    const preferred = singles.find((option) => option.size === preferredSize);
+    if (preferred) return preferred;
+  }
+  if (product.slug === "bacteriostatic-water") {
+    return singles.find((option) => option.size === "10 mL") ?? singles.find((option) => option.size === "3 mL") ?? null;
+  }
+  return singles[0] ?? null;
+}
+
+export function drawerUpsells(skusInCart: Iterable<string>, limit = 4): DrawerUpsell[] {
+  const present = slugsInCart(skusInCart);
+  const picks: DrawerUpsell[] = [];
+  const seen = new Set<string>();
+
+  function push(product: Product, preferredSize?: string) {
+    if (picks.length >= limit || seen.has(product.slug) || present.has(product.slug) || !isListed(product)) return;
+    const option = singleUnit(product, preferredSize);
+    if (!option || option.price == null) return;
+    seen.add(product.slug);
+    picks.push({
+      sku: option.sku,
+      name: product.name,
+      size: option.size,
+      price: option.price,
+      image: option.image,
+    });
+  }
+
+  for (const entry of drawerUpsellOrder) {
+    const product = catalog.find((item) => item.slug === entry.slug);
+    if (product) push(product, entry.size);
+  }
+  for (const product of catalog) {
+    if (picks.length >= limit) break;
+    push(product);
+  }
+  return picks;
+}
+
 export function shippingHint(_bag: Bag, subtotal: number) {
   const gap = roundMoney(freeShippingThreshold - subtotal);
   if (gap <= 0) return "This cart qualifies for free tracked shipping.";

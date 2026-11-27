@@ -1,32 +1,77 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
+import { CartUpsells } from "@/components/cart-upsells";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { CartOffers } from "@/components/cart-offers";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
-import { freeShippingThreshold } from "@/lib/commerce";
-import { shippingHint } from "@/lib/offers";
+import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
+import { Check } from "lucide-react";
 import Link from "next/link";
 
+function moneyRemaining(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(roundMoney(amount));
+}
+
+function ShippingGoal({ subtotal, empty }: { subtotal: number; empty: boolean }) {
+  const active = !empty && subtotal > 0;
+  const unlocked = active && subtotal >= freeShippingThreshold;
+  const ratio = unlocked ? 1 : active ? Math.min(1, subtotal / freeShippingThreshold) : 0;
+  const remaining = roundMoney(Math.max(0, freeShippingThreshold - subtotal));
+  const message = !active
+    ? `Free standard shipping on orders ${moneyExact(freeShippingThreshold)}+`
+    : unlocked
+      ? "Free standard shipping unlocked"
+      : `Add ${moneyRemaining(remaining)} more for free standard shipping`;
+
+  return (
+    <div className="shrink-0 border-b border-[#d7e6dc] bg-[#f3f7f4] px-4 py-2" data-testid="shipping-goal">
+      <p className={`flex min-h-5 items-center gap-1.5 text-[13px] leading-none font-medium ${active ? "text-[#184a3c]" : "text-[#5d7368]"}`}>
+        {unlocked && <Check className="size-3.5 shrink-0 text-[#438362]" aria-hidden="true" />}
+        <span>{message}</span>
+      </p>
+      <div
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#184a3c]/12"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(ratio * 100)}
+        aria-label={message}
+      >
+        <div className="h-full rounded-full bg-[#438362] transition-[width] duration-300 ease-out" style={{ width: `${ratio * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export function CartSheet() {
-  const { cartOpen, setCartOpen, bag, subscriptions, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription } = useCart();
+  const { cartOpen, setCartOpen, bag, subscriptions, count, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription } = useCart();
   const lines = Object.entries(bag);
   const empty = lines.length === 0 && subscriptions.length === 0;
+  const upsellSkus = [...lines.map(([sku]) => sku), ...subscriptions.map((line) => line.sku)];
 
   return (
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
-        <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="font-sans text-2xl tracking-tight">Your cart</SheetTitle>
-          <SheetDescription>Sign in at checkout. Orders stay on the account.</SheetDescription>
+      <SheetContent
+        side="right"
+        className="h-dvh w-full! max-w-[100vw]! gap-0 overflow-hidden p-0 sm:max-w-md! data-[side=right]:w-full! data-[side=right]:sm:max-w-md!"
+      >
+        <SheetHeader className="shrink-0 border-b px-4 py-3 pr-12">
+          <SheetTitle className="font-sans text-lg tracking-tight">Cart ({count})</SheetTitle>
+          <SheetDescription className="sr-only">Sign in at checkout. Orders stay on the account.</SheetDescription>
         </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5">
+        <ShippingGoal subtotal={subtotal} empty={empty} />
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
           {empty ? (
-            <p className="py-10 text-muted-foreground">Your cart is empty.</p>
+            <p className="px-4 py-8 text-muted-foreground">Your cart is empty.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y px-4">
               {lines.map(([sku, quantity]) => {
                 const match = getOption(sku);
                 if (!match) return null;
@@ -106,47 +151,24 @@ export function CartSheet() {
               })}
             </ul>
           )}
-          {lines.length > 0 && (
-            <CartOffers
-              bag={bag}
-              subtotal={subtotal}
-              onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
-              onSwitch={(sku, replaceSku) => {
-                setQuantity(replaceSku, 0);
-                setQuantity(sku, 1);
-              }}
-            />
-          )}
+          <CartUpsells skus={upsellSkus} onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)} />
         </div>
-        <div className="border-t px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {!empty && (
-            <div className="mb-3">
-              <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
-                <div
-                  className="h-full bg-[#14342f]"
-                  style={{ width: `${Math.min(100, (subtotal / freeShippingThreshold) * 100)}%` }}
-                />
-              </div>
-              <p className="mt-2 text-sm">{shippingHint(bag, subtotal)}</p>
-            </div>
-          )}
-          <p className="flex items-baseline justify-between text-lg">
+        <div className="shrink-0 border-t bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <p className="flex items-baseline justify-between text-base">
             <span className="font-medium">{empty ? "Your cart is empty." : "Subtotal"}</span>
             {!empty && <span className="tabular-nums">{moneyExact(subtotal)}</span>}
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {empty ? "Add a vial to start." : "Shipping is chosen at checkout."}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{empty ? "Add a vial to start." : "Shipping is chosen at checkout."}</p>
           {empty ? (
-            <Button className="mt-4 h-12 w-full" disabled>
+            <Button className="mt-3 h-12 w-full" disabled>
               Checkout
             </Button>
           ) : (
-            <Button className="mt-4 h-12 w-full" nativeButton={false} render={<Link href="/checkout/" />} onClick={() => setCartOpen(false)}>
+            <Button className="mt-3 h-12 w-full" nativeButton={false} render={<Link href="/checkout/" />} onClick={() => setCartOpen(false)}>
               Checkout
             </Button>
           )}
-          <p className="mt-3 text-center text-xs text-muted-foreground">Discreet · COA on posted lots · Tracked</p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">Discreet · COA on posted lots · Tracked</p>
         </div>
       </SheetContent>
     </Sheet>
