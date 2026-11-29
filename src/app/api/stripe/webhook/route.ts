@@ -1,28 +1,23 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
 import { withDb } from "@/lib/db-error";
-import { getCardProcessor } from "@/lib/payments";
+import { dispatchStripeEventPrisma } from "@/lib/stripe-sync";
+import { verifyStripeEvent } from "@/lib/stripe-webhook";
 
 async function webhook(request: Request) {
-  const processor = getCardProcessor();
   const signature = request.headers.get("stripe-signature");
-  if (!processor || !signature) {
+  if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
     return NextResponse.json({ error: "Stripe webhook is not configured." }, { status: 400 });
   }
   const raw = await request.text();
-  let result: { paymentIntentId: string; paid: boolean } | null = null;
+  let event;
   try {
-    result = processor.verifyWebhook(raw, signature);
-  } catch {
+    event = verifyStripeEvent(raw, signature);
+  } catch (error) {
+    console.error(error);
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
   }
-  if (result?.paid) {
-    await prisma.order.updateMany({
-      where: { stripePaymentIntentId: result.paymentIntentId },
-      data: { status: "paid" },
-    });
-  }
-  return NextResponse.json({ received: true });
+  const result = await dispatchStripeEventPrisma(event);
+  return NextResponse.json({ received: true, duplicate: result.duplicate });
 }
 
 export const POST = withDb("checkout", webhook);

@@ -42,7 +42,6 @@ async function saveMembership(request: Request) {
     return NextResponse.json({ error: "Choose Member, VIP, or Founder." }, { status: 400 });
   }
   let billing: "saved" | "pending_keys" | "stripe" = "saved";
-  let stripeSubscriptionId: string | null = null;
   if (tier !== "member") {
     const started = await startMembershipBilling({
       email: user.email || "",
@@ -50,17 +49,34 @@ async function saveMembership(request: Request) {
       cycle: cycle as MembershipCycle,
       userId: user.id,
     });
-    billing = started.ready ? "stripe" : "pending_keys";
-    stripeSubscriptionId = started.ready ? started.subscriptionId : null;
+    if (started.ready) {
+      const updated = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          stripeCustomerId: started.customerId,
+          stripeSubscriptionId: started.subscriptionId,
+          membershipStatus: "incomplete",
+        },
+      });
+      return NextResponse.json({
+        membership: payload(updated),
+        billing: "stripe",
+        stripeSubscriptionId: started.subscriptionId,
+        clientSecret: started.clientSecret,
+        publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
+      });
+    }
+    billing = "pending_keys";
   }
   const updated = await prisma.user.update({
     where: { id: user.id },
     data: {
       membershipTier: tier as MembershipTier,
       membershipCycle: tier === "member" ? "" : cycle,
+      membershipStatus: tier === "member" ? "active" : "",
     },
   });
-  return NextResponse.json({ membership: payload(updated), billing, stripeSubscriptionId });
+  return NextResponse.json({ membership: payload(updated), billing, stripeSubscriptionId: null });
 }
 
 export const GET = withDb("account", readMembership);

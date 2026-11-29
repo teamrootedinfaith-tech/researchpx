@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { membershipClientSecret, planStripeEvent, verifyStripeEvent } from "@/lib/stripe-webhook";
 
 /**
  * Card payments go through this adapter. Bank transfer and crypto are manual
@@ -83,10 +84,10 @@ export function getCardProcessor(): CardProcessor | null {
     verifyWebhook(rawBody, signature) {
       const secret = process.env.STRIPE_WEBHOOK_SECRET;
       if (!secret) return null;
-      const event = stripe.webhooks.constructEvent(rawBody, signature, secret);
-      if (event.type !== "payment_intent.succeeded") return null;
-      const intent = event.data.object as Stripe.PaymentIntent;
-      return { paymentIntentId: intent.id, paid: true };
+      const event = verifyStripeEvent(rawBody, signature, secret);
+      const plan = planStripeEvent(event);
+      if (plan.kind !== "order_paid" || !plan.paymentIntentId) return null;
+      return { paymentIntentId: plan.paymentIntentId, paid: true };
     },
   };
 }
@@ -125,8 +126,26 @@ export async function startMembershipBilling(input: {
     payment_behavior: "default_incomplete",
     payment_settings: { save_default_payment_method: "on_subscription" },
     metadata: { userId: input.userId, membershipTier: input.tier, cycle: input.cycle },
+    expand: ["latest_invoice.confirmation_secret"],
   });
-  return { ready: true as const, subscriptionId: subscription.id };
+  const clientSecret = await membershipInvoiceClientSecret(stripe, subscription.latest_invoice);
+  return { ready: true as const, subscriptionId: subscription.id, customerId: customer.id, clientSecret };
+}
+
+async function membershipInvoiceClientSecret(stripe: Stripe, invoice: Stripe.Subscription["latest_invoice"]) {
+  const inline = membershipClientSecret(invoice);
+  if (inline) return inline;
+  const invoiceId = typeof invoice === "string" ? invoice : invoice?.id;
+  if (!invoiceId) return null;
+  try {
+    const loaded = await stripe.invoices.retrieve(invoiceId, {
+      expand: ["confirmation_secret", "payments.data.payment.payment_intent"],
+    });
+    return membershipClientSecret(loaded);
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
 }
 
 export function manualPaymentInstructions(method: "bank" | "crypto") {

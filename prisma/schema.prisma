@@ -26,9 +26,12 @@ model User {
   emailOptInAt     DateTime?
   verificationSentAt DateTime?
   googleSub        String?  @unique
-  membershipTier   String   @default("none")
-  membershipCycle  String   @default("")
-  pointsBalance    Int      @default(0)
+  membershipTier       String @default("none")
+  membershipCycle      String @default("")
+  membershipStatus     String @default("")
+  stripeCustomerId     String @default("")
+  stripeSubscriptionId String @default("")
+  pointsBalance        Int    @default(0)
   createdAt        DateTime @default(now())
   orders        Order[]
   sessions      Session[]
@@ -98,7 +101,8 @@ model Order {
   termsAcceptedAt      DateTime?
   totalCents           Int
   stripePaymentIntentId String?
-  createdAt            DateTime    @default(now())
+  paymentFailureReason  String      @default("")
+  createdAt             DateTime    @default(now())
   lines                OrderLine[]
 }
 
@@ -135,7 +139,31 @@ model Subscription {
   cadence              String
   unitCents            Int
   status               String    @default("active")
+  orderNumber          String    @default("")
   stripeSubscriptionId String?
   nextDeliveryAt       DateTime?
   createdAt            DateTime  @default(now())
+
+  @@index([stripeSubscriptionId])
+  @@index([orderNumber])
+}
+
+model StripeEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model StripeInvoice {
+  id             String   @id
+  paid           Boolean
+  subscriptionId String   @default("")
+  amountPaid     Int      @default(0)
+  billingReason  String   @default("")
+  userId         String   @default("")
+  membershipTier String   @default("")
+  orderNumber    String   @default("")
+  failureReason  String   @default("")
+  pointsAwarded  Int      @default(0)
+  createdAt      DateTime @default(now())
 }

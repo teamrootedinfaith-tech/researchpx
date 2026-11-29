@@ -1,5 +1,6 @@
 "use client";
 
+import { CardPayment } from "@/components/card-payment";
 import { SignInGate } from "@/components/sign-in-gate";
 import { Button } from "@/components/ui/button";
 import { moneyExact } from "@/lib/catalog";
@@ -44,7 +45,9 @@ async function choosePlan(
   setTier: (value: MembershipTier) => void,
   setCycle: (value: string) => void,
   setNote: (value: string) => void,
+  setPayment: (value: { clientSecret: string; publishableKey: string } | null) => void,
 ) {
+  setPayment(null);
   const response = await fetch("/api/membership/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -53,6 +56,8 @@ async function choosePlan(
   const data = (await response.json().catch(() => ({}))) as {
     error?: string;
     billing?: string;
+    clientSecret?: string | null;
+    publishableKey?: string;
     membership?: { membershipTier: string; membershipCycle: string };
   };
   if (!response.ok || !data.membership || !isMembershipTier(data.membership.membershipTier)) {
@@ -61,12 +66,19 @@ async function choosePlan(
   }
   setTier(data.membership.membershipTier);
   setCycle(data.membership.membershipCycle);
+  if (data.billing === "stripe" && data.clientSecret && data.publishableKey) {
+    setPayment({ clientSecret: data.clientSecret, publishableKey: data.publishableKey });
+    setNote("Confirm the card to start this plan. It turns on when Stripe confirms the payment.");
+    return;
+  }
   setNote(
-    data.billing === "pending_keys"
-      ? "Your plan is saved. Card billing starts when Stripe price IDs are connected."
-      : data.billing === "cancelled"
-        ? "Plan cancelled. Nothing further will be billed."
-        : "Plan saved.",
+    data.billing === "stripe"
+      ? "Stripe started the subscription but did not return a payment form. The plan stays unchanged until the card is confirmed."
+      : data.billing === "pending_keys"
+        ? "Your plan is saved. Card billing starts when Stripe price IDs are connected."
+        : data.billing === "cancelled"
+          ? "Plan cancelled. Nothing further will be billed."
+          : "Plan saved.",
   );
 }
 
@@ -93,6 +105,7 @@ export function AccountView() {
   const [cycle, setCycle] = useState("");
   const [points, setPoints] = useState(0);
   const [membershipNote, setMembershipNote] = useState("");
+  const [membershipPayment, setMembershipPayment] = useState<{ clientSecret: string; publishableKey: string } | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/me/")
@@ -174,17 +187,29 @@ export function AccountView() {
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           {(["member", "vip", "founder"] as const).map((choice) => (
-            <Button key={choice} type="button" variant="outline" className="h-10" onClick={() => choosePlan(choice, "monthly", setTier, setCycle, setMembershipNote)}>
+            <Button key={choice} type="button" variant="outline" className="h-10" onClick={() => choosePlan(choice, "monthly", setTier, setCycle, setMembershipNote, setMembershipPayment)}>
               {choice === "member" ? "Member · Free" : choice === "vip" ? "VIP Monthly" : "Founder Monthly"}
             </Button>
           ))}
-          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote)}>VIP Annual</Button>
-          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote)}>Founder Annual</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote, setMembershipPayment)}>VIP Annual</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote, setMembershipPayment)}>Founder Annual</Button>
           {tier !== "none" && (
-            <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("cancel", "monthly", setTier, setCycle, setMembershipNote)}>Cancel plan</Button>
+            <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("cancel", "monthly", setTier, setCycle, setMembershipNote, setMembershipPayment)}>Cancel plan</Button>
           )}
         </div>
         {membershipNote && <p className="mt-3 text-sm text-[#4d6558]">{membershipNote}</p>}
+        {membershipPayment && (
+          <div data-testid="membership-payment">
+            <CardPayment
+              clientSecret={membershipPayment.clientSecret}
+              publishableKey={membershipPayment.publishableKey}
+              orderNumber="membership"
+              intro="Confirm the card to start this membership. Apple Pay and Google Pay show here when this browser and the Stripe account support them."
+              doneMessage="Payment submitted. The plan turns on when Stripe confirms it."
+              showWalletNote={false}
+            />
+          </div>
+        )}
       </div>
       <h2 id="subscriptions" className="mt-10 text-2xl">Subscriptions</h2>
       {subscriptions.length === 0 ? (

@@ -199,6 +199,7 @@ async function placeOrder(request: Request) {
           quantity: line.quantity,
           cadence,
           unitCents: cents(line.unitPrice),
+          orderNumber: order.number,
           stripeSubscriptionId,
           nextDeliveryAt: nextDelivery,
         })),

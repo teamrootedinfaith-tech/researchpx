@@ -9,26 +9,34 @@ export function CardPayment({
   clientSecret,
   publishableKey,
   orderNumber,
+  intro,
+  doneMessage,
+  showWalletNote = true,
 }: {
   clientSecret: string;
   publishableKey: string;
   orderNumber: string;
+  intro?: string;
+  doneMessage?: string;
+  showWalletNote?: boolean;
 }) {
   const stripePromise = useMemo(() => loadStripe(publishableKey), [publishableKey]);
   return (
-    <div className="mt-6 rounded-xl border bg-white p-5">
+    <div className="mt-6 rounded-xl border bg-white p-5" data-testid="card-payment">
       <p className="text-sm text-[#4d6558]">
-        Order {orderNumber} is waiting on the card payment. Apple Pay shows here when this browser and the Stripe account support it.
+        {intro ?? `Order ${orderNumber} is waiting on the card payment. Apple Pay shows here when this browser and the Stripe account support it.`}
       </p>
       <Elements stripe={stripePromise} options={{ clientSecret }}>
-        <CardConfirm />
+        <CardConfirm doneMessage={doneMessage} />
       </Elements>
-      <p className="mt-3 text-xs text-[#4d6558]">Apple Pay and Google Pay are inside this card form. It is shown only after the research-use attestation and the terms were accepted.</p>
+      {showWalletNote && (
+        <p className="mt-3 text-xs text-[#4d6558]">Apple Pay and Google Pay are inside this card form. It is shown only after the research-use attestation and the terms were accepted.</p>
+      )}
     </div>
   );
 }
 
-function CardConfirm() {
+function CardConfirm({ doneMessage }: { doneMessage?: string }) {
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState("");
@@ -36,7 +44,7 @@ function CardConfirm() {
   const [busy, setBusy] = useState(false);
 
   if (done) {
-    return <p className="mt-4 text-sm">Payment submitted. The order is marked paid when Stripe confirms it.</p>;
+    return <p className="mt-4 text-sm">{doneMessage ?? "Payment submitted. The order is marked paid when Stripe confirms it."}</p>;
   }
 
   return (

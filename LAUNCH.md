@@ -144,7 +144,7 @@ Create accounts, then put the values in the host’s environment. Names match `.
 | `socialLinks` | Not an env var. Array in `src/config.ts`. | Hidden when empty. |
 | `STRIPE_SECRET_KEY` | [Stripe](https://dashboard.stripe.com/test/apikeys) test mode | Secret key (`sk_test_…`) |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Same Stripe account | Publishable key (`pk_test_…`) |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook endpoint `https://researchpx.com/api/stripe/webhook/` event `payment_intent.succeeded` | Signing secret (`whsec_…`) |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook endpoint `https://researchpx.vercel.app/api/stripe/webhook/` | Signing secret (`whsec_…`) |
 | `GOOGLE_CLIENT_ID` | Google Cloud OAuth client, redirect `https://researchpx.com/api/auth/google/callback/` | Client id |
 | `GOOGLE_CLIENT_SECRET` | Same OAuth client | Client secret |
 | `TWILIO_ACCOUNT_SID` | [Twilio](https://www.twilio.com/) SMS-capable number | Account SID |
@@ -155,7 +155,24 @@ Create accounts, then put the values in the host’s environment. Names match `.
 
 Until Twilio is set, development shows the phone code on the sign-in screen. Production returns an error instead of the code. Until Stripe keys exist, card checkout is refused and bank or crypto can still be placed as pending. Until `BANK_INSTRUCTIONS` and `CRYPTO_INSTRUCTIONS` are set, the pending order tells the buyer that details are not configured. Do not put account numbers or wallet addresses in the repository.
 
-Deploy on Vercel as a Next.js app. Point the Stripe webhook at the production URL. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
+Stripe webhook endpoint (the trailing slash is required because `trailingSlash` is true and Stripe does not follow redirects):
+
+`https://researchpx.vercel.app/api/stripe/webhook/`
+
+Select these events:
+
+- `payment_intent.succeeded`
+- `payment_intent.payment_failed`
+- `checkout.session.completed`
+- `customer.subscription.created`
+- `customer.subscription.updated`
+- `customer.subscription.deleted`
+- `invoice.paid`
+- `invoice.payment_failed`
+
+A valid event this handler does not act on still returns HTTP 200. A bad signature returns HTTP 400. The same path is what the build accepts with no Stripe env vars: the route stays in the app and only rejects calls when `STRIPE_WEBHOOK_SECRET` is missing.
+
+Deploy on Vercel as a Next.js app. Point the Stripe webhook at `https://researchpx.vercel.app/api/stripe/webhook/`. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
 
 Staging signup needs a database. In the Vercel dashboard open the researchpx project, then Storage, then Neon, and connect it to Production and Preview. Redeploy. The build applies the schema when `DATABASE_URL` is present. Neon should show `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Older integrations use `POSTGRES_PRISMA_URL` and `POSTGRES_URL_NON_POOLING`; those are accepted as fallbacks.
 
