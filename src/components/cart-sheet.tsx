@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
+import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartUpsells } from "@/components/cart-upsells";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -140,6 +141,7 @@ export function CartSheet() {
               })}
             </ul>
           )}
+          <CartH20Upsell className="mx-4 mt-3" skus={upsellSkus} onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)} />
           <CartUpsells skus={upsellSkus} onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)} />
         </div>
         <div className="shrink-0 border-t bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

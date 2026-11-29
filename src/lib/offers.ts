@@ -110,18 +110,6 @@ export function cartOffers(bag: Bag): CartOffer[] {
     });
   }
 
-  const lyophilized = cartLines.some((line) => line.product.group !== "Supplies");
-  const water = catalog.find((product) => product.slug === "px-h20");
-  if (lyophilized && water && !slugs.has(water.slug)) {
-    push({
-      id: "diluent",
-      product: water,
-      options: pricedOptions(water, bag),
-      reason: "Bac water",
-      detail: "Sold separate. Not in the lyophilized vials.",
-    });
-  }
-
   const blends = catalog
     .filter((product) => product.group === "Blends" && !slugs.has(product.slug))
     .map((product) => ({
@@ -177,12 +165,11 @@ export type DrawerUpsell = {
 };
 
 /**
- * Single-unit companions for the cart drawer.
- * PX H20 leads, then the catalog's best-selling peptides.
+ * Single-unit companions for the Frequently added carousel.
+ * PX H20 is a separate cart cell, not a card in this list.
  * Hidden and unpriced listings (Kisspeptin-10, CJC-1295 No DAC) never qualify.
  */
 const drawerUpsellOrder: Array<{ slug: string; size: string }> = [
-  { slug: "px-h20", size: "10 mL" },
   { slug: "ghk-cu", size: "50 mg" },
   { slug: "bpc-157", size: "10 mg" },
   { slug: "tb-500", size: "10 mg" },
@@ -212,9 +199,6 @@ function singleUnit(product: Product, preferredSize?: string) {
     const preferred = singles.find((option) => option.size === preferredSize);
     if (preferred) return preferred;
   }
-  if (product.slug === "px-h20") {
-    return singles.find((option) => option.size === "10 mL") ?? singles.find((option) => option.size === "3 mL") ?? null;
-  }
   return singles[0] ?? null;
 }
 
@@ -224,6 +208,7 @@ export function drawerUpsells(skusInCart: Iterable<string>, limit = 4): DrawerUp
   const seen = new Set<string>();
 
   function push(product: Product, preferredSize?: string) {
+    if (product.group === "Supplies") return;
     if (picks.length >= limit || seen.has(product.slug) || present.has(product.slug) || !isListed(product)) return;
     const option = singleUnit(product, preferredSize);
     if (!option || option.price == null) return;
@@ -246,6 +231,43 @@ export function drawerUpsells(skusInCart: Iterable<string>, limit = 4): DrawerUp
     push(product);
   }
   return picks;
+}
+
+export type H20CartOption = {
+  sku: string;
+  size: string;
+  price: number;
+  image: string;
+};
+
+export type H20CartUpsell = {
+  name: string;
+  kind: string;
+  options: H20CartOption[];
+};
+
+/** Dedicated PX H20 cell. Hidden when the bag is empty, supplies-only, or already includes PX H20. */
+export function h20CartUpsell(skus: Iterable<string>): H20CartUpsell | null {
+  const present = [...skus].map((sku) => getOption(sku)).filter((match) => match != null);
+  const hasResearch = present.some((match) => match.product.group !== "Supplies");
+  const hasWater = present.some((match) => match.product.slug === "px-h20");
+  if (!hasResearch || hasWater) return null;
+  const water = catalog.find((product) => product.slug === "px-h20" && isListed(product));
+  if (!water) return null;
+  const singles = water.options.filter((option) => option.price != null && vialCount(option.pack) === 1);
+  const three = singles.find((option) => option.size === "3 mL");
+  const ordered = three ? [three, ...singles.filter((option) => option.sku !== three.sku)] : singles;
+  if (!ordered.length || ordered.some((option) => option.price == null)) return null;
+  return {
+    name: water.name,
+    kind: water.kind,
+    options: ordered.map((option) => ({
+      sku: option.sku,
+      size: option.size,
+      price: option.price as number,
+      image: option.image,
+    })),
+  };
 }
 
 export function shippingHint(_bag: Bag, subtotal: number) {

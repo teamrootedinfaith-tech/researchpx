@@ -1,5 +1,6 @@
 "use client";
 
+import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,11 @@ export function CartPage() {
               );
             })}
           </ul>
+          <CartH20Upsell
+            className="mt-6"
+            skus={[...lines.map(([sku]) => sku), ...subscriptions.map((line) => line.sku)]}
+            onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
+          />
           <p className="mt-6 flex justify-between text-lg font-medium">
             <span>Subtotal</span>
             <span className="tabular-nums">{moneyExact(subtotal)}</span>

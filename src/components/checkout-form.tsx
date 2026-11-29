@@ -1,5 +1,6 @@
 "use client";
 
+import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
 import { SignInGate } from "@/components/sign-in-gate";
@@ -564,6 +565,11 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
           </Button>
         </form>
 
+        <CartH20Upsell
+          className="mt-5"
+          skus={[...Object.keys(bag), ...subscriptions.map((line) => line.sku)]}
+          onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
+        />
         <CartOffers
           bag={bag}
           subtotal={subtotal}
