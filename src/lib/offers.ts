@@ -170,14 +170,16 @@ export type DrawerUpsell = {
  * Hidden and unpriced listings (Kisspeptin-10, CJC-1295 No DAC) never qualify.
  */
 const drawerUpsellOrder: Array<{ slug: string; size: string }> = [
+  { slug: "glow", size: "70 mg" },
+  { slug: "klow", size: "80 mg" },
+  { slug: "cjc-1295-no-dac-ipamorelin", size: "5 mg / 5 mg" },
+  { slug: "cagri-sema-blend", size: "5 mg / 5 mg" },
+  { slug: "wolverine", size: "10 mg" },
   { slug: "ghk-cu", size: "50 mg" },
   { slug: "bpc-157", size: "10 mg" },
   { slug: "tb-500", size: "10 mg" },
   { slug: "px-2-tz", size: "10 mg" },
-  { slug: "wolverine", size: "10 mg" },
   { slug: "mots-c", size: "10 mg" },
-  { slug: "glow", size: "70 mg" },
-  { slug: "klow", size: "80 mg" },
   { slug: "ipamorelin", size: "5 mg" },
   { slug: "epithalon", size: "10 mg" },
   { slug: "selank", size: "5 mg" },

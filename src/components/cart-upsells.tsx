@@ -13,7 +13,7 @@ export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: stri
         Frequently added
       </h2>
       <ul
-        className="mt-2 flex w-full min-w-0 snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-1 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-2 flex w-full min-w-0 snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Frequently added"
       >
         {items.map((item) => (
@@ -26,19 +26,19 @@ export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: stri
 
 function UpsellCard({ item, onAdd }: { item: DrawerUpsell; onAdd: (sku: string) => void }) {
   return (
-    <li className="w-[9.75rem] max-w-[10.125rem] shrink-0 snap-start">
-      <article className="flex h-full flex-col rounded-xl border border-[#e4ece7] bg-white p-2">
+    <li className="w-[8.25rem] shrink-0 snap-start">
+      <article className="flex h-full flex-col rounded-xl border border-[#e4ece7] bg-white p-1.5">
         <div className="overflow-hidden rounded-lg bg-[#f6f7f5]">
-          <img src={item.image} alt="" width={1080} height={1080} className="aspect-square w-full object-contain object-center" />
+          <img src={item.image} alt="" width={1080} height={1080} className="h-24 w-full object-contain object-center" />
         </div>
-        <p className="mt-1.5 line-clamp-2 min-h-8 text-[13px] leading-4 font-medium text-[#14342f]">
+        <p className="mt-1.5 line-clamp-2 min-h-[28px] text-[12px] leading-4 font-medium text-[#14342f]">
           {item.name}
           <span className="font-normal text-[#5d7368]"> · {item.size}</span>
         </p>
-        <p className="mt-1 text-sm font-medium tabular-nums">{moneyExact(item.price)}</p>
+        <p className="mt-1 text-[13px] leading-4 font-medium tabular-nums">{moneyExact(item.price)}</p>
         <button
           type="button"
-          className="mt-2 h-9 w-full rounded-md border border-[#184a3c]/25 bg-white text-sm font-semibold text-[#184a3c] hover:bg-[#f3f7f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#184a3c]"
+          className="mt-2 h-8 w-full rounded-md border border-[#184a3c]/25 bg-white text-xs font-semibold text-[#184a3c] hover:bg-[#f3f7f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#184a3c]"
           aria-label={`Add ${item.name}`}
           onClick={() => onAdd(item.sku)}
         >
