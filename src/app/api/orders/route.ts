@@ -6,7 +6,9 @@ import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceMonths, type Cadence } from "@/lib/subscribe";
+import { getOption } from "@/lib/catalog";
 import { lotForSku } from "@/lib/lots";
+import path from "node:path";
 import { createOrderNumber } from "@/lib/order-number";
 import { buildOrderEmail } from "@/lib/order-email";
 import { sendTransactionalEmail } from "@/lib/email";
@@ -201,6 +203,8 @@ export async function POST(request: Request) {
     quantity: line.quantity,
     lot: line.lot,
     coaPath: line.coaPath,
+    image: getOption(line.sku)?.option.image ?? "",
+    unitCents: line.unitCents,
   }));
   const message = await buildOrderEmail({
     orderNumber: order.number,
@@ -208,7 +212,10 @@ export async function POST(request: Request) {
     lines: emailLines,
     guest: !user,
     communityUrl: process.env.COMMUNITY_URL,
+    total: quote.total,
+    placedAt: order.createdAt,
   });
+  const attachedNames = new Set(message.attached);
   const delivery = await sendTransactionalEmail({
     to: order.email,
     subject: message.subject,
@@ -229,7 +236,9 @@ export async function POST(request: Request) {
     lines: emailLines.map((line) => ({
       ...line,
       coaUrl: line.coaPath ? line.coaPath : "",
+      attached: Boolean(line.coaPath && attachedNames.has(path.basename(line.coaPath))),
     })),
+    createdAt: order.createdAt.toISOString(),
     total: quote.total,
     paymentDiscount: quote.paymentDiscount,
   };

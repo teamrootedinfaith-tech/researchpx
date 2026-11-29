@@ -127,6 +127,10 @@ Create accounts, then put the values in the host’s environment. Names match `.
 | `EMAIL_REPLY_TO` | The inbox that should receive replies | Optional. Use the same verified domain. |
 | `COMMUNITY_URL` | The community the owner chooses | Full URL. Leave empty to hide the community block on the confirmation page and in the order email. |
 | `supportEmail` | Not an env var. Set it in `src/config.ts` when Rob has an inbox. | Until then the confirmation says the support email is not published. |
+| `founderName` | Not an env var. Set it in `src/config.ts`. | Blank signs the note as “The ResearchPX team”. |
+| `founderPhoto` | Not an env var. A public image path or URL in `src/config.ts`. | Hidden when blank. |
+| `shipsNextBusinessDay` | Not an env var. Boolean in `src/config.ts`. | Leave `false`. “Ships in 1 business day” is not verified. The page says “Tracked shipping on every order” instead. |
+| `socialLinks` | Not an env var. Array in `src/config.ts`. | Hidden when empty. |
 | `STRIPE_SECRET_KEY` | [Stripe](https://dashboard.stripe.com/test/apikeys) test mode | Secret key (`sk_test_…`) |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Same Stripe account | Publishable key (`pk_test_…`) |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook endpoint `https://researchpx.com/api/stripe/webhook/` event `payment_intent.succeeded` | Signing secret (`whsec_…`) |

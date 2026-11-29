@@ -39,6 +39,8 @@ type Placed = {
   email?: string;
   communityUrl?: string | null;
   lines?: ConfirmationLine[];
+  total?: number;
+  createdAt?: string;
 };
 
 const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
@@ -190,29 +192,23 @@ export function CheckoutForm() {
 
   if (placed) {
     return (
-      <div className="mx-auto w-full min-w-0 max-w-xl px-4 py-10">
-        <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">ORDER {placed.orderNumber}</p>
-        <h1 className="mt-3 text-4xl">Order received.</h1>
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-8">
         {placed.clientSecret && placed.publishableKey ? (
           <CardPayment
             clientSecret={placed.clientSecret}
             publishableKey={placed.publishableKey}
             orderNumber={placed.orderNumber}
           />
-        ) : (
-          <div className="mt-6 rounded-xl border bg-white p-5 text-sm leading-relaxed">
-            <p>
-              Status: <strong>{placed.status.replaceAll("_", " ")}</strong>. This order stays pending until the payment is confirmed.
-            </p>
-            <p className="mt-3 whitespace-pre-wrap">{placed.instructions}</p>
-          </div>
-        )}
+        ) : null}
         <OrderConfirmation
           orderNumber={placed.orderNumber}
           email={placed.email || email}
           guest={placed.guest ?? !account}
           communityUrl={placed.communityUrl}
           lines={placed.lines ?? []}
+          total={placed.total}
+          placedAt={placed.createdAt}
+          note={placed.instructions}
         />
       </div>
     );
