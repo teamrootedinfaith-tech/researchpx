@@ -46,6 +46,18 @@ const nextConfig: NextConfig = {
       ...imagePaths.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
+  async headers() {
+    const hidden = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      { key: "Cache-Control", value: "private, no-store" },
+    ];
+    return [
+      { source: "/admin", headers: hidden },
+      { source: "/admin/:path*", headers: hidden },
+      { source: "/api/admin", headers: hidden },
+      { source: "/api/admin/:path*", headers: hidden },
+    ];
+  },
   images: { unoptimized: true },
   allowedDevOrigins: ["127.0.0.1"],
   turbopack: {

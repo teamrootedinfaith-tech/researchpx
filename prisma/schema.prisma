@@ -102,8 +102,23 @@ model Order {
   totalCents           Int
   stripePaymentIntentId String?
   paymentFailureReason  String      @default("")
+  fulfillmentStatus     String      @default("unfulfilled")
+  carrier               String      @default("")
+  trackingNumber        String      @default("")
+  shippedAt             DateTime?
+  shippingEmailSentAt   DateTime?
   createdAt             DateTime    @default(now())
   lines                OrderLine[]
+
+  @@index([email])
+  @@index([status, createdAt])
+}
+
+model InventoryItem {
+  sku               String   @id
+  onHand            Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  updatedAt         DateTime @updatedAt
 }
 
 model RestockNote {

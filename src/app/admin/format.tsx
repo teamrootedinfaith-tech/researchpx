@@ -1,0 +1,24 @@
+import { moneyExact } from "@/lib/catalog";
+
+export function moneyCents(cents: number) {
+  return moneyExact(cents / 100);
+}
+
+export function phoenixStamp(value: Date | string | null) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Phoenix",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+export function noticeText(notice: string | undefined) {
+  if (notice === "sent") return "Shipment saved. Shipping email sent.";
+  if (notice === "already") return "Shipment saved. Shipping email was already sent.";
+  if (notice === "unconfigured" || notice === "saved") return "Shipment saved. Shipping email was not sent.";
+  if (notice === "missing") return "Enter a carrier and a tracking number.";
+  if (notice === "stock") return "Count saved.";
+  if (notice === "invalid") return "That count could not be saved.";
+  return "";
+}

@@ -1,0 +1,27 @@
+"use server";
+
+import { notFound, redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/admin";
+import { markOrderShipped, saveAdminInventory } from "@/lib/admin-store";
+
+export async function markShippedAction(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) notFound();
+  const number = String(formData.get("number") || "");
+  const result = await markOrderShipped(number, String(formData.get("carrier") || ""), String(formData.get("trackingNumber") || ""));
+  if (!result.ok) {
+    if (result.status === 400) redirect(`/admin/orders/${encodeURIComponent(number)}/?notice=missing`);
+    notFound();
+  }
+  redirect(`/admin/orders/${encodeURIComponent(number)}/?notice=${result.emailState}`);
+}
+
+export async function saveInventoryAction(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) notFound();
+  const sku = String(formData.get("sku") || "");
+  const onHand = Number(formData.get("onHand"));
+  const threshold = Number(formData.get("threshold"));
+  const saved = await saveAdminInventory(sku, onHand, threshold);
+  redirect(`/admin/inventory/?notice=${saved.ok ? "stock" : "invalid"}`);
+}
