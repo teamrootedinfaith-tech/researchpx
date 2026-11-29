@@ -31,16 +31,18 @@ function keyPrefix(value: string | undefined) {
 function secretKind(value: string | undefined) {
   const text = value?.trim() ?? "";
   if (!text) return "missing";
-  if (text.startsWith("sk_")) return "secret";
+  if (text.startsWith("sk_") || text.startsWith("rk_")) return "secret";
   if (text.startsWith("pk_")) return "publishable";
   return "other";
 }
 
 function stripeErrorCode(error: unknown) {
-  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") return error.code;
-  if (error && typeof error === "object" && "raw" in error) {
+  if (!error || typeof error !== "object") return "retrieve_failed";
+  if ("code" in error && typeof error.code === "string" && error.code) return error.code;
+  if ("type" in error && error.type === "StripeAuthenticationError") return "invalid_api_key";
+  if ("raw" in error) {
     const raw = (error as { raw?: { code?: unknown } }).raw;
-    if (typeof raw?.code === "string") return raw.code;
+    if (typeof raw?.code === "string" && raw.code) return raw.code;
   }
   return "retrieve_failed";
 }
