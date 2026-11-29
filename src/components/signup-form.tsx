@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 export function SignupForm({ email, next, googleReady }: { email?: string; next?: string; googleReady: boolean }) {
-  const destination = safeNextPath(next);
+  const destination = safeNextPath(next, "/account/");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [researcherType, setResearcherType] = useState("");

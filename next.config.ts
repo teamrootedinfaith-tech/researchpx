@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       ["/products/semaglutide", "/products/px-1-sm/"],
       ["/products/glp1-sm", "/products/px-1-sm/"],
       ["/products/glp1sm", "/products/px-1-sm/"],
+      ["/account/sign-up", "/account/signup/"],
     ];
     const images = [
       ["Retatrutide_10mg.webp", "PX-3-RT_10mg.webp"],

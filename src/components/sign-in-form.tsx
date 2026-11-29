@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 export function SignInForm({ next, googleNotice, googleReady }: { next?: string; googleNotice?: string; googleReady: boolean }) {
-  const destination = safeNextPath(next);
+  const destination = safeNextPath(next, "/account/");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
