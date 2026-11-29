@@ -13,6 +13,9 @@ export async function GET() {
       membershipTier: user.membershipTier,
       membershipCycle: user.membershipCycle,
       pointsBalance: user.pointsBalance,
+      emailVerified: Boolean(user.emailVerifiedAt),
+      firstName: user.firstName,
+      lastName: user.lastName,
     },
   });
 }

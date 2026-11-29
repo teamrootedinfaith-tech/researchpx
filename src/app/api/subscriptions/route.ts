@@ -6,6 +6,7 @@ import { cadenceMonths, isCadence } from "@/lib/subscribe";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!user.emailVerifiedAt) return NextResponse.json({ error: "Verify your email to view subscriptions.", code: "unverified" }, { status: 403 });
   const subscriptions = await prisma.subscription.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
@@ -16,6 +17,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!user.emailVerifiedAt) return NextResponse.json({ error: "Verify your email before changing a subscription.", code: "unverified" }, { status: 403 });
   const body = (await request.json().catch(() => null)) as { id?: string; action?: string } | null;
   if (!body?.id || !body.action) {
     return NextResponse.json({ error: "Choose a subscription action." }, { status: 400 });

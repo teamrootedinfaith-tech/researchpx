@@ -104,7 +104,7 @@ The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to ch
 
 ## Purchase flow
 
-Checkout requires an account. Phone codes, email and password, and Google (when configured) all create the same session cookie. Orders are stored in the database and listed on `/account/`. Posted certificates stay on `/documents/`; the account links there.
+One-time checkout can be a guest or an account. The cart stays in the browser through sign-in. Subscriptions require a verified account. Guest orders can be linked later by signing up with the same email. Orders are stored in the database. Verified accounts see them on `/account/` with the lot and certificate link. Posted certificates stay on `/documents/`.
 
 Cards go through the adapter in `src/lib/payments.ts` (`getCardProcessor`). Stripe PaymentIntents use `automatic_payment_methods`, so Apple Pay can appear in the Payment Element when the Stripe account and the browser allow it. Replacing Stripe means replacing that adapter. Bank transfer and crypto do not call a processor: the order is saved as `pending_bank` or `pending_crypto`, merchandise after any promo is reduced by 8%, and the buyer sees `BANK_INSTRUCTIONS` or `CRYPTO_INSTRUCTIONS`. Shipping is not discounted.
 
@@ -121,7 +121,12 @@ Create accounts, then put the values in the host’s environment. Names match `.
 | Variable | Account to create | What to paste |
 | --- | --- | --- |
 | `DATABASE_URL` | Neon, Supabase, or another hosted Postgres. Turso also works if the Prisma provider is changed to match. | Connection string. Then set `provider = "postgresql"` in `prisma/schema.prisma` and run `npx prisma db push`. |
-| `NEXT_PUBLIC_SITE_URL` | — | `https://researchpx.com` |
+| `NEXT_PUBLIC_SITE_URL` | — | `https://researchpx.com`. Verification and COA links in email use this origin. |
+| `RESEND_API_KEY` | [Resend](https://resend.com/) | API key. Leave empty on staging; the app logs the verification link and shows it on the check-email screen instead of crashing. |
+| `EMAIL_FROM` | Resend domain | Sender on a domain verified in Resend. Add the SPF and DKIM DNS records Resend shows, then use an address on that domain, for example `ResearchPX <orders@researchpx.com>`. |
+| `EMAIL_REPLY_TO` | The inbox that should receive replies | Optional. Use the same verified domain. |
+| `COMMUNITY_URL` | The community the owner chooses | Full URL. Leave empty to hide the community block on the confirmation page and in the order email. |
+| `supportEmail` | Not an env var. Set it in `src/config.ts` when Rob has an inbox. | Until then the confirmation says the support email is not published. |
 | `STRIPE_SECRET_KEY` | [Stripe](https://dashboard.stripe.com/test/apikeys) test mode | Secret key (`sk_test_…`) |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Same Stripe account | Publishable key (`pk_test_…`) |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook endpoint `https://researchpx.com/api/stripe/webhook/` event `payment_intent.succeeded` | Signing secret (`whsec_…`) |
@@ -135,7 +140,7 @@ Create accounts, then put the values in the host’s environment. Names match `.
 
 Until Twilio is set, development shows the phone code on the sign-in screen. Production returns an error instead of the code. Until Stripe keys exist, card checkout is refused and bank or crypto can still be placed as pending. Until `BANK_INSTRUCTIONS` and `CRYPTO_INSTRUCTIONS` are set, the pending order tells the buyer that details are not configured. Do not put account numbers or wallet addresses in the repository.
 
-Deploy on Vercel as a Next.js app. Set the env vars in the Vercel project. Point the Stripe webhook at the production URL. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
+Deploy on Vercel as a Next.js app. Set the env vars in the Vercel project. Real accounts on Vercel need a hosted Postgres `DATABASE_URL`, `provider = "postgresql"` in `prisma/schema.prisma`, and `npx prisma db push`. The staging build stays on SQLite and must still build with empty env vars. Point the Stripe webhook at the production URL. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
 
 ## Copy still open
 

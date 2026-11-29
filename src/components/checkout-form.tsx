@@ -14,6 +14,7 @@ import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
+import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
 
 type Account = {
   id: string;
@@ -23,6 +24,7 @@ type Account = {
   membershipTier?: string;
   membershipCycle?: string;
   pointsBalance?: number;
+  emailVerified?: boolean;
 };
 
 type Placed = {
@@ -31,6 +33,12 @@ type Placed = {
   instructions?: string;
   clientSecret?: string;
   publishableKey?: string;
+  emailSubject?: string;
+  emailHtml?: string;
+  guest?: boolean;
+  email?: string;
+  communityUrl?: string | null;
+  lines?: ConfirmationLine[];
 };
 
 const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
@@ -55,6 +63,8 @@ export function CheckoutForm() {
   const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>("bank");
   const [terms, setTerms] = useState(false);
+  const [ruo, setRuo] = useState(false);
+  const [guestEntry, setGuestEntry] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
@@ -120,7 +130,22 @@ export function CheckoutForm() {
     wasFreeExpress.current = freeExpress;
   }, [freeExpress]);
 
+  const attested = ruo && terms;
+
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
+
+  if (!account && !guestEntry && !hasSubscription) {
+    return (
+      <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 px-4 py-10" data-testid="checkout-choice">
+        <h1 className="text-4xl">Checkout</h1>
+        <p className="text-sm leading-relaxed text-[#4d6558]">The cart stays in this browser. One-time orders can check out as a guest. Subscriptions need an account.</p>
+        <button type="button" className="h-12 rounded-lg bg-[#14342f] font-semibold text-white" onClick={() => setGuestEntry(true)}>Guest checkout</button>
+        <a href="/account/sign-in/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Sign in</a>
+        <a href="/account/signup/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Create account</a>
+        <p className="text-xs text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
+      </div>
+    );
+  }
 
   if (hasSubscription && !account) {
     return (
@@ -153,9 +178,19 @@ export function CheckoutForm() {
     );
   }
 
+  if (hasSubscription && account && !account.emailVerified) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-10">
+        <h1 className="text-4xl">Verify your email</h1>
+        <p className="mt-3 text-sm leading-relaxed text-[#4d6558]" data-testid="verify-banner">Subscriptions, membership, and points stay locked until the email is verified. One-time orders can still check out.</p>
+        <a className="mt-4 inline-flex h-11 items-center underline" href={`/account/check-email/?email=${encodeURIComponent(account.email || "")}`}>Resend the verification link</a>
+      </div>
+    );
+  }
+
   if (placed) {
     return (
-      <div className="mx-auto max-w-xl px-5 py-12">
+      <div className="mx-auto w-full min-w-0 max-w-xl px-4 py-10">
         <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">ORDER {placed.orderNumber}</p>
         <h1 className="mt-3 text-4xl">Order received.</h1>
         {placed.clientSecret && placed.publishableKey ? (
@@ -172,9 +207,13 @@ export function CheckoutForm() {
             <p className="mt-3 whitespace-pre-wrap">{placed.instructions}</p>
           </div>
         )}
-        <Button className="mt-6 h-11" nativeButton={false} render={<Link href="/account/" />}>
-          View order history
-        </Button>
+        <OrderConfirmation
+          orderNumber={placed.orderNumber}
+          email={placed.email || email}
+          guest={placed.guest ?? !account}
+          communityUrl={placed.communityUrl}
+          lines={placed.lines ?? []}
+        />
       </div>
     );
   }
@@ -200,14 +239,15 @@ export function CheckoutForm() {
               </>
             ) : (
               <>
-                Guest checkout.{" "}
-                <Link href="/account/" className="underline">
-                  Sign in
-                </Link>{" "}
-                if you want orders and COAs saved on an account.
+                Guest checkout. <a href="/account/sign-in/?next=/checkout/" className="underline">Sign in</a> or <a href="/account/signup/?next=/checkout/" className="underline">create an account</a>. The cart stays in this browser.
               </>
             )}
           </p>
+          {account && !account.emailVerified && (
+            <p className="mt-3 rounded-lg bg-[#f4f7f5] px-3 py-2 text-sm text-[#184a3c]" data-testid="verify-banner">
+              Verify your email to use order history, the COA vault, subscriptions, membership, and points. You can still place this order.
+            </p>
+          )}
           <h1 className="mt-2 text-4xl">Checkout</h1>
           <p className="mt-2 text-sm text-[#4d6558]">
             Research use only. Not for human or veterinary use. 21+.
@@ -284,11 +324,29 @@ export function CheckoutForm() {
 
         <section className="rounded-xl border bg-white p-5" id="payment">
           <h2 className="text-lg font-semibold">4 · Payment</h2>
-          <div className="mt-4 grid gap-3">
+          <label className="mt-4 flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-1 size-5" checked={ruo} onChange={(event) => setRuo(event.target.checked)} data-testid="ruo-attestation" />
+            <span>I am at least 21 and I confirm this purchase is for laboratory research only. Not for human or veterinary use.</span>
+          </label>
+          <label className="mt-4 flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} data-testid="terms-attestation" />
+            <span>
+              I agree to the research-use terms.{" "}
+              <Link href="/terms/" className="underline">Terms</Link>
+              {", "}
+              <Link href="/privacy/" className="underline">Privacy</Link>
+              {", and "}
+              <Link href="/research-policy/" className="underline">Research policy</Link>
+            </span>
+          </label>
+          {!attested && <p className="mt-4 text-sm text-[#4d6558]">Card, bank, crypto, Apple Pay, and Google Pay stay off until both boxes are checked.</p>}
+          <div className="mt-4 grid gap-3" data-testid="payment-methods">
             <PayOption
               checked={paymentMethod === "card"}
               onSelect={() => setPaymentMethod("card")}
               title="Card"
+              testId="pay-card"
+              disabled={!attested}
               detail={
                 stripeOn
                   ? "Visa, Mastercard, American Express, and Discover through Stripe. Apple Pay appears in the Stripe payment form when the browser supports it."
@@ -300,42 +358,31 @@ export function CheckoutForm() {
               onSelect={() => setPaymentMethod("bank")}
               title="Bank transfer"
               detail="ACH or wire. The order stays pending until the transfer is confirmed."
-              disabled={hasSubscription}
+              disabled={hasSubscription || !attested}
+              testId="pay-bank"
             />
             <PayOption
               checked={paymentMethod === "crypto"}
               onSelect={() => setPaymentMethod("crypto")}
               title="Crypto"
               detail="The order stays pending until the payment is confirmed."
-              disabled={hasSubscription}
+              disabled={hasSubscription || !attested}
+              testId="pay-crypto"
             />
           </div>
           {hasSubscription && <p className="mt-3 text-sm text-[#4d6558]">Recurring subscriptions require card payment via Stripe.</p>}
-          <label className="mt-5 flex items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} />
-            <span>
-              I agree to the research-use terms. Research use only. Not for human or veterinary use. I am 21 or older.{" "}
-              <Link href="/terms/" className="underline">
-                Terms
-              </Link>
-              {", "}
-              <Link href="/privacy/" className="underline">
-                Privacy
-              </Link>
-              {", and "}
-              <Link href="/research-policy/" className="underline">
-                Research policy
-              </Link>
-            </span>
-          </label>
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <Button
             id="place-order"
             type="button"
             className="mt-4 hidden h-12 w-full lg:inline-flex"
-            disabled={busy || !quote.ok}
+            disabled={busy || !quote.ok || !attested}
             onClick={async () => {
               setError("");
+              if (!attested) {
+                setError("Confirm the research-use attestation and the terms before payment.");
+                return;
+              }
               if (!quote.ok) {
                 setError(quote.error);
                 return;
@@ -359,6 +406,7 @@ export function CheckoutForm() {
                   paymentMethod,
                   researchPurpose: purpose,
                   terms,
+                  ruo,
                   email,
                   phone,
                   shipName,
@@ -388,7 +436,7 @@ export function CheckoutForm() {
             <Button
               type="button"
               className="h-12 w-full"
-              disabled={busy || !quote.ok}
+              disabled={busy || !quote.ok || !attested}
               onClick={() => document.getElementById("place-order")?.click()}
             >
               {busy ? "Placing order…" : quote.ok ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
@@ -552,16 +600,18 @@ function PayOption({
   title,
   detail,
   disabled = false,
+  testId,
 }: {
   checked: boolean;
   onSelect: () => void;
   title: string;
   detail: string;
   disabled?: boolean;
+  testId?: string;
 }) {
   return (
-    <label className={`flex gap-3 rounded-lg border bg-white px-3 py-3 ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${checked ? "border-[#14342f]" : ""}`}>
-      <input type="radio" name="payment" className="mt-1" checked={checked} disabled={disabled} onChange={onSelect} />
+    <label data-testid={testId} className={`flex gap-3 rounded-lg border bg-white px-3 py-3 ${disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"} ${checked ? "border-[#14342f]" : ""}`}>
+      <input type="radio" name="payment" aria-label={title} className="mt-1" checked={checked} disabled={disabled} onChange={onSelect} />
       <span>
         <span className="font-medium">{title}</span>
         <span className="mt-1 block text-sm text-[#4d6558]">{detail}</span>

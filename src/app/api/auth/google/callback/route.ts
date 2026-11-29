@@ -42,7 +42,17 @@ export async function GET(request: Request) {
     if (user) {
       user = await prisma.user.update({ where: { id: user.id }, data: { googleSub: profile.id, name: user.name || profile.name } });
     } else {
-      user = await prisma.user.create({ data: { email, name: profile.name, googleSub: profile.id } });
+      const parts = (profile.name || "").trim().split(/\s+/);
+      user = await prisma.user.create({
+        data: {
+          email,
+          name: profile.name,
+          firstName: parts[0] || "",
+          lastName: parts.slice(1).join(" "),
+          googleSub: profile.id,
+          emailVerifiedAt: new Date(),
+        },
+      });
     }
   }
   await createSession(user.id);

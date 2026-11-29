@@ -19,7 +19,7 @@ type Subscription = {
   status: string;
   nextDeliveryAt: string | null;
 };
-type Line = { id: string; name: string; size: string; pack: string; quantity: number; unitCents: number };
+type Line = { id: string; name: string; size: string; pack: string; quantity: number; unitCents: number; lot?: string; coaPath?: string };
 type Order = {
   id: string;
   number: string;
@@ -84,6 +84,8 @@ async function updateSubscription(id: string, action: string, setSubscriptions: 
 
 export function AccountView() {
   const [state, setState] = useState<"loading" | "signed-out" | "ready">("loading");
+  const [verified, setVerified] = useState(false);
+  const [accountEmail, setAccountEmail] = useState("");
   const [label, setLabel] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -99,12 +101,18 @@ export function AccountView() {
           setState("signed-out");
           return;
         }
-        const data = (await response.json()) as { user: { email: string | null; phone: string | null; name: string | null } | null };
+        const data = (await response.json()) as { user: { email: string | null; phone: string | null; name: string | null; emailVerified?: boolean } | null };
         if (!data.user) {
           setState("signed-out");
           return;
         }
         setLabel(data.user.name || data.user.email || data.user.phone || "Researcher");
+        setAccountEmail(data.user.email || "");
+        setVerified(Boolean(data.user.emailVerified));
+        if (!data.user.emailVerified) {
+          setState("ready");
+          return;
+        }
         const ordersResponse = await fetch("/api/orders/");
         const ordersData = (await ordersResponse.json()) as { orders?: Order[] };
         setOrders(ordersData.orders ?? []);
@@ -146,6 +154,13 @@ export function AccountView() {
       >
         Sign out
       </Button>
+      {!verified && (
+        <div className="mt-4 rounded-xl border bg-[#f4f7f5] p-4 text-sm" data-testid="verify-banner">
+          <p>Verify your email to open order history, the COA vault, subscriptions, membership, and points.</p>
+          <a className="mt-2 inline-flex min-h-11 items-center underline" href={`/account/check-email/?email=${encodeURIComponent(accountEmail)}`}>Resend the verification link</a>
+        </div>
+      )}
+      {verified && <>
       <h2 id="membership" className="mt-10 text-2xl">Membership & Points</h2>
       <div className="mt-4 rounded-xl border bg-white p-4">
         <p className="font-medium">{planName(tier, cycle)}</p>
@@ -220,6 +235,8 @@ export function AccountView() {
                 {order.lines.map((line) => (
                   <li key={line.id}>
                     {line.name} · {line.size} · {line.pack} × {line.quantity}
+                    {line.lot ? ` · Lot ${line.lot}` : ""}
+                    {line.coaPath ? <> · <a className="underline" href={line.coaPath}>Certificate</a></> : ""}
                   </li>
                 ))}
               </ul>
@@ -232,6 +249,7 @@ export function AccountView() {
           ))}
         </ul>
       )}
+      </>}
     </div>
   );
 }

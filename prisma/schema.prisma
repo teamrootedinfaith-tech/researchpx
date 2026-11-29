@@ -13,6 +13,17 @@ model User {
   phone        String?     @unique
   passwordHash String?
   name         String?
+  firstName        String   @default("")
+  lastName         String   @default("")
+  researcherType   String   @default("")
+  company          String   @default("")
+  emailVerifiedAt  DateTime?
+  ruoAttestedAt    DateTime?
+  smsOptIn         Boolean  @default(false)
+  smsOptInAt       DateTime?
+  emailOptIn       Boolean  @default(false)
+  emailOptInAt     DateTime?
+  verificationSentAt DateTime?
   googleSub        String?  @unique
   membershipTier   String   @default("none")
   membershipCycle  String   @default("")
@@ -22,6 +33,17 @@ model User {
   sessions      Session[]
   phoneCodes    PhoneCode[]
   subscriptions Subscription[]
+  emailTokens   EmailToken[]
+}
+
+model EmailToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }
 
 model Session {
@@ -70,6 +92,9 @@ model Order {
   subscribeCents       Int         @default(0)
   membershipCents      Int         @default(0)
   pointsEarned         Int         @default(0)
+  pointsApplied        Boolean     @default(false)
+  ruoAttestedAt        DateTime?
+  termsAcceptedAt      DateTime?
   totalCents           Int
   stripePaymentIntentId String?
   createdAt            DateTime    @default(now())
@@ -93,6 +118,8 @@ model OrderLine {
   quantity  Int
   unitCents Int
   cadence   String @default("")
+  lot       String @default("")
+  coaPath   String @default("")
 }
 
 model Subscription {

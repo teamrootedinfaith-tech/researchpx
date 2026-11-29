@@ -6,16 +6,16 @@ import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceMonths, type Cadence } from "@/lib/subscribe";
-
-function orderNumber() {
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `RPX-${day}-${suffix}`;
-}
-
+import { lotForSku } from "@/lib/lots";
+import { createOrderNumber } from "@/lib/order-number";
+import { buildOrderEmail } from "@/lib/order-email";
+import { sendTransactionalEmail } from "@/lib/email";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!user.emailVerifiedAt) {
+    return NextResponse.json({ error: "Verify your email to view order history and COAs.", code: "unverified" }, { status: 403 });
+  }
   const orders = await prisma.order.findMany({
     where: { userId: user.id },
     include: { lines: true },
@@ -35,6 +35,7 @@ export async function POST(request: Request) {
         paymentMethod?: PaymentChoice;
         researchPurpose?: string;
         terms?: boolean;
+        ruo?: boolean;
         email?: string;
         phone?: string;
         shipName?: string;
@@ -48,8 +49,8 @@ export async function POST(request: Request) {
       }
     | null;
 
-  if (!body?.terms) {
-    return NextResponse.json({ error: "Accept the research-use terms to place an order." }, { status: 400 });
+  if (body?.ruo !== true || body?.terms !== true) {
+    return NextResponse.json({ error: "Confirm the research-use attestation and the terms before payment." }, { status: 400 });
   }
   if (!body.researchPurpose || !researchPurposes.includes(body.researchPurpose as (typeof researchPurposes)[number])) {
     return NextResponse.json({ error: "Choose a laboratory research purpose." }, { status: 400 });
@@ -77,6 +78,9 @@ export async function POST(request: Request) {
   if (subscriptionLines.length && !user) {
     return NextResponse.json({ error: "Sign in to check out with a subscription." }, { status: 401 });
   }
+  if (subscriptionLines.length && user && !user.emailVerifiedAt) {
+    return NextResponse.json({ error: "Verify your email before starting a subscription." }, { status: 403 });
+  }
   if (subscriptionLines.length && paymentMethod !== "card") {
     return NextResponse.json({ error: "Recurring subscriptions require card payment via Stripe." }, { status: 400 });
   }
@@ -88,7 +92,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const number = orderNumber();
+  const number = createOrderNumber();
+  const attestedAt = new Date();
   const status = paymentMethod === "card" ? "pending_card" : paymentMethod === "bank" ? "pending_bank" : "pending_crypto";
   const order = await prisma.order.create({
     data: {
@@ -116,23 +121,31 @@ export async function POST(request: Request) {
       subscribeCents: cents(quote.subscribeSavings),
       membershipCents: cents(quote.membershipSavings),
       pointsEarned: quote.pointsEstimate,
+      pointsApplied: Boolean(user?.emailVerifiedAt),
+      ruoAttestedAt: attestedAt,
+      termsAcceptedAt: attestedAt,
       totalCents: cents(quote.total),
       lines: {
-        create: quote.lines.map((line) => ({
-          sku: line.sku,
-          name: line.name,
-          size: line.size,
-          pack: line.pack,
-          quantity: line.quantity,
-          unitCents: cents(line.unitPrice),
-          cadence: line.cadence ?? "",
-        })),
+        create: quote.lines.map((line) => {
+          const lot = lotForSku(line.sku);
+          return {
+            sku: line.sku,
+            name: line.name,
+            size: line.size,
+            pack: line.pack,
+            quantity: line.quantity,
+            unitCents: cents(line.unitPrice),
+            cadence: line.cadence ?? "",
+            lot: lot.lot,
+            coaPath: lot.coaPath,
+          };
+        }),
       },
     },
     include: { lines: true },
   });
 
-  if (user && quote.pointsEstimate > 0) {
+  if (user?.emailVerifiedAt && quote.pointsEstimate > 0) {
     await prisma.user.update({
       where: { id: user.id },
       data: { pointsBalance: { increment: quote.pointsEstimate } },
@@ -182,6 +195,45 @@ export async function POST(request: Request) {
     }
   }
 
+  const emailLines = order.lines.map((line) => ({
+    name: line.name,
+    size: line.size,
+    quantity: line.quantity,
+    lot: line.lot,
+    coaPath: line.coaPath,
+  }));
+  const message = await buildOrderEmail({
+    orderNumber: order.number,
+    email: order.email,
+    lines: emailLines,
+    guest: !user,
+    communityUrl: process.env.COMMUNITY_URL,
+  });
+  const delivery = await sendTransactionalEmail({
+    to: order.email,
+    subject: message.subject,
+    html: message.html,
+    text: message.text,
+    attachments: message.attachments,
+  });
+  const confirmation = {
+    orderNumber: order.number,
+    status: order.status,
+    emailSubject: message.subject,
+    emailHtml: message.html,
+    emailSent: delivery.sent,
+    emailNotice: delivery.sent ? undefined : "Email is not configured. The confirmation was not sent.",
+    guest: !user,
+    email: order.email,
+    communityUrl: process.env.COMMUNITY_URL?.trim() || null,
+    lines: emailLines.map((line) => ({
+      ...line,
+      coaUrl: line.coaPath ? line.coaPath : "",
+    })),
+    total: quote.total,
+    paymentDiscount: quote.paymentDiscount,
+  };
+
   if (paymentMethod === "card" && getCardProcessor()) {
     const processor = getCardProcessor();
     if (!processor) return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
@@ -195,23 +247,19 @@ export async function POST(request: Request) {
       data: { stripePaymentIntentId: payment.paymentIntentId },
     });
     return NextResponse.json({
-      orderNumber: order.number,
-      status: order.status,
+      ...confirmation,
       clientSecret: payment.clientSecret,
       publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
     });
   }
 
   return NextResponse.json({
-    orderNumber: order.number,
-    status: order.status,
+    ...confirmation,
     instructions:
       subscriptionLines.length && !getCardProcessor()
         ? "The subscription is saved on the account. Card billing starts when Stripe keys are connected. The first delivery stays pending until then."
         : paymentMethod === "card"
           ? "Card payment is confirmed in Stripe."
           : manualPaymentInstructions(paymentMethod),
-    total: quote.total,
-    paymentDiscount: quote.paymentDiscount,
   });
 }

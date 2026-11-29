@@ -23,6 +23,7 @@ export function CardPayment({
       <Elements stripe={stripePromise} options={{ clientSecret }}>
         <CardConfirm />
       </Elements>
+      <p className="mt-3 text-xs text-[#4d6558]">Apple Pay and Google Pay are inside this card form. It is shown only after the research-use attestation and the terms were accepted.</p>
     </div>
   );
 }

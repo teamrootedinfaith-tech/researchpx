@@ -21,7 +21,7 @@ export default function TermsPage() {
           treatment, or personal consumption.
         </p>
         <p>No dosing, preparation, or administration guidance is provided. No reviews are published.</p>
-        <p>Orders require an account. Payment is chosen at checkout.</p>
+        <p>One-time orders can check out as a guest after the 21+ and research-use attestation. Subscriptions require a verified account. Payment is chosen at checkout.</p>
         <p>
           Free Express 2-Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more. Founder members receive Free Express 2-Day Shipping on every order. Other shipping charges are the amounts shown at checkout. See the{" "}
           <Link href="/shipping/" className="underline underline-offset-4">

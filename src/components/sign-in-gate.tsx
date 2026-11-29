@@ -14,8 +14,6 @@ export function SignInGate({ next = "/checkout/", note }: { next?: string; note?
   const [devNotice, setDevNotice] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [register, setRegister] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -96,21 +94,11 @@ export function SignInGate({ next = "/checkout/", note }: { next?: string; note?
             className="grid gap-4"
             onSubmit={async (event) => {
               event.preventDefault();
-              const data = await submit(register ? "/api/auth/register/" : "/api/auth/login/", {
-                email,
-                password,
-                name,
-              });
+              const data = await submit("/api/auth/login/", { email, password });
               if (data) window.location.href = next;
             }}
           >
-            <h2 className="text-3xl">{register ? "Create an account." : "Sign in with email."}</h2>
-            {register && (
-              <div className="grid gap-2">
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" value={name} onChange={(event) => setName(event.target.value)} className="h-12 text-base" />
-              </div>
-            )}
+            <h2 className="text-3xl">Sign in with email.</h2>
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="h-12 text-base" />
@@ -121,11 +109,11 @@ export function SignInGate({ next = "/checkout/", note }: { next?: string; note?
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="h-12 text-base" disabled={busy}>
-              {register ? "Create account" : "Sign in"}
+              Sign in
             </Button>
-            <button type="button" className="text-sm underline" onClick={() => setRegister((value) => !value)}>
-              {register ? "Already have an account? Sign in" : "New here? Create an account"}
-            </button>
+            <Link href={`/account/signup/?next=${encodeURIComponent(next)}`} className="text-sm underline">
+              New here? Create an account
+            </Link>
             <button type="button" className="text-sm underline" onClick={() => setMode("phone")}>
               Use a mobile code instead
             </button>
