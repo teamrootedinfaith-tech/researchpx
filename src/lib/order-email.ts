@@ -118,19 +118,38 @@ export async function buildOrderEmail(input: {
     })
     .join("");
 
+  const trustIcon = (kind: string) => {
+    const paths: Record<string, string> = {
+      hplc: `<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>`,
+      lot: `<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="#438362"/>`,
+      ship: `<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>`,
+    };
+    const label = kind === "hplc" ? "HPLC" : kind === "lot" ? "LOT" : "SHIP";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="${label}" style="display:block;">
+      <g fill="none" stroke="#438362" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths[kind]}</g>
+    </svg>`;
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td bgcolor="#e7f3ea" width="40" height="40" align="center" valign="middle" style="width:40px;height:40px;background:#e7f3ea;border-radius:12px;">
+        <!--[if mso]><span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;color:#438362;">${label}</span><![endif]-->
+        <!--[if !mso]><!-->${svg}<!--<![endif]-->
+      </td>
+    </tr></table>`;
+  };
+
   const trusts = [
-    ["HPLC", "Third-party HPLC tested", "Accumark Labs certificates name the lot, the date, and the HPLC results printed on them."],
-    ["LOT", "Lot-matched COA", "The lot on this note is the lot on the certificate for that size."],
-    ["SHIP", "Free Express 2-Day Shipping on $200+", shippingLine],
+    ["hplc", "HPLC", "Third-party HPLC tested", "Accumark Labs certificates name the lot, the date, and the HPLC results printed on them."],
+    ["lot", "LOT", "Lot-matched COA", "The lot on this note is the lot on the certificate for that size."],
+    ["ship", "SHIP", "Free Express 2-Day Shipping on $200+", shippingLine],
   ]
     .map(
-      ([mark, title, body]) => `<tr><td style="padding:0 0 8px;">
+      ([kind, label, title, body]) => `<tr><td style="padding:0 0 8px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f7faf8;border-radius:12px;">
           <tr>
-            <td width="54" valign="top" style="width:54px;padding:12px 0 12px 12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;color:#438362;">${escapeHtml(mark)}</td>
+            <td width="52" valign="top" style="width:52px;padding:12px 0 12px 12px;">${trustIcon(kind)}</td>
             <td style="padding:12px;font-family:Arial,Helvetica,sans-serif;color:#14342f;">
               <p style="margin:0;font-size:14px;font-weight:700;">${escapeHtml(title)}</p>
               <p style="margin:4px 0 0;font-size:13px;line-height:1.4;color:#4d6558;">${escapeHtml(body)}</p>
+              <span style="display:none;">${escapeHtml(label)}</span>
             </td>
           </tr>
         </table>

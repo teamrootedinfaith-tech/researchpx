@@ -2,7 +2,14 @@ import { site, socialLinks } from "@/config";
 import { moneyExact } from "@/lib/catalog";
 import { membershipPriceSummary } from "@/lib/membership";
 import { formatOrderDate } from "@/lib/order-number";
+import { FlaskConical, Tag, Truck } from "lucide-react";
 import Link from "next/link";
+
+const trustIcons = {
+  HPLC: FlaskConical,
+  LOT: Tag,
+  SHIP: Truck,
+} as const;
 
 const steps = ["Received", "Packed & lot-verified", "Shipped", "Delivered"];
 
@@ -117,15 +124,20 @@ export function OrderConfirmation({
         <div>
           <p className="font-mono text-[11px] tracking-[0.14em] text-[#48745e]">WHAT WE CAN STAND BEHIND</p>
           <ul className="mt-3 grid gap-2">
-            {trusts.map(([mark, title, body]) => (
-              <li key={mark} className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-2 rounded-xl bg-[#f7faf8] p-3">
-                <p className="text-[11px] font-bold text-[#438362]">{mark}</p>
-                <div>
-                  <p className="text-sm font-semibold">{title}</p>
-                  <p className="mt-1 text-sm leading-snug text-[#4d6558]">{body}</p>
-                </div>
-              </li>
-            ))}
+            {trusts.map(([mark, title, body]) => {
+              const Icon = trustIcons[mark as keyof typeof trustIcons];
+              return (
+                <li key={mark} className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-3 rounded-xl bg-[#f7faf8] p-3">
+                  <span className="grid size-10 place-items-center rounded-xl bg-[#e7f3ea] text-[#438362]" role="img" aria-label={mark}>
+                    <Icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold">{title}</p>
+                    <p className="mt-1 text-sm leading-snug text-[#4d6558]">{body}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
         <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl bg-[#f7faf8] p-4">
