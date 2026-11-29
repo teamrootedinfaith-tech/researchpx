@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { site, socialLinks } from "@/config";
 import { moneyExact } from "@/lib/catalog";
+import { membershipPriceSummary } from "@/lib/membership";
 import { formatOrderDate, orderConfirmationSubject } from "@/lib/order-number";
 import { publicSiteUrl } from "@/lib/site-url";
 
@@ -233,6 +234,7 @@ export async function buildOrderEmail(input: {
         ${communityBlock}
         ${guestBlock}
         <tr><td bgcolor="#14342f" style="padding:22px;border-radius:0 0 18px 18px;font-family:Arial,Helvetica,sans-serif;color:#d5e6de;font-size:13px;line-height:1.6;">
+          <p style="margin:0 0 8px;">${escapeHtml(membershipPriceSummary())}</p>
           <p style="margin:0 0 8px;">Support: ${support}</p>
           ${socials ? `<p style="margin:0 0 8px;">${socials}</p>` : ""}
           <p style="margin:0 0 8px;">
@@ -264,6 +266,7 @@ export async function buildOrderEmail(input: {
     community ? `Community: ${community}` : "",
     input.guest ? `Create an account to track orders and COAs: ${origin}/account/signup/?email=${encodeURIComponent(input.email)}&next=/account/` : "",
     signoff,
+    membershipPriceSummary(),
     site.supportEmail ? `Support: ${site.supportEmail}` : "Support email is not published yet.",
   ]
     .filter(Boolean)

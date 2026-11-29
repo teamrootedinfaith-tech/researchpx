@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { membershipPrices } from "@/lib/membership";
 import { membershipPriceId } from "@/lib/payments";
+import { STRIPE_WEBHOOK_ENDPOINT, STRIPE_WEBHOOK_EVENTS } from "@/lib/stripe-webhook";
 
 const expected = [
-  { tier: "vip", cycle: "monthly", amount: 1999, interval: "month", intervalCount: 1 },
-  { tier: "vip", cycle: "annual", amount: 19990, interval: "year", intervalCount: 1 },
-  { tier: "founder", cycle: "monthly", amount: 8999, interval: "month", intervalCount: 1 },
-  { tier: "founder", cycle: "annual", amount: 89990, interval: "year", intervalCount: 1 },
-] as const;
+  { tier: "vip" as const, cycle: "monthly" as const, amount: membershipPrices.vip.monthly * 100, interval: "month", intervalCount: 1 },
+  { tier: "vip" as const, cycle: "annual" as const, amount: membershipPrices.vip.annual * 100, interval: "year", intervalCount: 1 },
+  { tier: "founder" as const, cycle: "monthly" as const, amount: membershipPrices.founder.monthly * 100, interval: "month", intervalCount: 1 },
+  { tier: "founder" as const, cycle: "annual" as const, amount: membershipPrices.founder.annual * 100, interval: "year", intervalCount: 1 },
+];
 
 function keyPrefix(value: string | undefined) {
   const text = (value ?? "")
@@ -102,5 +104,45 @@ export async function GET() {
     secretKeyPrefix: keyPrefix(secret),
     secretKeyKind: kind,
     plans,
+    webhooks: stripe ? await listLiveWebhooks(stripe) : { error: "stripe_not_configured", expectedUrl: STRIPE_WEBHOOK_ENDPOINT, supportedEvents: [...STRIPE_WEBHOOK_EVENTS], endpoints: [] },
   });
+}
+
+async function listLiveWebhooks(stripe: Stripe) {
+  const supported = [...STRIPE_WEBHOOK_EVENTS];
+  const endpoints = [];
+  try {
+    let startingAfter: string | undefined;
+    for (let page = 0; page < 5; page += 1) {
+      const list = await stripe.webhookEndpoints.list({ limit: 100, starting_after: startingAfter });
+      for (const endpoint of list.data) {
+        if (!endpoint.livemode) continue;
+        const subscribed = endpoint.enabled_events.includes("*") ? ["*"] : [...endpoint.enabled_events];
+        endpoints.push({
+          url: endpoint.url,
+          status: endpoint.status,
+          enabled: endpoint.status === "enabled",
+          events: subscribed,
+          matchesHandlerUrl: endpoint.url === STRIPE_WEBHOOK_ENDPOINT,
+          missingEvents: endpoint.enabled_events.includes("*") ? [] : supported.filter((event) => !endpoint.enabled_events.includes(event)),
+          extraEvents: endpoint.enabled_events.includes("*") ? [] : endpoint.enabled_events.filter((event) => !supported.includes(event as (typeof STRIPE_WEBHOOK_EVENTS)[number])),
+        });
+      }
+      if (!list.has_more || list.data.length === 0) break;
+      startingAfter = list.data[list.data.length - 1]?.id;
+    }
+    return {
+      expectedUrl: STRIPE_WEBHOOK_ENDPOINT,
+      supportedEvents: supported,
+      endpoints,
+      error: null,
+    };
+  } catch (error) {
+    return {
+      expectedUrl: STRIPE_WEBHOOK_ENDPOINT,
+      supportedEvents: supported,
+      endpoints,
+      error: stripeErrorCode(error),
+    };
+  }
 }

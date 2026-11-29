@@ -1,3 +1,4 @@
+import { moneyExact } from "@/lib/catalog";
 import { baseSku } from "@/lib/packs";
 
 export const membershipTiers = ["none", "member", "vip", "founder"] as const;
@@ -26,6 +27,25 @@ export function pointsMultiplier(tier: MembershipTier) {
 
 export function memberDiscountEligible(sku: string) {
   return !noMemberDiscountSkus.has(baseSku(sku));
+}
+
+/** Whole-dollar Stripe prices Rob confirmed. */
+export const membershipPrices = {
+  vip: { monthly: 19, annual: 199 },
+  founder: { monthly: 89, annual: 790 },
+} as const;
+
+export function membershipAnnualSavings(tier: "vip" | "founder") {
+  const monthly = membershipPrices[tier].monthly;
+  const annual = membershipPrices[tier].annual;
+  const yearAtMonthly = monthly * 12;
+  return { monthly, annual, yearAtMonthly, saved: yearAtMonthly - annual };
+}
+
+export function membershipPriceSummary() {
+  const vip = membershipAnnualSavings("vip");
+  const founder = membershipAnnualSavings("founder");
+  return `VIP is ${moneyExact(vip.monthly)} a month or ${moneyExact(vip.annual)} a year. A year of monthly VIP is ${moneyExact(vip.yearAtMonthly)}, so annual saves ${moneyExact(vip.saved)}. Founder is ${moneyExact(founder.monthly)} a month or ${moneyExact(founder.annual)} a year. A year of monthly Founder is ${moneyExact(founder.yearAtMonthly)}, so annual saves ${moneyExact(founder.saved)}.`;
 }
 
 export const membershipPerks = {

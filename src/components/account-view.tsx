@@ -4,7 +4,7 @@ import { CardPayment } from "@/components/card-payment";
 import { SignInGate } from "@/components/sign-in-gate";
 import { Button } from "@/components/ui/button";
 import { moneyExact } from "@/lib/catalog";
-import { isMembershipTier, membershipPerks, type MembershipTier } from "@/lib/membership";
+import { isMembershipTier, membershipPerks, membershipPrices, type MembershipTier } from "@/lib/membership";
 import { cadenceLabel, isCadence } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -188,11 +188,11 @@ export function AccountView() {
         <div className="mt-4 flex flex-wrap gap-2">
           {(["member", "vip", "founder"] as const).map((choice) => (
             <Button key={choice} type="button" variant="outline" className="h-10" onClick={() => choosePlan(choice, "monthly", setTier, setCycle, setMembershipNote, setMembershipPayment)}>
-              {choice === "member" ? "Member · Free" : choice === "vip" ? "VIP Monthly" : "Founder Monthly"}
+              {choice === "member" ? "Member · Free" : choice === "vip" ? `VIP Monthly · ${moneyExact(membershipPrices.vip.monthly)}` : `Founder Monthly · ${moneyExact(membershipPrices.founder.monthly)}`}
             </Button>
           ))}
-          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote, setMembershipPayment)}>VIP Annual</Button>
-          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote, setMembershipPayment)}>Founder Annual</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("vip", "annual", setTier, setCycle, setMembershipNote, setMembershipPayment)}>VIP Annual · {moneyExact(membershipPrices.vip.annual)}</Button>
+          <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("founder", "annual", setTier, setCycle, setMembershipNote, setMembershipPayment)}>Founder Annual · {moneyExact(membershipPrices.founder.annual)}</Button>
           {tier !== "none" && (
             <Button type="button" variant="outline" className="h-10" onClick={() => choosePlan("cancel", "monthly", setTier, setCycle, setMembershipNote, setMembershipPayment)}>Cancel plan</Button>
           )}

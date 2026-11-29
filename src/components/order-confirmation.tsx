@@ -1,5 +1,6 @@
 import { site, socialLinks } from "@/config";
 import { moneyExact } from "@/lib/catalog";
+import { membershipPriceSummary } from "@/lib/membership";
 import { formatOrderDate } from "@/lib/order-number";
 import Link from "next/link";
 
@@ -160,7 +161,8 @@ export function OrderConfirmation({
         ) : null}
       </div>
       <footer className="bg-[#14342f] px-5 py-5 text-sm leading-relaxed text-[#d5e6de]">
-        <p>{site.supportEmail ? <>Support: <a className="text-white underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></> : "Support email is not published yet."}</p>
+        <p>{membershipPriceSummary()}</p>
+        <p className="mt-2">{site.supportEmail ? <>Support: <a className="text-white underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></> : "Support email is not published yet."}</p>
         {socials.length ? (
           <p className="mt-2 flex flex-wrap gap-3">
             {socials.map((item) => (

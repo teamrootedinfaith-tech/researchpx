@@ -1,6 +1,7 @@
 "use client";
 
-import { membershipPerks } from "@/lib/membership";
+import { moneyExact } from "@/lib/catalog";
+import { membershipAnnualSavings, membershipPerks, membershipPriceSummary, membershipPrices } from "@/lib/membership";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -53,7 +54,6 @@ export function MembershipPlans() {
             </CycleButton>
             <CycleButton current={cycle === "annual"} onClick={() => setCycle("annual")}>
               Annual
-              <span className="ml-2 rounded-full bg-[#438362] px-2 py-0.5 text-[10px] font-semibold tracking-normal text-white">2 months free</span>
             </CycleButton>
           </div>
         </div>
@@ -85,6 +85,10 @@ export function MembershipPlans() {
             <dd className="mt-1 text-[#4d6558]">
               Member earns 2.5× points per dollar, VIP 5×, and Founder 10×. Founder also includes 2,500 bonus points each month.
             </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Plan prices</dt>
+            <dd className="mt-1 text-[#4d6558]">{membershipPriceSummary()}</dd>
           </div>
           <div>
             <dt className="font-semibold">Cancel anytime</dt>
@@ -167,13 +171,21 @@ function Price({ cycle, tier, light }: { cycle: Cycle; tier: "member" | "vip" | 
     );
   }
   const annual = cycle === "annual";
-  const main = tier === "vip" ? (annual ? "$199.90/yr" : "$19.99/mo") : annual ? "$899.90/yr" : "$89.99/mo";
-  const sub = tier === "vip" ? (annual ? "$16.66/mo, billed yearly" : "or $199.90 billed yearly") : annual ? "$74.99/mo, billed yearly" : "or $899.90 billed yearly";
+  const price = membershipPrices[tier];
+  const math = membershipAnnualSavings(tier);
+  const main = annual ? `${moneyExact(price.annual)}/yr` : `${moneyExact(price.monthly)}/mo`;
+  const sub = annual
+    ? `12 × ${moneyExact(price.monthly)} is ${moneyExact(math.yearAtMonthly)}`
+    : `or ${moneyExact(price.annual)} billed yearly`;
   return (
     <p className="mt-5">
       <span className="text-4xl font-[750] tracking-[-0.04em]">{main}</span>
       <span className={`mt-1 block text-sm ${muted}`}>{sub}</span>
-      <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${light ? "bg-[#e8f0e5] text-[#184a3c]" : "bg-[#438362] text-white"}`}>2 Months Free</span>
+      {annual && (
+        <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${light ? "bg-[#e8f0e5] text-[#184a3c]" : "bg-[#438362] text-white"}`}>
+          Save {moneyExact(math.saved)}
+        </span>
+      )}
     </p>
   );
 }

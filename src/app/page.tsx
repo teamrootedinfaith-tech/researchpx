@@ -5,6 +5,7 @@ import { RestockForm } from "@/components/restock-form";
 import { catalog } from "@/data/catalog";
 import { moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
+import { membershipPriceSummary } from "@/lib/membership";
 import Link from "next/link";
 
 const expressShipping = shippingMethods.find((method) => method.id === "two-day");
@@ -112,6 +113,10 @@ const faqs = [
     q: "What about a return?",
     a: "If something arrives damaged or wrong, keep the packaging and send the order number with photos of the box and the vial label.",
     shipping: true,
+  },
+  {
+    q: "What do VIP and Founder cost?",
+    a: membershipPriceSummary(),
   },
   {
     q: "Who gets in?",

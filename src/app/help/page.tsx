@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { InquiryForm } from "@/components/inquiry-form";
 import { moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
+import { membershipPriceSummary } from "@/lib/membership";
 import Link from "next/link";
 
 const expressShipping = shippingMethods.find((method) => method.id === "two-day");
@@ -111,6 +112,11 @@ const faqs = [
         publicly.
       </p>
     ),
+  },
+  {
+    id: "membership",
+    question: "What do VIP and Founder cost?",
+    body: <p>{membershipPriceSummary()} Member stays free. Annual is not two months free.</p>,
   },
   {
     id: "ordering",
