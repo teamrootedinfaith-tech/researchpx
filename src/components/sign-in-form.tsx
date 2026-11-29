@@ -1,6 +1,6 @@
 "use client";
 
-import { GoogleButton } from "@/components/google-button";
+import { AuthDivider, GoogleButton } from "@/components/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,10 @@ export function SignInForm({ next, googleNotice }: { next?: string; googleNotice
       <h1 className="text-4xl">Sign in</h1>
       <p className="mt-3 text-sm text-[#4d6558]">The cart stays in this browser. An unverified email can still place a one-time order.</p>
       {googleNotice ? <p className="mt-3 text-sm text-destructive">{googleNotice}</p> : null}
-      <div className="mt-4"><GoogleButton next={destination} /></div>
+      <div className="mt-4 grid gap-4">
+        <GoogleButton next={destination} />
+        <AuthDivider label="or sign in with email" />
+      </div>
       <form
         className="mt-6 grid gap-4"
         onSubmit={async (event) => {

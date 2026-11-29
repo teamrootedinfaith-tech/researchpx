@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GoogleButton } from "@/components/google-button";
+import { AuthDivider, GoogleButton } from "@/components/google-button";
 import { phoneError } from "@/lib/phone";
 import { researcherTypes } from "@/lib/researcher";
 import { safeNextPath } from "@/lib/site-url";
@@ -70,6 +70,8 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
         window.location.href = `/account/check-email/?email=${encodeURIComponent(address.trim().toLowerCase())}&next=${encodeURIComponent(destination)}`;
       }}
     >
+      <GoogleButton next={destination} />
+      <AuthDivider label="or sign up with email" />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="firstName">First name</Label>
@@ -126,7 +128,6 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
           <Link href="/account/reset/" className="underline">Reset password</Link>
         </p>
       ) : null}
-      <GoogleButton next={destination} />
       <Button type="submit" className="h-12 text-base" disabled={busy || !ruo}>{busy ? "Creating account…" : "Create account"}</Button>
       <p className="text-sm">
         Already have an account? <Link href={`/account/sign-in/?next=${encodeURIComponent(destination)}`} className="underline">Sign in</Link>

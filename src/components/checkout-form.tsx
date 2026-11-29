@@ -14,7 +14,7 @@ import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
-import { GoogleButton } from "@/components/google-button";
+import { AuthDivider, GoogleButton } from "@/components/google-button";
 import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
 
 type Account = {
@@ -148,10 +148,11 @@ export function CheckoutForm() {
       <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 px-4 py-10" data-testid="checkout-choice">
         <h1 className="text-4xl">Checkout</h1>
         <p className="text-sm leading-relaxed text-[#4d6558]">The cart stays in this browser. One-time orders can check out as a guest. Subscriptions need an account.</p>
-        <button type="button" className="h-12 rounded-lg bg-[#14342f] font-semibold text-white" onClick={() => setGuestEntry(true)}>Guest checkout</button>
+        <GoogleButton next="/checkout/" />
+        <AuthDivider label="or" />
         <a href="/account/sign-in/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Sign in</a>
         <a href="/account/signup/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Create account</a>
-        <GoogleButton next="/checkout/" />
+        <button type="button" className="h-12 rounded-lg bg-[#14342f] font-semibold text-white" onClick={() => setGuestEntry(true)}>Guest checkout</button>
         <p className="text-xs text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
       </div>
     );

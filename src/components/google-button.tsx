@@ -16,7 +16,7 @@ function GoogleMark() {
 export function GoogleButton({ next }: { next: string }) {
   const [enabled, setEnabled] = useState(false);
   const href = `/api/auth/google/?next=${encodeURIComponent(next)}`;
-  const className = "flex h-10 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f]";
+  const className = "flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f]";
 
   useEffect(() => {
     fetch("/api/commerce/status/")
@@ -39,5 +39,15 @@ export function GoogleButton({ next }: { next: string }) {
       <GoogleMark />
       Continue with Google
     </a>
+  );
+}
+
+export function AuthDivider({ label }: { label: string }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-sm text-[#5d7368]">
+      <span className="h-px bg-[#d7e0db]" />
+      <span className="shrink-0">{label}</span>
+      <span className="h-px bg-[#d7e0db]" />
+    </div>
   );
 }
