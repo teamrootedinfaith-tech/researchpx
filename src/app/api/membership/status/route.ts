@@ -10,14 +10,22 @@ const expected = [
 ] as const;
 
 function keyPrefix(value: string | undefined) {
-  const text = value?.trim() ?? "";
+  const text = (value ?? "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .trim();
+  if (!text) return "";
   if (text.startsWith("pk_live")) return "pk_live";
   if (text.startsWith("pk_test")) return "pk_test";
   if (text.startsWith("sk_live")) return "sk_live";
   if (text.startsWith("sk_test")) return "sk_test";
+  if (text.startsWith("rk_live")) return "rk_live";
+  if (text.startsWith("rk_test")) return "rk_test";
   if (text.startsWith("pk_")) return "pk_";
   if (text.startsWith("sk_")) return "sk_";
-  return "";
+  if (text.startsWith("rk_")) return "rk_";
+  return "unrecognized";
 }
 
 function secretKind(value: string | undefined) {
