@@ -17,6 +17,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
 import { AuthDivider, GoogleButton } from "@/components/google-button";
 import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
+import { StreetAddressInput } from "@/components/street-address-input";
+import { phoneError } from "@/lib/phone";
+import { isResearcherType, researcherTypes } from "@/lib/researcher";
 
 type Account = {
   id: string;
@@ -28,6 +31,7 @@ type Account = {
   pointsBalance?: number;
   emailVerified?: boolean;
   profileComplete?: boolean;
+  researcherType?: string;
 };
 
 type Placed = {
@@ -47,6 +51,31 @@ type Placed = {
 };
 
 const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
+const CHECKOUT_DRAFT_KEY = "researchpx.checkoutDraft";
+
+type CheckoutDraft = {
+  email?: string;
+  phone?: string;
+  shipName?: string;
+  organization?: string;
+  address1?: string;
+  address2?: string;
+  city?: string;
+  region?: string;
+  postalCode?: string;
+  country?: string;
+  purpose?: string;
+};
+
+function readCheckoutDraft(): CheckoutDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(CHECKOUT_DRAFT_KEY) || "null") as CheckoutDraft | null;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
@@ -63,6 +92,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const [postalCode, setPostalCode] = useState("");
   const [country, setCountry] = useState("United States");
   const [purpose, setPurpose] = useState("");
+  const [researcherType, setResearcherType] = useState("");
   const [shippingMethod, setShippingMethod] = useState<string>("two-day");
   const [promoInput, setPromoInput] = useState("");
   const [promoCode, setPromoCode] = useState("");
@@ -80,13 +110,41 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { user?: Account } | null) => {
         if (cancelled) return;
-        setAccount(data?.user ?? null);
-        if (data?.user?.email) setEmail(data.user.email);
-        if (data?.user?.phone) setPhone(data.user.phone);
-        if (data?.user?.name) setShipName(data.user.name);
+        const user = data?.user ?? null;
+        const draft = readCheckoutDraft();
+        setAccount(user);
+        if (user?.email) setEmail(user.email);
+        else if (draft?.email) setEmail(draft.email);
+        if (user?.phone) setPhone(user.phone);
+        else if (draft?.phone) setPhone(draft.phone);
+        if (user?.name) setShipName(user.name);
+        else if (draft?.shipName) setShipName(draft.shipName);
+        if (user?.researcherType) setResearcherType(user.researcherType);
+        if (draft?.organization) setOrganization(draft.organization);
+        if (draft?.address1) setAddress1(draft.address1);
+        if (draft?.address2) setAddress2(draft.address2);
+        if (draft?.city) setCity(draft.city);
+        if (draft?.region) setRegion(draft.region);
+        if (draft?.postalCode) setPostalCode(draft.postalCode);
+        if (draft?.country) setCountry(draft.country);
+        if (draft?.purpose) setPurpose(draft.purpose);
       })
       .catch(() => {
-        if (!cancelled) setAccount(null);
+        if (cancelled) return;
+        setAccount(null);
+        const draft = readCheckoutDraft();
+        if (!draft) return;
+        if (draft.email) setEmail(draft.email);
+        if (draft.phone) setPhone(draft.phone);
+        if (draft.shipName) setShipName(draft.shipName);
+        if (draft.organization) setOrganization(draft.organization);
+        if (draft.address1) setAddress1(draft.address1);
+        if (draft.address2) setAddress2(draft.address2);
+        if (draft.city) setCity(draft.city);
+        if (draft.region) setRegion(draft.region);
+        if (draft.postalCode) setPostalCode(draft.postalCode);
+        if (draft.country) setCountry(draft.country);
+        if (draft.purpose) setPurpose(draft.purpose);
       });
     fetch("/api/commerce/status/")
       .then((response) => response.json())
@@ -136,10 +194,24 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   }, [freeExpress]);
 
   const attested = ruo && terms;
+  const needsProfile = Boolean(account && account.profileComplete === false);
+  const addressComplete = [address1, city, region, postalCode, country].every((value) => value.trim().length > 0);
 
-  if (account && account.profileComplete === false) {
-    if (typeof window !== "undefined") window.location.href = "/account/finish/?next=/checkout/";
-    return <p className="px-5 py-16 text-center">Finish your account to continue.</p>;
+  function saveDraft() {
+    const draft: CheckoutDraft = { email, phone, shipName, organization, address1, address2, city, region, postalCode, country, purpose };
+    try {
+      sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      /* private mode */
+    }
+  }
+
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+    } catch {
+      /* private mode */
+    }
   }
 
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
@@ -149,10 +221,10 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
       <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 px-4 py-10" data-testid="checkout-choice">
         <h1 className="text-4xl">Checkout</h1>
         <p className="text-sm leading-relaxed text-[#4d6558]">The cart stays in this browser. One-time orders can check out as a guest. Subscriptions need an account.</p>
-        <GoogleButton next="/checkout/" enabled={googleReady} />
+        <GoogleButton next="/checkout/" enabled={googleReady} onClick={saveDraft} />
         <AuthDivider label="or" />
-        <a href="/account/sign-in/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Sign in</a>
-        <a href="/account/signup/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Create account</a>
+        <a href="/account/sign-in/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold" onClick={saveDraft}>Sign in</a>
+        <a href="/account/signup/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold" onClick={saveDraft}>Create account</a>
         <button type="button" className="h-12 rounded-lg bg-[#14342f] font-semibold text-white" onClick={() => setGuestEntry(true)}>Guest checkout</button>
         <p className="text-xs text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
       </div>
@@ -185,7 +257,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
             {quote.subscribeSavings > 0 && <li className="flex justify-between border-t pt-3"><span>Subscribe & Save 10%</span><span>−{moneyExact(quote.subscribeSavings)}</span></li>}
           </ul>
         )}
-        <SignInGate next="/checkout/" googleReady={googleReady} note="Subscriptions require an account so you can skip, pause, or cancel deliveries." />
+        <SignInGate next="/checkout/" googleReady={googleReady} beforeLeave={saveDraft} note="Subscriptions require an account so you can skip, pause, or cancel deliveries." />
       </div>
     );
   }
@@ -245,7 +317,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
               </>
             ) : (
               <>
-                Guest checkout. <a href="/account/sign-in/?next=/checkout/" className="underline">Sign in</a> or <a href="/account/signup/?next=/checkout/" className="underline">create an account</a>. The cart stays in this browser.
+                Guest checkout. <a href="/account/sign-in/?next=/checkout/" className="underline" onClick={saveDraft}>Sign in</a> or <a href="/account/signup/?next=/checkout/" className="underline" onClick={saveDraft}>create an account</a>. The cart stays in this browser.
               </>
             )}
           </p>
@@ -267,8 +339,19 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
               <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} className={fieldClass} autoComplete="email" />
             </Field>
             <Field label="Phone" id="phone">
-              <Input id="phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className={fieldClass} autoComplete="tel" />
+              <Input id="phone" type="tel" required={needsProfile} value={phone} onChange={(event) => setPhone(event.target.value)} className={fieldClass} autoComplete="tel" />
             </Field>
+            {needsProfile && (
+              <div className="grid gap-1.5">
+                <Label htmlFor="researcherType">Researcher type</Label>
+                <select id="researcherType" required value={researcherType} onChange={(event) => setResearcherType(event.target.value)} className="h-12 w-full rounded-lg border bg-white px-3 text-base">
+                  <option value="">Select a researcher type</option>
+                  {researcherTypes.map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         </section>
 
@@ -282,7 +365,21 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
               <Input id="organization" value={organization} onChange={(event) => setOrganization(event.target.value)} className={fieldClass} />
             </Field>
             <Field label="Street address" id="address1">
-              <Input id="address1" required value={address1} onChange={(event) => setAddress1(event.target.value)} className={fieldClass} autoComplete="address-line1" />
+              <StreetAddressInput
+                id="address1"
+                value={address1}
+                onChange={setAddress1}
+                className={fieldClass}
+                onPlace={(place) => {
+                  setAddress1(place.address1);
+                  setAddress2("");
+                  setCity(place.city);
+                  setRegion(place.region);
+                  setPostalCode(place.postalCode);
+                  if (place.country) setCountry(place.country);
+                  requestAnimationFrame(() => document.getElementById("address2")?.focus());
+                }}
+              />
             </Field>
             <Field label="Apartment, suite, or lab (optional)" id="address2">
               <Input id="address2" value={address2} onChange={(event) => setAddress2(event.target.value)} className={fieldClass} autoComplete="address-line2" />
@@ -350,7 +447,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
             <PayOption
               checked={paymentMethod === "card"}
               onSelect={() => setPaymentMethod("card")}
-              title="Card"
+              title="Pay with Credit Card"
               testId="pay-card"
               disabled={!attested}
               detail={
@@ -401,6 +498,17 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
                 setError("Choose a laboratory research purpose.");
                 return;
               }
+              if (needsProfile) {
+                const invalidPhone = phoneError(phone);
+                if (invalidPhone) {
+                  setError(invalidPhone);
+                  return;
+                }
+                if (!isResearcherType(researcherType)) {
+                  setError("Choose a researcher type.");
+                  return;
+                }
+              }
               setBusy(true);
               const response = await fetch("/api/orders/", {
                 method: "POST",
@@ -423,6 +531,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
                   region,
                   postalCode,
                   country,
+                  ...(needsProfile ? { researcherType } : {}),
                 }),
               });
               const data = (await response.json().catch(() => ({}))) as Placed & { error?: string };
@@ -432,10 +541,11 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
                 return;
               }
               clear();
+              clearDraft();
               setPlaced(data);
             }}
           >
-            {busy ? "Placing order…" : quote.ok ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
+            {busy ? "Placing order…" : quote.ok && addressComplete ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
           </Button>
           <p className="mt-3 text-center text-xs text-[#4d6558]">Discreet · COA on posted lots · Tracked</p>
           <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
@@ -445,7 +555,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
               disabled={busy || !quote.ok || !attested}
               onClick={() => document.getElementById("place-order")?.click()}
             >
-              {busy ? "Placing order…" : quote.ok ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
+              {busy ? "Placing order…" : quote.ok && addressComplete ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
             </Button>
           </div>
         </section>
@@ -487,11 +597,13 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
               {quote.paymentDiscount > 0 && (
                 <Row label="8% off applied" value={`−${moneyExact(quote.paymentDiscount)}`} />
               )}
-              <Row label="Shipping" value={quote.shipping === 0 ? "Free" : moneyExact(quote.shipping)} />
-              <p className="flex justify-between text-base font-semibold">
-                <span>Total</span>
-                <span className="tabular-nums">{moneyExact(quote.total)}</span>
-              </p>
+              <Row label="Shipping" value={addressComplete ? (quote.shipping === 0 ? "Free" : moneyExact(quote.shipping)) : "Calculated after address"} />
+              {addressComplete && (
+                <p className="flex justify-between text-base font-semibold">
+                  <span>Total</span>
+                  <span className="tabular-nums">{moneyExact(quote.total)}</span>
+                </p>
+              )}
             </div>
           </>
         )}
@@ -501,7 +613,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
           <p className="text-xs leading-relaxed text-[#4d6558]">
             {freeExpress
               ? "Free Express 2-Day Shipping is selected. Standard tracked is also free on this order."
-              : `Free Express 2-Day Shipping on orders ${moneyExact(freeShippingThreshold)}+. Under that, standard tracked is ${moneyExact(shippingMethods.find((method) => method.id === "ground")?.price ?? 0)} and Express 2-Day Shipping is ${moneyExact(shippingMethods.find((method) => method.id === "two-day")?.price ?? 0)}. Founder members get Free Express 2-Day Shipping on every order.`}
+              : `Free Express 2-Day Shipping on orders ${moneyExact(freeShippingThreshold)}+. Founder members get Free Express 2-Day Shipping on every order.`}
           </p>
           {shippingMethods.map((method) => {
             const merchandise = quote.ok ? quote.amountTowardFreeShipping : subtotal;
@@ -519,7 +631,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
                     <span>{method.label}</span>
-                    <span className="shrink-0 font-medium tabular-nums">{price === 0 ? "Free ($0)" : moneyExact(price)}</span>
+                    {addressComplete && <span className="shrink-0 font-medium tabular-nums">{price === 0 ? "Free ($0)" : moneyExact(price)}</span>}
                   </span>
                   <span className="block text-xs text-[#4d6558]">{method.detail}</span>
                 </span>

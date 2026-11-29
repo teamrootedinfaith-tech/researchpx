@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignInGate({ next = "/checkout/", note, googleReady }: { next?: string; note?: string; googleReady: boolean }) {
+export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave }: { next?: string; note?: string; googleReady: boolean; beforeLeave?: () => void }) {
   const [mode, setMode] = useState<"phone" | "email" | "password">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -112,7 +112,7 @@ export function SignInGate({ next = "/checkout/", note, googleReady }: { next?: 
             <Button type="submit" className="h-12 text-base" disabled={busy}>
               Sign in
             </Button>
-            <Link href={`/account/signup/?next=${encodeURIComponent(next)}`} className="text-sm underline">
+            <Link href={`/account/signup/?next=${encodeURIComponent(next)}`} className="text-sm underline" onClick={beforeLeave}>
               New here? Create an account
             </Link>
             <button type="button" className="text-sm underline" onClick={() => setMode("phone")}>
@@ -122,7 +122,7 @@ export function SignInGate({ next = "/checkout/", note, googleReady }: { next?: 
         )}
 
         <div className="mt-6 border-t pt-4">
-          <GoogleButton next={next} enabled={googleReady} />
+          <GoogleButton next={next} enabled={googleReady} onClick={beforeLeave} />
           <p className="mt-3 text-xs text-[#4d6558]">
             <Link href="/terms/" className="underline">Terms</Link>
             {" · "}

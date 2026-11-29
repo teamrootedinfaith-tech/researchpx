@@ -1,13 +1,16 @@
 import { Prisma } from "@prisma/client";
 import type Stripe from "stripe";
 import { prisma } from "@/lib/db";
+import { prepareOrderConfirmation } from "@/lib/send-order-confirmation";
 import {
   membershipEffect,
   planStripeEvent,
   runPlan,
+  shouldEmailPaidOrder,
   subscribeSaveStatus,
   type InvoicePlan,
   type OrderTouch,
+  type StripePlan,
   type StripeWriter,
   type SubscriptionPlan,
 } from "@/lib/stripe-webhook";
@@ -155,16 +158,33 @@ async function flagInvoiceFailure(tx: Tx, input: InvoicePlan) {
   });
 }
 
+async function pendingCardOrders(plan: StripePlan) {
+  if (plan.kind !== "order_paid") return [];
+  const where = orderWhere(plan);
+  if (!where) return [];
+  return prisma.order.findMany({
+    where: { AND: [where, { status: "pending_card" }] },
+    include: { lines: true },
+  });
+}
+
 export async function dispatchStripeEventPrisma(event: Stripe.Event) {
   const plan = planStripeEvent(event);
+  const waiting = plan.kind === "order_paid" ? await pendingCardOrders(plan) : [];
   try {
     await prisma.$transaction(async (tx) => {
       await tx.stripeEvent.create({ data: { id: event.id, type: event.type } });
       await runPlan(writer(tx), plan);
     });
-    return { duplicate: false as const, plan };
   } catch (error) {
     if (isUnique(error)) return { duplicate: true as const, plan };
     throw error;
   }
+  for (const prior of waiting) {
+    if (!shouldEmailPaidOrder(prior.status)) continue;
+    const current = await prisma.order.findUnique({ where: { id: prior.id }, include: { lines: true } });
+    if (!current || current.status !== "paid") continue;
+    await prepareOrderConfirmation(current, { send: true });
+  }
+  return { duplicate: false as const, plan };
 }

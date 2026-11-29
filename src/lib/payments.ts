@@ -48,7 +48,6 @@ export function getCardProcessor(): CardProcessor | null {
         amount: charge.amountCents,
         currency: "usd",
         automatic_payment_methods: { enabled: true },
-        receipt_email: charge.email,
         metadata: { orderNumber: charge.orderNumber },
       });
       if (!intent.client_secret) throw new Error("Stripe did not return a client secret.");

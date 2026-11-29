@@ -77,6 +77,11 @@ export function orderStatusAfter(current: string, action: "paid" | "payment_fail
   return action === "paid" ? "paid" : "payment_failed";
 }
 
+/** Card orders wait for the first transition into paid. Bank and crypto already emailed at create. */
+export function shouldEmailPaidOrder(previousStatus: string) {
+  return previousStatus === "pending_card";
+}
+
 export function membershipEffect(status: string, deleted: boolean): MembershipEffect {
   if (deleted || status === "canceled" || status === "incomplete_expired") return "downgrade";
   if (status === "active" || status === "trialing") return "active";

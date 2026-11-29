@@ -9,6 +9,7 @@ import {
   membershipClientSecret,
   membershipEffect,
   orderStatusAfter,
+  shouldEmailPaidOrder,
   planStripeEvent,
   pointsForPaidMembershipInvoice,
   subscribeSaveStatus,
@@ -77,6 +78,11 @@ test("payment_intent.payment_failed never plans a paid order", () => {
   assert.equal(orderStatusAfter("paid", "payment_failed"), "paid");
   assert.equal(orderStatusAfter("pending_card", "payment_failed"), "payment_failed");
   assert.equal(orderStatusAfter("payment_failed", "paid"), "paid");
+  assert.equal(shouldEmailPaidOrder("pending_card"), true);
+  assert.equal(shouldEmailPaidOrder("paid"), false);
+  assert.equal(shouldEmailPaidOrder("pending_bank"), false);
+  assert.equal(shouldEmailPaidOrder("pending_crypto"), false);
+  assert.equal(shouldEmailPaidOrder("payment_failed"), false);
 });
 
 test("checkout.session.completed is a no-op unless the session is paid and names an order", () => {

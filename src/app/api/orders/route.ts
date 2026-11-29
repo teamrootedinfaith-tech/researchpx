@@ -6,13 +6,13 @@ import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { isProfileComplete } from "@/lib/profile";
+import { normalizePhone, phoneError } from "@/lib/phone";
+import { isResearcherType } from "@/lib/researcher";
 import { cadenceMonths, type Cadence } from "@/lib/subscribe";
-import { getOption } from "@/lib/catalog";
 import { lotForSku } from "@/lib/lots";
 import path from "node:path";
 import { createOrderNumber } from "@/lib/order-number";
-import { buildOrderEmail } from "@/lib/order-email";
-import { sendTransactionalEmail } from "@/lib/email";
+import { prepareOrderConfirmation } from "@/lib/send-order-confirmation";
 import { withDb } from "@/lib/db-error";
 
 async function listOrders() {
@@ -54,6 +54,7 @@ async function placeOrder(request: Request) {
         region?: string;
         postalCode?: string;
         country?: string;
+        researcherType?: string;
       }
     | null;
 
@@ -72,8 +73,25 @@ async function placeOrder(request: Request) {
     if (!body[field]?.trim()) return NextResponse.json({ error: "Complete the contact and shipping fields." }, { status: 400 });
   }
 
+  const attestedAt = new Date();
   if (user && !isProfileComplete(user)) {
-    return NextResponse.json({ error: "Finish your account before placing an order.", code: "profile" }, { status: 403 });
+    const message = phoneError(body.phone ?? "");
+    const phone = normalizePhone(body.phone ?? "");
+    if (!phone) return NextResponse.json({ error: message || "Enter a phone number." }, { status: 400 });
+    const researcherType = body.researcherType?.trim() ?? "";
+    if (!isResearcherType(researcherType)) return NextResponse.json({ error: "Choose a researcher type." }, { status: 400 });
+    const taken = await prisma.user.findUnique({ where: { phone } });
+    if (taken && taken.id !== user.id) {
+      return NextResponse.json({ error: "An account with that phone number already exists." }, { status: 409 });
+    }
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        phone,
+        researcherType,
+        ruoAttestedAt: user.ruoAttestedAt ?? attestedAt,
+      },
+    });
   }
   const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
   const quote = quoteCart({
@@ -104,7 +122,6 @@ async function placeOrder(request: Request) {
   }
 
   const number = createOrderNumber();
-  const attestedAt = new Date();
   const status = paymentMethod === "card" ? "pending_card" : paymentMethod === "bank" ? "pending_bank" : "pending_crypto";
   const order = await prisma.order.create({
     data: {
@@ -207,39 +224,16 @@ async function placeOrder(request: Request) {
     }
   }
 
-  const emailLines = order.lines.map((line) => ({
-    name: line.name,
-    size: line.size,
-    quantity: line.quantity,
-    lot: line.lot,
-    coaPath: line.coaPath,
-    image: getOption(line.sku)?.option.image ?? "",
-    unitCents: line.unitCents,
-  }));
-  const message = await buildOrderEmail({
-    orderNumber: order.number,
-    email: order.email,
-    lines: emailLines,
-    guest: !user,
-    communityUrl: process.env.COMMUNITY_URL,
-    total: quote.total,
-    placedAt: order.createdAt,
-  });
+  const prepared = await prepareOrderConfirmation(order, { send: paymentMethod !== "card" });
+  const { message, delivery, emailLines } = prepared;
   const attachedNames = new Set(message.attached);
-  const delivery = await sendTransactionalEmail({
-    to: order.email,
-    subject: message.subject,
-    html: message.html,
-    text: message.text,
-    attachments: message.attachments,
-  });
   const confirmation = {
     orderNumber: order.number,
     status: order.status,
     emailSubject: message.subject,
     emailHtml: message.html,
-    emailSent: delivery.sent,
-    emailNotice: delivery.sent ? undefined : "Email is not configured. The confirmation was not sent.",
+    emailSent: paymentMethod === "card" ? false : delivery.sent,
+    emailNotice: paymentMethod === "card" || delivery.sent ? undefined : "Email is not configured. The confirmation was not sent.",
     guest: !user,
     email: order.email,
     communityUrl: process.env.COMMUNITY_URL?.trim() || null,

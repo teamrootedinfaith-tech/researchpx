@@ -9,7 +9,7 @@ function GoogleMark() {
   );
 }
 
-export function GoogleButton({ next, enabled }: { next: string; enabled: boolean }) {
+export function GoogleButton({ next, enabled, onClick }: { next: string; enabled: boolean; onClick?: () => void }) {
   const href = `/api/auth/google/?next=${encodeURIComponent(next)}`;
   const className = "flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f]";
 
@@ -23,7 +23,7 @@ export function GoogleButton({ next, enabled }: { next: string; enabled: boolean
   }
 
   return (
-    <a href={href} data-testid="google-button" className={`${className} hover:bg-[#f8f9fa]`}>
+    <a href={href} data-testid="google-button" className={`${className} hover:bg-[#f8f9fa]`} onClick={onClick}>
       <GoogleMark />
       Continue with Google
     </a>

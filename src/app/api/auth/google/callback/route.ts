@@ -3,7 +3,7 @@ import { accountUnavailable, isDatabaseUnavailable } from "@/lib/db-error";
 import { attachSession, createSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { googleMockEnabled, mockGoogleProfile, readGoogleOAuth } from "@/lib/google-oauth";
-import { isProfileComplete } from "@/lib/profile";
+import { afterGoogleDestination, isProfileComplete } from "@/lib/profile";
 import { browserOrigin } from "@/lib/site-url";
 
 type GoogleProfile = {
@@ -107,6 +107,6 @@ async function finish(request: Request, origin: string) {
   }
 
   const session = await createSession(user.id);
-  const destination = isProfileComplete(user) ? next : `/account/finish/?next=${encodeURIComponent(next)}`;
+  const destination = afterGoogleDestination(next, isProfileComplete(user));
   return attachSession(NextResponse.redirect(`${origin}${destination}`), session);
 }

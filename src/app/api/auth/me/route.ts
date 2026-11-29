@@ -17,6 +17,7 @@ async function currentUser() {
       pointsBalance: user.pointsBalance,
       emailVerified: Boolean(user.emailVerifiedAt),
       profileComplete: isProfileComplete(user),
+      researcherType: user.researcherType,
       firstName: user.firstName,
       lastName: user.lastName,
     },
