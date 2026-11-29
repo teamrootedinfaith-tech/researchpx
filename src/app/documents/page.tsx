@@ -34,7 +34,7 @@ export default function DocumentsPage() {
           ["1", "Read the label", "Find the compound name and the lot or batch number printed on the vial you received."],
           ["2", "Match the report", "The certificate should name the same compound, the same size, and the same lot number."],
           ["3", "Check the source", "Note the issuing laboratory, the report date, the tests, and the purity as printed."],
-          ["4", "Ask if it is missing", "Bacteriostatic water has no posted certificate. A report for a different size is not treated as a match."],
+          ["4", "Ask if it is missing", "PX H20 has no posted certificate. A report for a different size is not treated as a match."],
         ].map(([step, title, copy]) => (
           <li key={step} className="rounded-xl border bg-white p-5">
             <p className="font-mono text-xs text-[#1a5c3a]">{step}</p>

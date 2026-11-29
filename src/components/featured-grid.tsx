@@ -3,7 +3,7 @@
 import { ProductCard } from "@/components/product-card";
 import { catalog } from "@/data/catalog";
 
-const slugs = ["ghk-cu", "bpc-157", "tirzepatide", "wolverine"];
+const slugs = ["ghk-cu", "bpc-157", "px-2-tz", "wolverine"];
 
 export function FeaturedGrid() {
   const products = slugs

@@ -15,7 +15,7 @@ The supplier storefront (password-gated) is the source for the certificates in `
 
 Filled:
 
-- Form: lyophilized powder for every peptide listing, matching the supplier’s product pages. Bacteriostatic water stays a liquid diluent in 3 mL and 10 mL.
+- Form: lyophilized powder for every peptide listing, matching the supplier’s product pages. PX H20 stays a liquid diluent in 3 mL and 10 mL.
 - Storage: no numeric temperature was published. The FAQ says most lyophilized compounds should be kept cool, dry, and away from direct light. The shipping policy says lyophilized peptides remain stable at ambient temperatures throughout normal transport.
 - Reconstitution: still not published. No solvent or volume was on the listings or the certificates, so none was added.
 - Blend measurements: GLOW, KLOW, Wolverine, Cagri/Sema, and CJC-1295 (no DAC) / Ipamorelin now show the component amounts measured on each certificate lot. Those figures are assay results, not a formula promised for every future vial.
@@ -27,11 +27,11 @@ Still open:
 - Support email, indexing, confirmed shipping rates, handling time, ship-from location, countries served, return window, and refund method. The homepage FAQ points at `/shipping/` for rates and returns and does not state a ship date, a rate, or a return window.
 - Stripe test keys, a hosted database, Google OAuth, Twilio, bank details, and crypto wallets. The list is in “What the owner must set up” below.
 - Reconstitution volumes. Do not add them unless the supplier publishes a solvent and a volume that is not a dose.
-- Bacteriostatic water has no certificate. Benzyl alcohol concentration is still unpublished.
+- PX H20 has no certificate. Benzyl alcohol concentration is still unpublished.
 - Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg still need real bottle photographs. The catalog shows a neutral “Image coming soon” placeholder for both. Do not put the old illustrated vials back.
 - GHK-Cu 100 mg appears as a dosage label on the supplier product record but is not a purchasable variation and has no certificate. It was not added.
 - Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg are in the catalog with certificates. Their prices are placeholders: the supplier did not publish a price for either single vial, and ResearchPX prices for other sizes do not fix a number for these two. Set `price` on those options in `src/data/catalog.ts` before they can be added to a bag.
-- Confirmed sizes already on the site, with certificates: Retatrutide 10 mg and 30 mg, Semaglutide 5 mg and 10 mg, Tirzepatide 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), Bacteriostatic Water 3 mL and 10 mL (water has no certificate).
+- Confirmed sizes already on the site, with certificates: PX 3-RT 10 mg and 30 mg, Semaglutide 5 mg and 10 mg, PX 2-TZ 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), PX H20 3 mL and 10 mL (water has no certificate).
 
 
 ## Label artwork
@@ -71,8 +71,8 @@ The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to ch
 | Wolverine | 10 mg | $57 | $107 | $152 | $507 |
 | Wolverine | 20 mg | $90 | $169 | $240 | $800 |
 | AOD-9604 | 5 mg | $45 | $84 | $120 | $400 |
-| Bacteriostatic Water | 3 mL | $10 | $18 | $26 | $88 |
-| Bacteriostatic Water | 10 mL | $15 | $28 | $40 | $133 |
+| PX H20 | 3 mL | $10 | $18 | $26 | $88 |
+| PX H20 | 10 mL | $15 | $28 | $40 | $133 |
 | Cagri/Sema Blend | 5 mg / 5 mg | $64 | $120 | $170 | $569 |
 | Cagrilitide | 5 mg | $50 | $94 | $133 | $444 |
 | CJC-1295 (No DAC) / Ipamorelin | 5 mg / 5 mg | $65 | $122 | $173 | $578 |
@@ -88,8 +88,8 @@ The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to ch
 | NAD+ | 500 mg | $60 | $112 | $160 | $533 |
 | Oxytocin | 5 mg | $42 | $79 | $112 | $373 |
 | PT-141 | 10 mg | $50 | $94 | $133 | $444 |
-| Retatrutide | 10 mg | $75 | $141 | $200 | $667 |
-| Retatrutide | 30 mg | $155 | $291 | $413 | $1,379 |
+| PX 3-RT | 10 mg | $75 | $141 | $200 | $667 |
+| PX 3-RT | 30 mg | $155 | $291 | $413 | $1,379 |
 | Selank | 5 mg | $25 | $47 | $66 | $222 |
 | Semaglutide | 5 mg | $38 | $71 | $101 | $338 |
 | Semaglutide | 10 mg | $55 | $103 | $146 | $489 |
@@ -99,8 +99,8 @@ The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to ch
 | TA-1 | 10 mg | $80 | $150 | $213 | $711 |
 | TB-500 | 10 mg | $40 | $75 | $106 | $355 |
 | Tesamorelin | 10 mg | $65 | $122 | $173 | $578 |
-| Tirzepatide | 10 mg | $65 | $122 | $173 | $578 |
-| Tirzepatide | 30 mg | $120 | $225 | $320 | $1,067 |
+| PX 2-TZ | 10 mg | $65 | $122 | $173 | $578 |
+| PX 2-TZ | 30 mg | $120 | $225 | $320 | $1,067 |
 
 ## Purchase flow
 
@@ -202,7 +202,7 @@ Resend (`RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`) is optional for the fi
 - Inquiry form: sending is not connected.
 - Live (non-test) card processor. Test-mode Stripe is wired; keys are still empty.
 - Reconstitution volumes.
-- Bacteriostatic water certificate.
+- PX H20 certificate.
 - Prices for Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg. Both show “Price to be confirmed” and cannot be added to a bag until a number is set.
 
 ## Catalog carried over

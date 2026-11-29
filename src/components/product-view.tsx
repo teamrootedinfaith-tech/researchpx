@@ -45,7 +45,7 @@ export function ProductView({ product }: { product: Product }) {
     : certificatesForSku(baseSku(option.sku));
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
-  const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "bacteriostatic-water");
+  const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "px-h20");
   const singleTier = tiers.find((item) => vialCount(item.pack) === 1);
   const vialPhoto = singleTier?.image;
   const countTiers = tiers.filter((item) => {
@@ -435,7 +435,7 @@ function DiluentCard({ productName, diluent }: { productName: string; diluent: P
           </p>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Bacteriostatic water size">
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="PX H20 size">
         {sizes.map((item) => {
           const current = item.sku === chosen.sku;
           return (

@@ -236,7 +236,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 <div className="border-t py-3">
                   <dt className="text-[#526559]">Reconstitution</dt>
                   <dd className="mt-1 font-medium">
-                    Not published. The supplier listings and these certificates do not give a solvent or a volume. Bacteriostatic water is a separate catalog item, not a mixing instruction.
+                    Not published. The supplier listings and these certificates do not give a solvent or a volume. PX H20 is a separate catalog item, not a mixing instruction.
                   </dd>
                 </div>
                 <div className="border-t py-3">

@@ -109,17 +109,17 @@ export const catalog: Product[] = [
     options: [{ sku: "AOD-9604_5mg", size: "5 mg", pack: "1 vial", price: 45, image: "/images/AOD-9604_5mg.webp" }],
   },
   {
-    name: "Bacteriostatic Water",
-    slug: "bacteriostatic-water",
+    name: "PX H20",
+    slug: "px-h20",
     group: "Supplies",
     kind: "Laboratory diluent",
     overview:
       "This liquid diluent contains water and benzyl alcohol as a preservative. The 3 mL and 10 mL options refer to liquid volume.",
     components: ["Water", "Benzyl alcohol"],
-    keywords: ["bac water", "diluent", "benzyl alcohol"],
+    keywords: ["px h20", "diluent", "benzyl alcohol"],
     options: [
-      { sku: "Bacteriostatic_Water_3mL", size: "3 mL", pack: "1 vial", price: 10, image: "/images/Bacteriostatic_Water_3mL.webp" },
-      { sku: "Bacteriostatic_Water_10mL", size: "10 mL", pack: "1 vial", price: 15, image: "/images/Bacteriostatic_Water_10mL.webp" },
+      { sku: "PX-H20_3mL", size: "3 mL", pack: "1 vial", price: 10, image: "/images/PX-H20_3mL.webp" },
+      { sku: "PX-H20_10mL", size: "10 mL", pack: "1 vial", price: 15, image: "/images/PX-H20_10mL.webp" },
     ],
   },
   {
@@ -319,17 +319,17 @@ export const catalog: Product[] = [
     options: [{ sku: "PT-141_10mg", size: "10 mg", pack: "1 vial", price: 50, image: "/images/PT-141_10mg.webp" }],
   },
   {
-    name: "GLP3-RT",
-    slug: "retatrutide",
+    name: "PX 3-RT",
+    slug: "px-3-rt",
     group: "Compounds",
     kind: "Three-receptor agonist peptide",
     overview:
-      "GLP3-RT, supplier code G3-R, is a single peptide studied at three receptors: GIP, GLP-1 and glucagon. Both sizes contain the same named compound.",
-    components: ["GLP3-RT"],
-    keywords: ["g3-r", "retatrutide", "glp3-rt"],
+      "PX 3-RT, supplier code G3-R, is a single peptide studied at three receptors: GIP, GLP-1 and glucagon. Both sizes contain the same named compound.",
+    components: ["PX 3-RT"],
+    keywords: ["g3-r", "px 3-rt"],
     options: [
-      { sku: "Retatrutide_10mg", size: "10 mg", pack: "1 vial", price: 75, image: "/images/Retatrutide_10mg.webp" },
-      { sku: "Retatrutide_30mg", size: "30 mg", pack: "1 vial", price: 155, image: "/images/Retatrutide_30mg.webp" },
+      { sku: "PX-3-RT_10mg", size: "10 mg", pack: "1 vial", price: 75, image: "/images/PX-3-RT_10mg.webp" },
+      { sku: "PX-3-RT_30mg", size: "30 mg", pack: "1 vial", price: 155, image: "/images/PX-3-RT_30mg.webp" },
     ],
   },
   {
@@ -424,17 +424,17 @@ export const catalog: Product[] = [
     options: [{ sku: "Tesamorelin_10mg", size: "10 mg", pack: "1 vial", price: 65, image: "/images/Tesamorelin_10mg.webp" }],
   },
   {
-    name: "GLP2-TZ",
-    slug: "tirzepatide",
+    name: "PX 2-TZ",
+    slug: "px-2-tz",
     group: "Compounds",
     kind: "Dual-receptor agonist peptide",
     overview:
-      "GLP2-TZ (supplier code G2-T) is a single peptide studied at both GIP and GLP-1 receptors. The 10 mg and 30 mg presentations differ in vial content.",
-    components: ["GLP2-TZ"],
-    keywords: ["g2-t", "tirzepatide", "glp2-tz"],
+      "PX 2-TZ (supplier code G2-T) is a single peptide studied at both GIP and GLP-1 receptors. The 10 mg and 30 mg presentations differ in vial content.",
+    components: ["PX 2-TZ"],
+    keywords: ["g2-t", "px 2-tz"],
     options: [
-      { sku: "Tirzepatide_10mg", size: "10 mg", pack: "1 vial", price: 65, image: "/images/Tirzepatide_10mg.webp" },
-      { sku: "Tirzepatide_30mg", size: "30 mg", pack: "1 vial", price: 120, image: "/images/Tirzepatide_30mg.webp" },
+      { sku: "PX-2-TZ_10mg", size: "10 mg", pack: "1 vial", price: 65, image: "/images/PX-2-TZ_10mg.webp" },
+      { sku: "PX-2-TZ_30mg", size: "30 mg", pack: "1 vial", price: 120, image: "/images/PX-2-TZ_30mg.webp" },
     ],
   },
 ];

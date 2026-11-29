@@ -151,7 +151,7 @@ export const facts: Record<string, ProductFacts> = {
       },
     ],
   },
-  "bacteriostatic-water": {
+  "px-h20": {
     overview:
       "This listing is a laboratory diluent. The catalog names two components: water and benzyl alcohol as a preservative. It does not publish the benzyl alcohol concentration, a sterility assay, or a pharmacopeia monograph for the lot.",
     appearance: "The catalog photograph shows a clear liquid in a capped vial.",
@@ -481,30 +481,21 @@ export const facts: Record<string, ProductFacts> = {
       },
     ],
   },
-  retatrutide: {
+  "px-3-rt": {
     overview:
-      "GLP3-RT is a single peptide. A 2023 New England Journal of Medicine paper identifies the studied compound as LY3437943 and as an agonist of the GIP, GLP-1, and glucagon receptors. A PubChem formula, CAS, and residue sequence were not returned for this name, so they are omitted.",
+      "PX 3-RT is a single peptide studied at the GIP, GLP-1, and glucagon receptors. A formula, CAS, and residue sequence are not listed on this page.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
-      { label: "Code used in the cited paper", value: "LY3437943" },
-      { label: "Receptors named in that paper", value: "GIP, GLP-1, and glucagon" },
-      { label: "Formula, CAS, and sequence", value: "Not listed. No PubChem record was returned for this name during this build." },
+      { label: "Receptors named for this peptide", value: "GIP, GLP-1, and glucagon" },
+      { label: "Formula, CAS, and sequence", value: "Not listed on this page." },
     ],
     researchLead:
-      "The paper is a phase 2 trial. This page uses it only to identify the receptors named in the abstract. Dose, safety, and efficacy figures are not repeated.",
-    citations: [
-      cite({
-        title: "Triple–Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial.",
-        journal: "The New England Journal of Medicine",
-        year: "2023",
-        pmid: "37366315",
-        doi: "10.1056/NEJMoa2301972",
-      }),
-    ],
+      "Dose, safety, and efficacy figures are not repeated. This page does not add a chemical identity beyond the catalog name and the receptors already stated.",
+    citations: [],
     faqs: [
       {
         q: "Do the 10 mg and 30 mg vials differ in compound?",
-        a: "No. Both list retatrutide. They differ in labeled mass per vial.",
+        a: "No. Both are PX 3-RT. They differ in labeled mass per vial.",
       },
     ],
   },
@@ -730,9 +721,9 @@ export const facts: Record<string, ProductFacts> = {
       },
     ],
   },
-  tirzepatide: {
+  "px-2-tz": {
     overview:
-      "GLP2-TZ is a single peptide the catalog describes as studied at the GIP and GLP-1 receptors. PubChem CID 166567236 gives the formula C225H348N48O68 and CAS 2023788-19-2. A simple residue string was not on the line-notation heading, so the sequence is omitted rather than reconstructed.",
+      "PX 2-TZ is a single peptide the catalog describes as studied at the GIP and GLP-1 receptors. PubChem CID 166567236 gives the formula C225H348N48O68 and CAS 2023788-19-2. A simple residue string was not on the line-notation heading, so the sequence is omitted rather than reconstructed.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C225H348N48O68", href: pub(166567236) },

@@ -13,7 +13,7 @@ const standardShipping = shippingMethods.find((method) => method.id === "ground"
 
 const vials = [
   { src: "/images/hero/BPC-157_10mg.webp", name: "BPC-157", className: "left-[18%] z-0 h-[86%] -rotate-6 sm:left-[2%]", float: "home-float-slow" },
-  { src: "/images/hero/Tirzepatide_30mg.webp", name: "GLP2-TZ", className: "right-[18%] z-0 h-[86%] rotate-6 sm:right-[2%]", float: "home-float" },
+  { src: "/images/hero/PX-2-TZ_30mg.webp", name: "PX 2-TZ", className: "right-[18%] z-0 h-[86%] rotate-6 sm:right-[2%]", float: "home-float" },
   { src: "/images/hero/GHK-Cu_50mg.webp", name: "GHK-Cu", className: "left-1/2 z-10 h-full -translate-x-1/2", float: "home-float-fast" },
 ];
 
@@ -84,8 +84,8 @@ const standards = [
     body: "Match the lot on the label to the certificate. The label is not the file.",
     href: "/documents/",
     link: "Open the lots",
-    src: "/images/hero/Tirzepatide_30mg.webp",
-    alt: "GLP2-TZ research vial",
+    src: "/images/hero/PX-2-TZ_30mg.webp",
+    alt: "PX 2-TZ research vial",
   },
 ];
 
@@ -126,7 +126,7 @@ const faqs = [
 
 export default function HomePage() {
   preload("/images/hero/GHK-Cu_50mg.webp", { as: "image", fetchPriority: "high" });
-  preload("/images/hero/Tirzepatide_30mg.webp", { as: "image", fetchPriority: "high" });
+  preload("/images/hero/PX-2-TZ_30mg.webp", { as: "image", fetchPriority: "high" });
   const listed = catalog.filter((product) => !["kisspeptin-10", "cjc-1295-no-dac"].includes(product.slug));
   const counts = {
     Compounds: listed.filter((product) => product.group === "Compounds").length,

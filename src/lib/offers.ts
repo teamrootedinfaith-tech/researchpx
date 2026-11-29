@@ -111,7 +111,7 @@ export function cartOffers(bag: Bag): CartOffer[] {
   }
 
   const lyophilized = cartLines.some((line) => line.product.group !== "Supplies");
-  const water = catalog.find((product) => product.slug === "bacteriostatic-water");
+  const water = catalog.find((product) => product.slug === "px-h20");
   if (lyophilized && water && !slugs.has(water.slug)) {
     push({
       id: "diluent",
@@ -178,15 +178,15 @@ export type DrawerUpsell = {
 
 /**
  * Single-unit companions for the cart drawer.
- * Bacteriostatic water leads, then the catalog's best-selling peptides.
+ * PX H20 leads, then the catalog's best-selling peptides.
  * Hidden and unpriced listings (Kisspeptin-10, CJC-1295 No DAC) never qualify.
  */
 const drawerUpsellOrder: Array<{ slug: string; size: string }> = [
-  { slug: "bacteriostatic-water", size: "10 mL" },
+  { slug: "px-h20", size: "10 mL" },
   { slug: "ghk-cu", size: "50 mg" },
   { slug: "bpc-157", size: "10 mg" },
   { slug: "tb-500", size: "10 mg" },
-  { slug: "tirzepatide", size: "10 mg" },
+  { slug: "px-2-tz", size: "10 mg" },
   { slug: "wolverine", size: "10 mg" },
   { slug: "mots-c", size: "10 mg" },
   { slug: "glow", size: "70 mg" },
@@ -212,7 +212,7 @@ function singleUnit(product: Product, preferredSize?: string) {
     const preferred = singles.find((option) => option.size === preferredSize);
     if (preferred) return preferred;
   }
-  if (product.slug === "bacteriostatic-water") {
+  if (product.slug === "px-h20") {
     return singles.find((option) => option.size === "10 mL") ?? singles.find((option) => option.size === "3 mL") ?? null;
   }
   return singles[0] ?? null;

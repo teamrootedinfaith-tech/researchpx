@@ -48,35 +48,6 @@ export const certificates: Certificate[] = [
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/DSIP 5 mg.pdf"
   },
   {
-    "id": 262,
-    "productName": "Retatrutide (G3-R) 30 mg",
-    "lot": "150926RT3001",
-    "date": "2026-09-21",
-    "skus": [
-      "Retatrutide_30mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.984",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "28.503 mg",
-    "components": [
-      {
-        "name": "Retatrutide",
-        "measured": "28.503 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity",
-      "Endotoxin (LAL)",
-      "Sterility screening"
-    ],
-    "file": "/coas/262-150926RT3001.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/RT30_ G3-R 30 mg.pdf"
-  },
-  {
     "id": 204,
     "productName": "BPC-157 / TB-500 Blend 10 mg (5/5)",
     "lot": "150926BB1001",
@@ -607,33 +578,6 @@ export const certificates: Certificate[] = [
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/Ipamorelin 5 mg.pdf"
   },
   {
-    "id": 232,
-    "productName": "Tirzepatide (G2-T) 10 mg",
-    "lot": "1600",
-    "date": "2026-07-29",
-    "skus": [
-      "Tirzepatide_10mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.75",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "12.49 mg",
-    "components": [
-      {
-        "name": "Tirzepatide",
-        "measured": "12.49 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity"
-    ],
-    "file": "/coas/232-1600.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/G2-T  10 mg .pdf"
-  },
-  {
     "id": 230,
     "productName": "Semaglutide (G1-S) 5 mg",
     "lot": "1045",
@@ -975,35 +919,6 @@ export const certificates: Certificate[] = [
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/Tesamorelin 10 mg (FP) .pdf"
   },
   {
-    "id": 236,
-    "productName": "Retatrutide (G3-R) 10 mg",
-    "lot": "1032",
-    "date": "2026-06-23",
-    "skus": [
-      "Retatrutide_10mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.9",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "10.37 mg",
-    "components": [
-      {
-        "name": "Retatrutide",
-        "measured": "10.37 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity",
-      "Endotoxin (LAL)",
-      "Sterility screening"
-    ],
-    "file": "/coas/236-1032.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/G3-R 10 mg .pdf"
-  },
-  {
     "id": 270,
     "productName": "Semax 30 mg",
     "lot": "1220",
@@ -1119,35 +1034,6 @@ export const certificates: Certificate[] = [
     "file": "/coas/240-1035.pdf",
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/Glow 70 mg .pdf"
   },
-  {
-    "id": 234,
-    "productName": "Tirzepatide (G2-T) 30 mg",
-    "lot": "1056",
-    "date": "2026-06-09",
-    "skus": [
-      "Tirzepatide_30mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.81",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "32.25 mg",
-    "components": [
-      {
-        "name": "Tirzepatide",
-        "measured": "32.25 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity",
-      "Endotoxin (LAL)",
-      "Sterility screening"
-    ],
-    "file": "/coas/234-1056.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/G2-T 30 mg .pdf"
-  }
 ];
 
 export function certificatesForSku(sku: string) {

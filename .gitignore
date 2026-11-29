@@ -41,6 +41,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# COA PDFs held off the site because they still print a drug name. Not served.
+/held-coas/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
