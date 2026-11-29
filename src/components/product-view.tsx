@@ -83,25 +83,14 @@ export function ProductView({ product }: { product: Product }) {
 
   return (
     <article className="bg-white pb-28 text-[#14342f] md:pb-16">
-      <div className="mx-auto grid w-full max-w-[1100px] items-start gap-4 px-4 pt-3 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-8">
-        <header className="lg:col-start-2">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[#4d6558]">
-            <Link href="/catalog/" className="underline underline-offset-4">Catalog</Link>
-            <span aria-hidden="true">/</span>
-            <span>{product.group}</span>
-          </nav>
-          <p className="mt-3 font-mono text-[0.68rem] tracking-[0.16em] text-[#48745e] uppercase">{product.group} · RUO · 21+</p>
-          <h1 className="mt-1 text-[2.4rem] leading-[0.92] font-[750] tracking-[-0.06em] text-balance sm:text-5xl">{product.name}</h1>
-          <p className="mt-2 text-4xl font-semibold tabular-nums">
-            {option.price == null ? "Price to be confirmed" : moneyExact(option.price)}
-            {option.price != null && count > 1 && (
-              <span className="ml-2 text-base font-normal text-[#4d6558]">{moneyExact(option.price / count)} / vial</span>
-            )}
-          </p>
-          <p className="mt-1 text-base text-[#3e574c]">{product.kind}</p>
-        </header>
+      <div className="mx-auto grid w-full max-w-[1100px] items-start gap-4 px-4 pt-3 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4 lg:px-8 lg:pt-8">
+        <nav aria-label="Breadcrumb" className="order-1 flex flex-wrap items-center gap-2 text-sm text-[#4d6558] lg:order-none lg:col-start-2 lg:row-start-1">
+          <Link href="/catalog/" className="underline underline-offset-4">Catalog</Link>
+          <span aria-hidden="true">/</span>
+          <span>{product.group}</span>
+        </nav>
 
-        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div className="order-2 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
           <div ref={galleryRef} className="flex snap-x snap-mandatory contain-paint gap-3 overflow-x-auto" aria-label={`${product.name} photos`}>
             {slides.map((src, index) => (
               <div key={index} className="w-full shrink-0 snap-center">
@@ -136,7 +125,18 @@ export function ProductView({ product }: { product: Product }) {
           )}
         </div>
 
-        <div className="lg:col-start-2">
+        <header className="order-3 lg:order-none lg:col-start-2 lg:row-start-2">
+          <h1 className="text-[2.4rem] leading-[0.92] font-[750] tracking-[-0.06em] text-balance sm:text-5xl">{product.name}</h1>
+          <p className="mt-2 text-4xl font-semibold tabular-nums">
+            {option.price == null ? "Price to be confirmed" : moneyExact(option.price)}
+            {option.price != null && count > 1 && (
+              <span className="ml-2 text-base font-normal text-[#4d6558]">{moneyExact(option.price / count)} / vial</span>
+            )}
+          </p>
+          <p className="mt-1 text-base text-[#3e574c]">{product.kind}</p>
+        </header>
+
+        <div className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
           {sizes.length > 1 && (
             <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Vial size">
               {sizes.map((size) => {
