@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 export { normalizePhone, phoneError } from "@/lib/phone";
 
@@ -30,20 +31,31 @@ export function codesMatch(code: string, hash: string) {
   return timingSafeEqual(next, prev);
 }
 
+function sessionCookieOptions(expiresAt: Date) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: expiresAt,
+  };
+}
+
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await prisma.session.create({
     data: { userId, tokenHash: hashToken(token), expiresAt },
   });
+  const options = sessionCookieOptions(expiresAt);
   const jar = await cookies();
-  jar.set(COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    expires: expiresAt,
-  });
+  jar.set(COOKIE, token, options);
+  return { token, options };
+}
+
+export function attachSession(response: NextResponse, session: { token: string; options: ReturnType<typeof sessionCookieOptions> }) {
+  response.cookies.set(COOKIE, session.token, session.options);
+  return response;
 }
 
 export async function destroySession() {

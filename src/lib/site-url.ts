@@ -1,7 +1,9 @@
 export function browserOrigin(request: Request) {
   const forwarded = request.headers.get("x-forwarded-host") || request.headers.get("host");
-  const proto = request.headers.get("x-forwarded-proto") || "http";
-  if (forwarded) return `${proto}://${forwarded}`;
+  const host = forwarded?.split(",")[0].trim();
+  let proto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim();
+  if (!proto) proto = host && /^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https";
+  if (host) return `${proto}://${host}`;
   return new URL(request.url).origin;
 }
 

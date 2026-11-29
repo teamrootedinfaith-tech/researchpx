@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { accountUnavailable, isDatabaseUnavailable } from "@/lib/db-error";
-import { createSession } from "@/lib/auth";
+import { attachSession, createSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { googleMockEnabled, mockGoogleProfile, readGoogleOAuth } from "@/lib/google-oauth";
 import { isProfileComplete } from "@/lib/profile";
@@ -106,7 +106,7 @@ async function finish(request: Request, origin: string) {
     });
   }
 
-  await createSession(user.id);
+  const session = await createSession(user.id);
   const destination = isProfileComplete(user) ? next : `/account/finish/?next=${encodeURIComponent(next)}`;
-  return NextResponse.redirect(`${origin}${destination}`);
+  return attachSession(NextResponse.redirect(`${origin}${destination}`), session);
 }

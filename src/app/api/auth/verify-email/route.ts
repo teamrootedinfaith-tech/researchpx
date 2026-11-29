@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { accountUnavailable, isDatabaseUnavailable } from "@/lib/db-error";
-import { createSession, hashToken } from "@/lib/auth";
+import { attachSession, createSession, hashToken } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { browserOrigin } from "@/lib/site-url";
 import { applyUnappliedPoints } from "@/lib/verify-email";
@@ -36,6 +36,6 @@ async function verify(request: Request, origin: string, token: string) {
     prisma.user.update({ where: { id: record.userId }, data: { emailVerifiedAt: record.user.emailVerifiedAt ?? new Date() } }),
   ]);
   await applyUnappliedPoints(record.userId);
-  await createSession(record.userId);
-  return NextResponse.redirect(`${origin}/checkout/`);
+  const session = await createSession(record.userId);
+  return attachSession(NextResponse.redirect(`${origin}/checkout/`), session);
 }
