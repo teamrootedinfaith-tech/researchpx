@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { moneyCents } from "@/app/admin/format";
+import { requireAdmin } from "@/lib/admin";
 import { adminSales } from "@/lib/admin-store";
 import { parseSalesRange, salesRanges } from "@/lib/admin-sales";
 
 export const dynamic = "force-dynamic";
 
 export default async function SalesPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  if (!(await requireAdmin())) notFound();
   const params = await searchParams;
   const range = parseSalesRange(params.range);
   const sales = await adminSales(range);

@@ -1,4 +1,6 @@
+import { notFound } from "next/navigation";
 import { catalog } from "@/data/catalog";
+import { requireAdmin } from "@/lib/admin";
 import { buildCustomerRows, normalizeEmail } from "@/lib/admin-customers";
 import { inventoryRows, sellableSkuSet, type InventorySource } from "@/lib/admin-inventory";
 import { adminPageSize, type OrderStatusFilter } from "@/lib/admin-http";
@@ -10,6 +12,10 @@ import { lotForSku } from "@/lib/lots";
 import { buildShippingNotice, shippingEmailPlan } from "@/lib/shipping-notice";
 
 const userSelect = { id: true, email: true, name: true, phone: true, firstName: true, lastName: true } as const;
+
+async function onlyAdmin() {
+  if (!(await requireAdmin())) notFound();
+}
 
 function catalogSources(): InventorySource[] {
   return catalog.map((product) => ({
@@ -25,6 +31,7 @@ function catalogSources(): InventorySource[] {
 }
 
 export async function listAdminOrders(status: OrderStatusFilter, page: number) {
+  await onlyAdmin();
   const current = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
   const where = status === "all" ? {} : { status };
   const [orders, total] = await Promise.all([
@@ -50,10 +57,12 @@ export async function listAdminOrders(status: OrderStatusFilter, page: number) {
 }
 
 export async function getAdminOrder(number: string) {
+  await onlyAdmin();
   return prisma.order.findUnique({ where: { number }, include: { lines: true } });
 }
 
 export async function listAdminCustomers() {
+  await onlyAdmin();
   const [users, orders] = await Promise.all([
     prisma.user.findMany({ select: userSelect }),
     prisma.order.findMany({
@@ -64,6 +73,7 @@ export async function listAdminCustomers() {
 }
 
 export async function getAdminCustomer(rawEmail: string) {
+  await onlyAdmin();
   const email = normalizeEmail(rawEmail);
   if (!email) return null;
   const user = await prisma.user.findFirst({
@@ -94,6 +104,7 @@ export async function getAdminCustomer(rawEmail: string) {
 }
 
 export async function adminSales(range: SalesRange) {
+  await onlyAdmin();
   const orders = await prisma.order.findMany({
     where: { status: "paid" },
     select: { status: true, totalCents: true, createdAt: true },
@@ -102,11 +113,13 @@ export async function adminSales(range: SalesRange) {
 }
 
 export async function listAdminInventory() {
+  await onlyAdmin();
   const saved = await prisma.inventoryItem.findMany();
   return inventoryRows(catalogSources(), saved, lotForSku);
 }
 
 export async function saveAdminInventory(sku: string, onHand: number, threshold: number) {
+  await onlyAdmin();
   if (!sellableSkuSet(catalogSources()).has(sku)) return { ok: false as const };
   if (!Number.isInteger(onHand) || onHand < 0 || !Number.isInteger(threshold) || threshold < 0) return { ok: false as const };
   await prisma.inventoryItem.upsert({
@@ -118,6 +131,7 @@ export async function saveAdminInventory(sku: string, onHand: number, threshold:
 }
 
 export async function markOrderShipped(number: string, carrierInput: string, trackingInput: string) {
+  await onlyAdmin();
   const carrier = carrierInput.trim();
   const trackingNumber = trackingInput.trim();
   if (!carrier || !trackingNumber) return { ok: false as const, status: 400 as const };

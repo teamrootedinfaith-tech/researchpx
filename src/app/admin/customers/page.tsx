@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { listAdminCustomers } from "@/lib/admin-store";
 import { moneyCents, phoenixStamp } from "@/app/admin/format";
+import { requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function CustomersPage() {
+  if (!(await requireAdmin())) notFound();
   const customers = await listAdminCustomers();
   return (
     <section>

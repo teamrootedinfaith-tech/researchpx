@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { markShippedAction } from "@/app/admin/actions";
 import { moneyCents, noticeText, phoenixStamp } from "@/app/admin/format";
+import { requireAdmin } from "@/lib/admin";
 import { getAdminOrder } from "@/lib/admin-store";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function OrderDetailPage({
   params: Promise<{ number: string }>;
   searchParams: Promise<{ notice?: string }>;
 }) {
+  if (!(await requireAdmin())) notFound();
   const { number } = await params;
   const query = await searchParams;
   const order = await getAdminOrder(decodeURIComponent(number));

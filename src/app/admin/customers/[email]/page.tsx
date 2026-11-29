@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { moneyCents, phoenixStamp } from "@/app/admin/format";
+import { requireAdmin } from "@/lib/admin";
 import { getAdminCustomer } from "@/lib/admin-store";
 
 export const dynamic = "force-dynamic";
 
 export default async function CustomerPage({ params }: { params: Promise<{ email: string }> }) {
+  if (!(await requireAdmin())) notFound();
   const { email } = await params;
   let decoded = email;
   try {

@@ -1,10 +1,13 @@
+import { notFound } from "next/navigation";
 import { saveInventoryAction } from "@/app/admin/actions";
 import { noticeText } from "@/app/admin/format";
+import { requireAdmin } from "@/lib/admin";
 import { listAdminInventory } from "@/lib/admin-store";
 
 export const dynamic = "force-dynamic";
 
 export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  if (!(await requireAdmin())) notFound();
   const params = await searchParams;
   const rows = await listAdminInventory();
   const notice = noticeText(params.notice);

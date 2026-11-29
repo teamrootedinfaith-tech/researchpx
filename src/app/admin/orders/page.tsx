@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { listAdminOrders, readPage } from "@/lib/admin-store";
 import { parseOrderStatus, orderStatusFilters } from "@/lib/admin-http";
 import { moneyCents, phoenixStamp } from "@/app/admin/format";
+import { requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
+  if (!(await requireAdmin())) notFound();
   const params = await searchParams;
   const status = parseOrderStatus(params.status);
   const page = readPage(params.page);
