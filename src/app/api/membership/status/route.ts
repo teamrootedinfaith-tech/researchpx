@@ -9,11 +9,14 @@ const expected = [
   { tier: "founder", cycle: "annual", amount: 89990, interval: "year", intervalCount: 1 },
 ] as const;
 
-function publishablePrefix(value: string | undefined) {
+function keyPrefix(value: string | undefined) {
   const text = value?.trim() ?? "";
   if (text.startsWith("pk_live")) return "pk_live";
   if (text.startsWith("pk_test")) return "pk_test";
+  if (text.startsWith("sk_live")) return "sk_live";
+  if (text.startsWith("sk_test")) return "sk_test";
   if (text.startsWith("pk_")) return "pk_";
+  if (text.startsWith("sk_")) return "sk_";
   return "";
 }
 
@@ -85,7 +88,8 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    publishableKeyPrefix: publishablePrefix(publishable),
+    publishableKeyPrefix: keyPrefix(publishable),
+    secretKeyPrefix: keyPrefix(secret),
     secretKeyKind: kind,
     plans,
   });
