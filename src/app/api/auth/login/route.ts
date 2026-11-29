@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { checkPassword, createSession } from "@/lib/auth";
+import { withDb } from "@/lib/db-error";
 import { prisma } from "@/lib/db";
 
-export async function POST(request: Request) {
+async function login(request: Request) {
   const body = (await request.json().catch(() => null)) as { email?: string; password?: string } | null;
   const email = body?.email?.trim().toLowerCase() ?? "";
   const password = body?.password ?? "";
@@ -16,3 +17,5 @@ export async function POST(request: Request) {
   await createSession(user.id);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withDb("account", login);

@@ -1,5 +1,6 @@
 "use client";
 
+import { GoogleButton } from "@/components/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,7 +8,7 @@ import { safeNextPath } from "@/lib/site-url";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignInForm({ next }: { next?: string }) {
+export function SignInForm({ next, googleNotice }: { next?: string; googleNotice?: string }) {
   const destination = safeNextPath(next);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,6 +19,8 @@ export function SignInForm({ next }: { next?: string }) {
     <div className="mx-auto w-full min-w-0 max-w-xl px-4 py-10">
       <h1 className="text-4xl">Sign in</h1>
       <p className="mt-3 text-sm text-[#4d6558]">The cart stays in this browser. An unverified email can still place a one-time order.</p>
+      {googleNotice ? <p className="mt-3 text-sm text-destructive">{googleNotice}</p> : null}
+      <div className="mt-4"><GoogleButton next={destination} /></div>
       <form
         className="mt-6 grid gap-4"
         onSubmit={async (event) => {

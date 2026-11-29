@@ -14,6 +14,7 @@ import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
+import { GoogleButton } from "@/components/google-button";
 import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
 
 type Account = {
@@ -25,6 +26,7 @@ type Account = {
   membershipCycle?: string;
   pointsBalance?: number;
   emailVerified?: boolean;
+  profileComplete?: boolean;
 };
 
 type Placed = {
@@ -134,6 +136,11 @@ export function CheckoutForm() {
 
   const attested = ruo && terms;
 
+  if (account && account.profileComplete === false) {
+    if (typeof window !== "undefined") window.location.href = "/account/finish/?next=/checkout/";
+    return <p className="px-5 py-16 text-center">Finish your account to continue.</p>;
+  }
+
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
 
   if (!account && !guestEntry && !hasSubscription) {
@@ -144,6 +151,7 @@ export function CheckoutForm() {
         <button type="button" className="h-12 rounded-lg bg-[#14342f] font-semibold text-white" onClick={() => setGuestEntry(true)}>Guest checkout</button>
         <a href="/account/sign-in/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Sign in</a>
         <a href="/account/signup/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Create account</a>
+        <GoogleButton next="/checkout/" />
         <p className="text-xs text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
       </div>
     );

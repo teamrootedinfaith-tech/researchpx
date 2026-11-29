@@ -105,7 +105,7 @@ const faqs = [
   },
   {
     q: "What about shipping?",
-    a: `Express 2-Day Shipping is ${moneyExact(expressShipping?.price ?? 0)} and standard tracked is ${moneyExact(standardShipping?.price ?? 0)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and checkout selects it. Founder members get Free Express 2-Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
+    a: `Orders ship in 1 business day. Express 2-Day Shipping is ${moneyExact(expressShipping?.price ?? 0)} and standard tracked is ${moneyExact(standardShipping?.price ?? 0)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and checkout selects it. Founder members get Free Express 2-Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
     shipping: true,
   },
   {

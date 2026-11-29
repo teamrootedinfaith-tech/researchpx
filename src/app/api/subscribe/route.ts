@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { withDb } from "@/lib/db-error";
 
-export async function POST(request: Request) {
+async function restock(request: Request) {
   const body = (await request.json().catch(() => null)) as { email?: string } | null;
   const email = body?.email?.trim().toLowerCase() ?? "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -14,3 +15,5 @@ export async function POST(request: Request) {
   });
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withDb("account", restock);

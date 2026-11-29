@@ -1,5 +1,6 @@
 "use client";
 
+import { GoogleButton } from "@/components/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -121,10 +122,7 @@ export function SignInGate({ next = "/checkout/", note }: { next?: string; note?
         )}
 
         <div className="mt-6 border-t pt-4">
-          <a href="/api/auth/google/" className="flex h-12 items-center justify-center rounded-lg border bg-white text-base font-medium">
-            Continue with Google
-          </a>
-          <p className="mt-2 text-xs text-[#4d6558]">Google appears when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set.</p>
+          <GoogleButton next={next} />
           <p className="mt-3 text-xs text-[#4d6558]">
             <Link href="/terms/" className="underline">Terms</Link>
             {" · "}

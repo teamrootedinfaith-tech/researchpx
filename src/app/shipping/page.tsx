@@ -18,7 +18,7 @@ export default function ShippingPage() {
       <p className="font-mono text-xs tracking-[0.16em] text-[#48745e]">SHIPPING</p>
       <h1 className="mt-2 text-5xl font-[750] tracking-[-0.05em]">Shipping</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+. Founder members get Free Express 2-Day Shipping on every order, with no minimum.
+        Orders ship in 1 business day. Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+. Founder members get Free Express 2-Day Shipping on every order, with no minimum.
       </p>
 
       <section className="mt-8 grid gap-3">

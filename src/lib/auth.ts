@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
+export { normalizePhone, phoneError } from "@/lib/phone";
 
 const COOKIE = "rpx_session";
 const SESSION_DAYS = 30;
@@ -27,14 +28,6 @@ export function codesMatch(code: string, hash: string) {
   const prev = Buffer.from(hash);
   if (next.length !== prev.length) return false;
   return timingSafeEqual(next, prev);
-}
-
-export function normalizePhone(input: string) {
-  const digits = input.replace(/\D/g, "");
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
-  if (input.trim().startsWith("+") && digits.length >= 10) return `+${digits}`;
-  return "";
 }
 
 export async function createSession(userId: string) {

@@ -19,11 +19,8 @@ export const site = {
   founderName: "",
   /** Public path or absolute URL. Hidden when blank. */
   founderPhoto: "",
-  /**
-   * Not verified. Leave false. The confirmation says "Tracked shipping on every order"
-   * until a real handling-time promise exists.
-   */
-  shipsNextBusinessDay: false,
+  /** Confirmed by Rob. No cutoff time is stated. */
+  shipsNextBusinessDay: true,
   /** Flip to true only when payments are live and copy has been reviewed. */
   readyForIndexing: false,
   /**

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { withDb } from "@/lib/db-error";
 import { prisma } from "@/lib/db";
 import { browserOrigin } from "@/lib/site-url";
 import { issueVerification } from "@/lib/verify-email";
 
-export async function POST(request: Request) {
+async function resend(request: Request) {
   const body = (await request.json().catch(() => null)) as { email?: string } | null;
   const email = body?.email?.trim().toLowerCase() ?? "";
   if (!email) return NextResponse.json({ error: "Enter the account email." }, { status: 400 });
@@ -16,3 +17,5 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({ ok: true, emailConfigured: issued.emailConfigured, verifyUrl: issued.verifyUrl });
 }
+
+export const POST = withDb("account", resend);

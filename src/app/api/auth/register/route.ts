@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { hashPassword, normalizePhone } from "@/lib/auth";
+import { withDb } from "@/lib/db-error";
+import { hashPassword } from "@/lib/auth";
+import { normalizePhone, phoneError } from "@/lib/phone";
 import { prisma } from "@/lib/db";
 import { isResearcherType } from "@/lib/researcher";
 import { browserOrigin } from "@/lib/site-url";
 import { issueVerification } from "@/lib/verify-email";
 
-export async function POST(request: Request) {
+async function register(request: Request) {
   const body = (await request.json().catch(() => null)) as
     | {
         firstName?: string;
@@ -30,12 +32,17 @@ export async function POST(request: Request) {
   if (!firstName || !lastName) return NextResponse.json({ error: "Enter your first and last name." }, { status: 400 });
   if (!isResearcherType(researcherType)) return NextResponse.json({ error: "Choose a researcher type." }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
-  if (!phone) return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
-  if (password.length < 8) return NextResponse.json({ error: "Use a password of at least 8 characters." }, { status: 400 });
-  if (body?.ruo !== true) return NextResponse.json({ error: "Confirm you are 21 or older and that this account is for research use only." }, { status: 400 });
+  if (!phone) return NextResponse.json({ error: phoneError(body?.phone ?? ""), code: "INVALID_PHONE" }, { status: 400 });
+  if (password.length < 8) return NextResponse.json({ error: "Use at least 8 characters.", code: "WEAK_PASSWORD" }, { status: 400 });
+  if (body?.ruo !== true) return NextResponse.json({ error: "Confirm you are 21 or older and that this account is for research use only.", code: "MISSING_ATTESTATION" }, { status: 400 });
 
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return NextResponse.json({ error: "An account with that email already exists. Sign in instead." }, { status: 409 });
+  if (existing) {
+    return NextResponse.json(
+      { error: "An account with that email already exists. Sign in, or reset the password from the sign-in page.", code: "EMAIL_IN_USE" },
+      { status: 409 },
+    );
+  }
   const phoneTaken = await prisma.user.findUnique({ where: { phone } });
   if (phoneTaken) return NextResponse.json({ error: "An account with that phone number already exists." }, { status: 409 });
 
@@ -69,3 +76,5 @@ export async function POST(request: Request) {
     verifyUrl: issued.verifyUrl,
   });
 }
+
+export const POST = withDb("account", register);

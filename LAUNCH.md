@@ -112,7 +112,17 @@ Cards go through the adapter in `src/lib/payments.ts` (`getCardProcessor`). Stri
 
 Free Express 2-Day Shipping applies at $200 of merchandise, and on every Founder order. Below that, standard tracked is $9.95 and Express 2-Day Shipping is $24.95. When Express 2-Day is free, standard tracked is $0 as well. Tax is not calculated. Package protection and reward points are hooks in `src/lib/commerce.ts` and are not shown.
 
-The site is a Next.js server app (no static export) so auth cookies, order APIs, and the Stripe webhook can run. SQLite is for local development only.
+The site is a Next.js server app (no static export) so auth cookies, order APIs, and the Stripe webhook can run. The Prisma provider is Postgres. `npm run build` does not need a database: if `DATABASE_URL` is set, the build runs `prisma db push --skip-generate` before `next build`. If it is missing, signup and checkout return a 503 that says accounts or checkout are temporarily unavailable, and guest checkout copy still tells the shopper what happened.
+
+Local Postgres:
+
+```bash
+docker run --name researchpx-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=researchpx -p 5432:5432 -d postgres:16
+```
+
+Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to `postgresql://postgres:postgres@localhost:5432/researchpx`.
+
+Orders ship in 1 business day. That line is confirmed. There is no cutoff time. `shipsNextBusinessDay` in `src/config.ts` is true.
 
 ## What the owner must set up
 
@@ -120,7 +130,8 @@ Create accounts, then put the values in the host’s environment. Names match `.
 
 | Variable | Account to create | What to paste |
 | --- | --- | --- |
-| `DATABASE_URL` | Neon, Supabase, or another hosted Postgres. Turso also works if the Prisma provider is changed to match. | Connection string. Then set `provider = "postgresql"` in `prisma/schema.prisma` and run `npx prisma db push`. |
+| `DATABASE_URL` | Neon via the Vercel Marketplace (Storage). | Pooled connection string. Neon names it `DATABASE_URL`. If only `POSTGRES_PRISMA_URL` or `POSTGRES_URL` is present, the app copies that into `DATABASE_URL` at startup. |
+| `DATABASE_URL_UNPOOLED` | Same Neon integration. | Direct connection. Neon names it `DATABASE_URL_UNPOOLED` (older name `POSTGRES_URL_NON_POOLING`). `prisma db push` uses it. If it is missing, the build falls back to `DATABASE_URL`. |
 | `NEXT_PUBLIC_SITE_URL` | — | `https://researchpx.com`. Verification and COA links in email use this origin. |
 | `RESEND_API_KEY` | [Resend](https://resend.com/) | API key. Leave empty on staging; the app logs the verification link and shows it on the check-email screen instead of crashing. |
 | `EMAIL_FROM` | Resend domain | Sender on a domain verified in Resend. Add the SPF and DKIM DNS records Resend shows, then use an address on that domain, for example `ResearchPX <orders@researchpx.com>`. |
@@ -144,7 +155,29 @@ Create accounts, then put the values in the host’s environment. Names match `.
 
 Until Twilio is set, development shows the phone code on the sign-in screen. Production returns an error instead of the code. Until Stripe keys exist, card checkout is refused and bank or crypto can still be placed as pending. Until `BANK_INSTRUCTIONS` and `CRYPTO_INSTRUCTIONS` are set, the pending order tells the buyer that details are not configured. Do not put account numbers or wallet addresses in the repository.
 
-Deploy on Vercel as a Next.js app. Set the env vars in the Vercel project. Real accounts on Vercel need a hosted Postgres `DATABASE_URL`, `provider = "postgresql"` in `prisma/schema.prisma`, and `npx prisma db push`. The staging build stays on SQLite and must still build with empty env vars. Point the Stripe webhook at the production URL. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
+Deploy on Vercel as a Next.js app. Point the Stripe webhook at the production URL. Keep `paymentsLive` false until a live (non-test) processor is confirmed.
+
+Staging signup needs a database. In the Vercel dashboard open the researchpx project, then Storage, then Neon, and connect it to Production and Preview. Redeploy. The build applies the schema when `DATABASE_URL` is present. Neon should show `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Older integrations use `POSTGRES_PRISMA_URL` and `POSTGRES_URL_NON_POOLING`; those are accepted as fallbacks.
+
+Google sign-in uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. In Google Cloud, configure the OAuth consent screen, then create a Web application OAuth client.
+
+Authorized JavaScript origins:
+
+- `https://researchpx.vercel.app`
+- `https://researchpx.com`
+- `https://www.researchpx.com`
+- `http://localhost:3000`
+
+Authorized redirect URIs:
+
+- `https://researchpx.vercel.app/api/auth/google/callback/`
+- `https://researchpx.com/api/auth/google/callback/`
+- `https://www.researchpx.com/api/auth/google/callback/`
+- `http://localhost:3000/api/auth/google/callback/`
+
+The redirect path includes the trailing slash. Leave `GOOGLE_OAUTH_MOCK` unset on Vercel. It is only for a local test server.
+
+Resend (`RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`) is optional for the first signup. Without it, the verification link is shown on the check-email screen and written to the server log. `supportEmail`, `founderName`, and `founderPhoto` stay in `src/config.ts`. The signature stays “The ResearchPX team” until `founderName` is set.
 
 ## Copy still open
 

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
+import { isProfileComplete } from "@/lib/profile";
 import { cadenceMonths, type Cadence } from "@/lib/subscribe";
 import { getOption } from "@/lib/catalog";
 import { lotForSku } from "@/lib/lots";
@@ -12,9 +13,14 @@ import path from "node:path";
 import { createOrderNumber } from "@/lib/order-number";
 import { buildOrderEmail } from "@/lib/order-email";
 import { sendTransactionalEmail } from "@/lib/email";
-export async function GET() {
+import { withDb } from "@/lib/db-error";
+
+async function listOrders() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!isProfileComplete(user)) {
+    return NextResponse.json({ error: "Finish your account before using order history.", code: "profile" }, { status: 403 });
+  }
   if (!user.emailVerifiedAt) {
     return NextResponse.json({ error: "Verify your email to view order history and COAs.", code: "unverified" }, { status: 403 });
   }
@@ -26,7 +32,7 @@ export async function GET() {
   return NextResponse.json({ orders });
 }
 
-export async function POST(request: Request) {
+async function placeOrder(request: Request) {
   const user = await getCurrentUser();
 
   const body = (await request.json().catch(() => null)) as
@@ -66,6 +72,9 @@ export async function POST(request: Request) {
     if (!body[field]?.trim()) return NextResponse.json({ error: "Complete the contact and shipping fields." }, { status: 400 });
   }
 
+  if (user && !isProfileComplete(user)) {
+    return NextResponse.json({ error: "Finish your account before placing an order.", code: "profile" }, { status: 403 });
+  }
   const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
   const quote = quoteCart({
     lines: body.lines ?? [],
@@ -272,3 +281,6 @@ export async function POST(request: Request) {
           : manualPaymentInstructions(paymentMethod),
   });
 }
+
+export const GET = withDb("account", listOrders);
+export const POST = withDb("checkout", placeOrder);

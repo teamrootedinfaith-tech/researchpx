@@ -306,7 +306,7 @@ export function ProductView({ product }: { product: Product }) {
             </li>
           </ul>
           <p className="mt-3 text-sm leading-snug text-[#3e574c]">
-            Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+.{" "}
+            Ships in 1 business day. Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+.{" "}
             <Link href="/shipping/" className="underline underline-offset-4">
               Shipping details
             </Link>

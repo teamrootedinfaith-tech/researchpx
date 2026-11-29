@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { withDb } from "@/lib/db-error";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { isMembershipTier, membershipPerks, type MembershipCycle, type MembershipTier } from "@/lib/membership";
 import { startMembershipBilling } from "@/lib/payments";
+import { isProfileComplete } from "@/lib/profile";
 
 function payload(user: { membershipTier: string; membershipCycle: string; pointsBalance: number }) {
   const tier = isMembershipTier(user.membershipTier) ? user.membershipTier : "none";
@@ -14,16 +16,17 @@ function payload(user: { membershipTier: string; membershipCycle: string; points
   };
 }
 
-export async function GET() {
+async function readMembership() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ authenticated: false, membership: null });
-  if (!user.emailVerifiedAt) return NextResponse.json({ authenticated: true, emailVerified: false, membership: null });
+  if (!isProfileComplete(user) || !user.emailVerifiedAt) return NextResponse.json({ authenticated: true, emailVerified: Boolean(user.emailVerifiedAt), membership: null });
   return NextResponse.json({ authenticated: true, emailVerified: true, membership: payload(user) });
 }
 
-export async function POST(request: Request) {
+async function saveMembership(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (!isProfileComplete(user)) return NextResponse.json({ error: "Finish your account before changing membership.", code: "profile" }, { status: 403 });
   if (!user.emailVerifiedAt) return NextResponse.json({ error: "Verify your email before changing membership.", code: "unverified" }, { status: 403 });
   const body = (await request.json().catch(() => null)) as { action?: string; tier?: string; cycle?: string } | null;
   if (body?.action === "cancel") {
@@ -59,3 +62,6 @@ export async function POST(request: Request) {
   });
   return NextResponse.json({ membership: payload(updated), billing, stripeSubscriptionId });
 }
+
+export const GET = withDb("account", readMembership);
+export const POST = withDb("account", saveMembership);

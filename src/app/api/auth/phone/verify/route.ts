@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { withDb } from "@/lib/db-error";
 import { codesMatch, createSession, normalizePhone } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export async function POST(request: Request) {
+async function verifyPhone(request: Request) {
   const body = (await request.json().catch(() => null)) as { phone?: string; code?: string } | null;
   const phone = normalizePhone(body?.phone ?? "");
   const code = (body?.code ?? "").replace(/\D/g, "");
@@ -22,3 +23,5 @@ export async function POST(request: Request) {
   await createSession(user.id);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withDb("account", verifyPhone);

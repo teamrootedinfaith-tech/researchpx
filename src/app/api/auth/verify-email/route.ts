@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { accountUnavailable, isDatabaseUnavailable } from "@/lib/db-error";
 import { createSession, hashToken } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { browserOrigin } from "@/lib/site-url";
@@ -8,6 +9,18 @@ export async function GET(request: Request) {
   const current = new URL(request.url);
   const token = current.searchParams.get("token")?.trim() ?? "";
   const origin = browserOrigin(request);
+  try {
+  return await verify(request, origin, token);
+  } catch (error) {
+    console.error(error);
+    if (isDatabaseUnavailable(error)) {
+      return NextResponse.redirect(`${origin}/account/verify/?status=db&message=${encodeURIComponent(accountUnavailable)}`);
+    }
+    throw error;
+  }
+}
+
+async function verify(request: Request, origin: string, token: string) {
   if (!token) return NextResponse.redirect(`${origin}/account/verify/?status=invalid`);
   const record = await prisma.emailToken.findUnique({
     where: { tokenHash: hashToken(token) },

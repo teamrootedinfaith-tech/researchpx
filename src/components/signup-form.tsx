@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleButton } from "@/components/google-button";
+import { phoneError } from "@/lib/phone";
 import { researcherTypes } from "@/lib/researcher";
 import { safeNextPath } from "@/lib/site-url";
 import Link from "next/link";
@@ -21,6 +23,8 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
   const [smsOptIn, setSmsOptIn] = useState(false);
   const [emailOptIn, setEmailOptIn] = useState(false);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
+  const [phoneMessage, setPhoneMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   return (
@@ -28,8 +32,14 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
       className="grid min-w-0 gap-4"
       onSubmit={async (event) => {
         event.preventDefault();
+        const invalidPhone = phoneError(phone);
+        if (invalidPhone) {
+          setPhoneMessage(invalidPhone);
+          return;
+        }
         setBusy(true);
         setError("");
+        setPhoneMessage("");
         const response = await fetch("/api/auth/register/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -46,10 +56,12 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
             emailOptIn,
           }),
         });
-        const data = (await response.json().catch(() => ({}))) as { error?: string; verifyUrl?: string; emailConfigured?: boolean };
+        const data = (await response.json().catch(() => ({}))) as { error?: string; code?: string; verifyUrl?: string; emailConfigured?: boolean };
         setBusy(false);
         if (!response.ok) {
+          setErrorCode(data.code || "");
           setError(data.error || "The account could not be created.");
+          if (data.code === "INVALID_PHONE" && data.error) setPhoneMessage(data.error);
           return;
         }
         if (data.verifyUrl) sessionStorage.setItem("rpx.verifyUrl", data.verifyUrl);
@@ -87,7 +99,8 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="phone">Phone</Label>
-        <Input id="phone" type="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} className="h-12 text-base" autoComplete="tel" placeholder="(555) 123-4567" />
+        <Input id="phone" type="tel" required value={phone} onChange={(event) => { setPhone(event.target.value); setPhoneMessage(""); }} aria-invalid={Boolean(phoneMessage)} className="h-12 text-base" autoComplete="tel" placeholder="(555) 123-4567" />
+        {phoneMessage ? <p className="text-sm text-destructive">{phoneMessage}</p> : null}
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="password">Password</Label>
@@ -105,7 +118,15 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
         <input type="checkbox" className="mt-1 size-5" checked={emailOptIn} onChange={(event) => setEmailOptIn(event.target.checked)} />
         <span>Send me email marketing. Optional, and off unless I check this.</span>
       </label>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {errorCode === "EMAIL_IN_USE" ? (
+        <p className="text-sm">
+          <Link href={`/account/sign-in/?next=${encodeURIComponent(destination)}`} className="underline">Sign in</Link>
+          {" · "}
+          <Link href="/account/reset/" className="underline">Reset password</Link>
+        </p>
+      ) : null}
+      <GoogleButton next={destination} />
       <Button type="submit" className="h-12 text-base" disabled={busy || !ruo}>{busy ? "Creating account…" : "Create account"}</Button>
       <p className="text-sm">
         Already have an account? <Link href={`/account/sign-in/?next=${encodeURIComponent(destination)}`} className="underline">Sign in</Link>

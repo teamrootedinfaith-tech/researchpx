@@ -5,15 +5,18 @@ import { useState } from "react";
 
 export function VerifyStatus({ status, email }: { status?: string; email?: string }) {
   const expired = status === "expired";
+  const unavailable = status === "db";
   const [notice, setNotice] = useState("");
   const [verifyUrl, setVerifyUrl] = useState("");
   const [busy, setBusy] = useState(false);
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-xl px-4 py-10" data-testid="verify-status">
-      <h1 className="text-4xl">{expired ? "This link has expired" : "This link does not work"}</h1>
+      <h1 className="text-4xl">{unavailable ? "Accounts are temporarily unavailable" : expired ? "This link has expired" : "This link does not work"}</h1>
       <p className="mt-3 text-sm leading-relaxed text-[#4d6558]">
-        {expired
+        {unavailable
+          ? "Accounts are temporarily unavailable while we finish setting up. You can still check out as a guest."
+          : expired
           ? "Verification links expire after 24 hours and can be used once. Request another link."
           : "The link is missing, already used, or not valid."}
       </p>

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { withDb } from "@/lib/db-error";
 import { getCardProcessor } from "@/lib/payments";
 
-export async function POST(request: Request) {
+async function webhook(request: Request) {
   const processor = getCardProcessor();
   const signature = request.headers.get("stripe-signature");
   if (!processor || !signature) {
@@ -23,3 +24,5 @@ export async function POST(request: Request) {
   }
   return NextResponse.json({ received: true });
 }
+
+export const POST = withDb("checkout", webhook);
