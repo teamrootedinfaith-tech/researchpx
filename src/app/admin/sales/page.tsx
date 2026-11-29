@@ -3,66 +3,77 @@ import { notFound } from "next/navigation";
 import { moneyCents } from "@/app/admin/format";
 import { requireAdmin } from "@/lib/admin";
 import { adminSales } from "@/lib/admin-store";
-import { parseSalesRange, salesRanges } from "@/lib/admin-sales";
+import { parseSalesRange, salesRanges, type SalesRange } from "@/lib/admin-sales";
 
 export const dynamic = "force-dynamic";
+
+const rangeLabel: Record<SalesRange, string> = {
+  today: "Today",
+  "7d": "7 days",
+  "30d": "30 days",
+  all: "All time",
+};
+
+function dayLabel(day: string) {
+  const [year, month, date] = day.split("-").map(Number);
+  if (!year || !month || !date) return day;
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, date)));
+}
 
 export default async function SalesPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   if (!(await requireAdmin())) notFound();
   const params = await searchParams;
   const range = parseSalesRange(params.range);
   const sales = await adminSales(range);
+  const peak = Math.max(...sales.days.map((day) => day.cents), 1);
+  const average = sales.orderCount === 0 ? "—" : moneyCents(sales.revenueCents / sales.orderCount);
   return (
     <section>
-      <h1 className="text-3xl text-[#14342f]">Sales</h1>
-      <p className="mt-2 text-sm text-[#3e574c]">Paid orders only. Days are America/Phoenix.</p>
+      <h1 className="text-[22px] font-semibold text-[#14342f]">Sales</h1>
+      <p className="mt-2 text-sm text-[#4d6558]">Paid orders only. Days are America/Phoenix.</p>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         {salesRanges.map((item) => (
           <Link
             key={item}
             href={`/admin/sales/?range=${item}`}
-            className={`rounded-full border px-3 py-1 ${item === range ? "border-[#14342f] bg-[#e7f3ea]" : "border-[#d7e6de]"}`}
+            className={`rounded-full border px-3 py-1 ${item === range ? "border-[#184a3c] bg-[#184a3c] text-white" : "border-[#e3e8e5] bg-white"}`}
           >
-            {item}
+            {rangeLabel[item]}
           </Link>
         ))}
       </div>
-      <dl className="mt-4 grid max-w-md grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-[#e7f3ea] px-4 py-3">
-          <dt>Paid orders</dt>
-          <dd className="text-2xl tabular-nums">{sales.orderCount}</dd>
+      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-[#e3e8e5] bg-white p-4 shadow-sm">
+          <dt className="text-xs uppercase tracking-wide text-[#4d6558]">Paid orders</dt>
+          <dd className="mt-1 text-2xl tabular-nums">{sales.orderCount}</dd>
         </div>
-        <div className="rounded-xl bg-[#e7f3ea] px-4 py-3">
-          <dt>Revenue</dt>
-          <dd className="text-2xl tabular-nums">{moneyCents(sales.revenueCents)}</dd>
+        <div className="rounded-xl border border-[#e3e8e5] bg-white p-4 shadow-sm">
+          <dt className="text-xs uppercase tracking-wide text-[#4d6558]">Revenue</dt>
+          <dd className="mt-1 text-2xl tabular-nums">{moneyCents(sales.revenueCents)}</dd>
+        </div>
+        <div className="rounded-xl border border-[#e3e8e5] bg-white p-4 shadow-sm">
+          <dt className="text-xs uppercase tracking-wide text-[#4d6558]">Avg order</dt>
+          <dd className="mt-1 text-2xl tabular-nums">{average}</dd>
         </div>
       </dl>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full max-w-lg text-left text-sm">
-          <thead>
-            <tr className="border-b text-[#3e574c]">
-              <th className="py-2 pr-3 font-medium">Day</th>
-              <th className="py-2 pr-3 font-medium">Paid orders</th>
-              <th className="py-2 font-medium">Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="mt-4 rounded-xl border border-[#e3e8e5] bg-white p-4 shadow-sm">
+        {sales.days.length === 0 ? (
+          <p className="text-sm text-[#4d6558]">No paid orders in this range.</p>
+        ) : (
+          <ul className="grid gap-3">
             {sales.days.map((day) => (
-              <tr key={day.day} className="border-b border-[#e7f3ea]">
-                <td className="py-2 pr-3">{day.day}</td>
-                <td className="py-2 pr-3 tabular-nums">{day.count}</td>
-                <td className="py-2 tabular-nums">{moneyCents(day.cents)}</td>
-              </tr>
+              <li key={day.day} className="grid grid-cols-[88px_1fr_auto] items-center gap-3 text-sm">
+                <span title={day.day}>{dayLabel(day.day)}</span>
+                <span className="h-2 overflow-hidden rounded-full bg-[#e7f3ea]">
+                  <span className="block h-2 rounded-full bg-[#184a3c]" style={{ width: `${Math.max(day.cents > 0 ? 4 : 0, (day.cents / peak) * 100)}%` }} />
+                </span>
+                <span className="tabular-nums text-[#4d6558]">
+                  {day.count} · {moneyCents(day.cents)}
+                </span>
+              </li>
             ))}
-            {sales.days.length === 0 && (
-              <tr>
-                <td colSpan={3} className="py-6 text-[#3e574c]">
-                  No paid orders in this range.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          </ul>
+        )}
       </div>
     </section>
   );
