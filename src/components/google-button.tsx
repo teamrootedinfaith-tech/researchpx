@@ -1,7 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
 function GoogleMark() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -13,17 +9,9 @@ function GoogleMark() {
   );
 }
 
-export function GoogleButton({ next }: { next: string }) {
-  const [enabled, setEnabled] = useState(false);
+export function GoogleButton({ next, enabled }: { next: string; enabled: boolean }) {
   const href = `/api/auth/google/?next=${encodeURIComponent(next)}`;
   const className = "flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f]";
-
-  useEffect(() => {
-    fetch("/api/commerce/status/")
-      .then((response) => response.json())
-      .then((data: { google?: boolean }) => setEnabled(Boolean(data.google)))
-      .catch(() => setEnabled(false));
-  }, []);
 
   if (!enabled) {
     return (

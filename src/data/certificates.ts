@@ -81,35 +81,6 @@ export const certificates: Certificate[] = [
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/BB10_ BPC_TB500 5_5 Blend .pdf"
   },
   {
-    "id": 264,
-    "productName": "Semaglutide (G1-S) 10 mg",
-    "lot": "903SM1011",
-    "date": "2026-09-16",
-    "skus": [
-      "Semaglutide_10mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.51",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "11.309 mg",
-    "components": [
-      {
-        "name": "Semaglutide",
-        "measured": "11.309 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity",
-      "Endotoxin (LAL)",
-      "Sterility screening"
-    ],
-    "file": "/coas/264-903SM1011.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/SM10_ G1-S 10 mg.pdf"
-  },
-  {
     "id": 252,
     "productName": "MOTS-C 10 mg",
     "lot": "903MS110",
@@ -578,33 +549,6 @@ export const certificates: Certificate[] = [
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/Ipamorelin 5 mg.pdf"
   },
   {
-    "id": 230,
-    "productName": "Semaglutide (G1-S) 5 mg",
-    "lot": "1045",
-    "date": "2026-07-29",
-    "skus": [
-      "Semaglutide_5mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.56",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "6.14 mg",
-    "components": [
-      {
-        "name": "Semaglutide",
-        "measured": "6.14 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity"
-    ],
-    "file": "/coas/230-1045.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/G1-S 5 mg .pdf"
-  },
-  {
     "id": 228,
     "productName": "Epithalon 10 mg",
     "lot": "1602",
@@ -630,37 +574,6 @@ export const certificates: Certificate[] = [
     ],
     "file": "/coas/228-1602.pdf",
     "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/Epithalon 10 mg.pdf"
-  },
-  {
-    "id": 224,
-    "productName": "Cagri/Sema Blend (G1-S/C-AMYLIN) 5/5 mg",
-    "lot": "1040",
-    "date": "2026-07-29",
-    "skus": [
-      "Cagri-Sema_Blend_5mg-5mg"
-    ],
-    "lab": "Accumark Labs",
-    "purity": "99.38",
-    "puritySpec": "> 98.0%",
-    "conforms": true,
-    "measured": "10.76 mg",
-    "components": [
-      {
-        "name": "Cagrilintide",
-        "measured": "5.21 mg"
-      },
-      {
-        "name": "Semaglutide",
-        "measured": "5.55 mg"
-      }
-    ],
-    "tests": [
-      "HPLC identity",
-      "HPLC quantity",
-      "HPLC purity"
-    ],
-    "file": "/coas/224-1040.pdf",
-    "sourceUrl": "https://wholesalepeptidelabs.com/wp-content/uploads/coa-certificates/Cagri_Sema 5_5 mg .pdf"
   },
   {
     "id": 218,

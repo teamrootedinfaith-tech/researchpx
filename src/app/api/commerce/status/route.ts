@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { stripeReady } from "@/lib/payments";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   return NextResponse.json({
     stripe: stripeReady(),

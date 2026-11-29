@@ -94,7 +94,7 @@ async function updateSubscription(id: string, action: string, setSubscriptions: 
   setSubscriptions(data.subscriptions ?? []);
 }
 
-export function AccountView() {
+export function AccountView({ googleReady }: { googleReady: boolean }) {
   const [state, setState] = useState<"loading" | "signed-out" | "ready">("loading");
   const [verified, setVerified] = useState(false);
   const [accountEmail, setAccountEmail] = useState("");
@@ -147,7 +147,7 @@ export function AccountView() {
   }, []);
 
   if (state === "loading") return <p className="px-5 py-16 text-center">Loading your account…</p>;
-  if (state === "signed-out") return <SignInGate next="/account/" />;
+  if (state === "signed-out") return <SignInGate next="/account/" googleReady={googleReady} />;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-10 md:px-10">

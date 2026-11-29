@@ -10,7 +10,7 @@ import { safeNextPath } from "@/lib/site-url";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignupForm({ email, next }: { email?: string; next?: string }) {
+export function SignupForm({ email, next, googleReady }: { email?: string; next?: string; googleReady: boolean }) {
   const destination = safeNextPath(next);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -70,7 +70,7 @@ export function SignupForm({ email, next }: { email?: string; next?: string }) {
         window.location.href = `/account/check-email/?email=${encodeURIComponent(address.trim().toLowerCase())}&next=${encodeURIComponent(destination)}`;
       }}
     >
-      <GoogleButton next={destination} />
+      <GoogleButton next={destination} enabled={googleReady} />
       <AuthDivider label="or sign up with email" />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">

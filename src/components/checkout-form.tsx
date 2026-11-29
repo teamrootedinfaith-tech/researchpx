@@ -47,7 +47,7 @@ type Placed = {
 
 const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
 
-export function CheckoutForm() {
+export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
   const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);
@@ -148,7 +148,7 @@ export function CheckoutForm() {
       <div className="mx-auto grid w-full min-w-0 max-w-3xl gap-4 px-4 py-10" data-testid="checkout-choice">
         <h1 className="text-4xl">Checkout</h1>
         <p className="text-sm leading-relaxed text-[#4d6558]">The cart stays in this browser. One-time orders can check out as a guest. Subscriptions need an account.</p>
-        <GoogleButton next="/checkout/" />
+        <GoogleButton next="/checkout/" enabled={googleReady} />
         <AuthDivider label="or" />
         <a href="/account/sign-in/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Sign in</a>
         <a href="/account/signup/?next=/checkout/" className="flex h-12 items-center justify-center rounded-lg border font-semibold">Create account</a>
@@ -184,7 +184,7 @@ export function CheckoutForm() {
             {quote.subscribeSavings > 0 && <li className="flex justify-between border-t pt-3"><span>Subscribe & Save 10%</span><span>−{moneyExact(quote.subscribeSavings)}</span></li>}
           </ul>
         )}
-        <SignInGate next="/checkout/" note="Subscriptions require an account so you can skip, pause, or cancel deliveries." />
+        <SignInGate next="/checkout/" googleReady={googleReady} note="Subscriptions require an account so you can skip, pause, or cancel deliveries." />
       </div>
     );
   }

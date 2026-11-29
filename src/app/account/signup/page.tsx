@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { SignupForm } from "@/components/signup-form";
+import { googleConfigured } from "@/lib/google-oauth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -14,7 +17,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <h1 className="mt-2 text-4xl">Create an account</h1>
       <p className="mt-3 text-sm leading-relaxed text-[#4d6558]">The cart stays in this browser. After you verify the email link, you are signed in and returned to checkout.</p>
       <div className="mt-6">
-        <SignupForm email={params.email} next={params.next} />
+        <SignupForm email={params.email} next={params.next} googleReady={googleConfigured()} />
       </div>
     </div>
   );

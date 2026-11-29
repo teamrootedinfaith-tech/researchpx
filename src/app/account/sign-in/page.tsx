@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { SignInForm } from "@/components/sign-in-form";
+import { googleConfigured } from "@/lib/google-oauth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -17,5 +20,5 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       : params.google === "unconfigured"
         ? "Google sign-in is not configured."
         : "";
-  return <SignInForm next={params.next} googleNotice={googleNotice} />;
+  return <SignInForm next={params.next} googleNotice={googleNotice} googleReady={googleConfigured()} />;
 }

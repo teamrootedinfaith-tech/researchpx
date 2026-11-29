@@ -527,9 +527,9 @@ export const facts: Record<string, ProductFacts> = {
       },
     ],
   },
-  semaglutide: {
+  "px-1-sm": {
     overview:
-      "GLP1-SM is a modified GLP-1 analogue. PubChem CID 56843331 gives the formula C187H291N45O59 and CAS 910463-68-2. A simple residue string was not on the biologic line-notation heading, so the sequence is omitted. A 2015 medicinal-chemistry paper describes the design of the analogue and assays of albumin binding and GLP-1 receptor potency.",
+      "PX 1-SM is a modified GLP-1 analogue. PubChem CID 56843331 gives the formula C187H291N45O59 and CAS 910463-68-2. A simple residue string was not on the biologic line-notation heading, so the sequence is omitted.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Formula", value: "C187H291N45O59", href: pub(56843331) },
@@ -538,20 +538,12 @@ export const facts: Record<string, ProductFacts> = {
       { label: "Sequence", value: "Not listed. PubChem did not return a simple residue string for this record." },
     ],
     researchLead:
-      "The 2015 paper is a discovery paper. It reports assay results from that study. Those figures are not purity or potency results for this vial, and they are not repeated here.",
-    citations: [
-      cite({
-        title: "Discovery of the Once-Weekly Glucagon-Like Peptide-1 (GLP-1) Analogue Semaglutide.",
-        journal: "Journal of Medicinal Chemistry",
-        year: "2015",
-        pmid: "26308095",
-        doi: "10.1021/acs.jmedchem.5b00726",
-      }),
-    ],
+      "The formula and CAS are taken from that public record. Assay results and effect claims are not repeated on this page.",
+    citations: [],
     faqs: [
       {
         q: "What is G1-S?",
-        a: "A supplier-style alias already used in the catalog overview for semaglutide. The public name on the PubChem record is semaglutide.",
+        a: "G1-S is the supplier code printed with PX 1-SM.",
       },
     ],
   },
@@ -820,14 +812,14 @@ export const facts: Record<string, ProductFacts> = {
   },
   "cagri-sema-blend": {
     overview:
-      "This blend places cagrilintide (supplier label C-AMYLIN / Cagrilitide) and semaglutide in one vial. The size 5 mg / 5 mg means 5 mg of each, 10 mg total, as stated in the catalog.",
+      "This blend places cagrilintide (supplier label C-AMYLIN / Cagrilitide) and PX 1-SM in one vial. The size 5 mg / 5 mg means 5 mg of each, 10 mg total, as stated in the catalog.",
     appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
-      { label: "Labeled split", value: "5 mg cagrilintide and 5 mg semaglutide" },
-      { label: "Component records", value: "See the Cagrilitide and Semaglutide pages" },
+      { label: "Labeled split", value: "5 mg cagrilintide and 5 mg PX 1-SM" },
+      { label: "Component records", value: "See the Cagrilitide and PX 1-SM pages" },
     ],
     researchLead:
-      "The amylin-analogue review and the semaglutide discovery paper describe the separate compounds. They do not describe this paired vial.",
+      "The amylin-analogue review describes cagrilintide on its own. It does not describe this paired vial.",
     citations: [],
     faqs: [
       {

@@ -31,7 +31,7 @@ Still open:
 - Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg still need real bottle photographs. The catalog shows a neutral “Image coming soon” placeholder for both. Do not put the old illustrated vials back.
 - GHK-Cu 100 mg appears as a dosage label on the supplier product record but is not a purchasable variation and has no certificate. It was not added.
 - Kisspeptin-10 10 mg and CJC-1295 (No DAC) 5 mg are in the catalog with certificates. Their prices are placeholders: the supplier did not publish a price for either single vial, and ResearchPX prices for other sizes do not fix a number for these two. Set `price` on those options in `src/data/catalog.ts` before they can be added to a bag.
-- Confirmed sizes already on the site, with certificates: PX 3-RT 10 mg and 30 mg, Semaglutide 5 mg and 10 mg, PX 2-TZ 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), PX H20 3 mL and 10 mL (water has no certificate).
+- Confirmed sizes already on the site: PX 3-RT 10 mg and 30 mg, PX 1-SM 5 mg and 10 mg, PX 2-TZ 10 mg and 30 mg, BPC-157 5 mg and 10 mg, Wolverine 10 mg (5/5) and 20 mg (10/10), PX H20 3 mL and 10 mL (water has no certificate). PX 3-RT, PX 2-TZ, and PX 1-SM supplier PDFs that print a drug name are held off the public site.
 
 
 ## Label artwork
@@ -91,8 +91,8 @@ The ladder lives in `src/lib/packs.ts` as `packLadder`. Change `off` there to ch
 | PX 3-RT | 10 mg | $75 | $141 | $200 | $667 |
 | PX 3-RT | 30 mg | $155 | $291 | $413 | $1,379 |
 | Selank | 5 mg | $25 | $47 | $66 | $222 |
-| Semaglutide | 5 mg | $38 | $71 | $101 | $338 |
-| Semaglutide | 10 mg | $55 | $103 | $146 | $489 |
+| PX 1-SM | 5 mg | $38 | $71 | $101 | $338 |
+| PX 1-SM | 10 mg | $55 | $103 | $146 | $489 |
 | Semax | 30 mg | $62 | $116 | $165 | $551 |
 | Sermorelin | 5 mg | $35 | $65 | $93 | $311 |
 | SS-31 | 10 mg | $50 | $94 | $133 | $444 |

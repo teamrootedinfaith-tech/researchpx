@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout-form";
+import { googleConfigured } from "@/lib/google-oauth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -8,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function CheckoutPage() {
-  return <CheckoutForm />;
+  return <CheckoutForm googleReady={googleConfigured()} />;
 }

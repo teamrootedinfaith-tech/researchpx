@@ -128,9 +128,9 @@ export const catalog: Product[] = [
     group: "Blends",
     kind: "Amylin analogue and GLP-1 analogue",
     overview:
-      "One vial combines the C-AMYLIN compound with GLP1-SM. Each accounts for 5 mg of the 10 mg total.",
-    components: ["C-AMYLIN (supplier label: Cagrilitide)", "GLP1-SM"],
-    keywords: ["cagrilintide", "cagrilitide", "semaglutide", "blend"],
+      "One vial combines the C-AMYLIN compound with PX 1-SM. Each accounts for 5 mg of the 10 mg total.",
+    components: ["C-AMYLIN (supplier label: Cagrilitide)", "PX 1-SM"],
+    keywords: ["cagrilintide", "cagrilitide", "blend", "px 1-sm"],
     options: [
       {
         sku: "Cagri-Sema_Blend_5mg-5mg",
@@ -344,17 +344,17 @@ export const catalog: Product[] = [
     options: [{ sku: "Selank_5mg", size: "5 mg", pack: "1 vial", price: 25, image: "/images/Selank_5mg.webp" }],
   },
   {
-    name: "GLP1-SM",
-    slug: "semaglutide",
+    name: "PX 1-SM",
+    slug: "px-1-sm",
     group: "Compounds",
     kind: "GLP-1 analogue",
     overview:
-      "GLP1-SM (supplier code G1-S) is a modified peptide that acts at the GLP-1 receptor. The two catalog options differ in mass per vial.",
-    components: ["GLP1-SM"],
-    keywords: ["g1-s", "glp-1", "semaglutide", "glp1-sm"],
+      "PX 1-SM (supplier code G1-S) is a modified peptide that acts at the GLP-1 receptor. The two catalog options differ in mass per vial.",
+    components: ["PX 1-SM"],
+    keywords: ["px 1-sm", "glp-1"],
     options: [
-      { sku: "Semaglutide_5mg", size: "5 mg", pack: "1 vial", price: 38, image: "/images/Semaglutide_5mg.webp" },
-      { sku: "Semaglutide_10mg", size: "10 mg", pack: "1 vial", price: 55, image: "/images/Semaglutide_10mg.webp" },
+      { sku: "PX-1-SM_5mg", size: "5 mg", pack: "1 vial", price: 38, image: "/images/PX-1-SM_5mg.webp" },
+      { sku: "PX-1-SM_10mg", size: "10 mg", pack: "1 vial", price: 55, image: "/images/PX-1-SM_10mg.webp" },
     ],
   },
   {

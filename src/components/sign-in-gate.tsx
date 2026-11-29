@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignInGate({ next = "/checkout/", note }: { next?: string; note?: string }) {
+export function SignInGate({ next = "/checkout/", note, googleReady }: { next?: string; note?: string; googleReady: boolean }) {
   const [mode, setMode] = useState<"phone" | "email" | "password">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -122,7 +122,7 @@ export function SignInGate({ next = "/checkout/", note }: { next?: string; note?
         )}
 
         <div className="mt-6 border-t pt-4">
-          <GoogleButton next={next} />
+          <GoogleButton next={next} enabled={googleReady} />
           <p className="mt-3 text-xs text-[#4d6558]">
             <Link href="/terms/" className="underline">Terms</Link>
             {" · "}

@@ -8,7 +8,7 @@ import { safeNextPath } from "@/lib/site-url";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignInForm({ next, googleNotice }: { next?: string; googleNotice?: string }) {
+export function SignInForm({ next, googleNotice, googleReady }: { next?: string; googleNotice?: string; googleReady: boolean }) {
   const destination = safeNextPath(next);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +21,7 @@ export function SignInForm({ next, googleNotice }: { next?: string; googleNotice
       <p className="mt-3 text-sm text-[#4d6558]">The cart stays in this browser. An unverified email can still place a one-time order.</p>
       {googleNotice ? <p className="mt-3 text-sm text-destructive">{googleNotice}</p> : null}
       <div className="mt-4 grid gap-4">
-        <GoogleButton next={destination} />
+        <GoogleButton next={destination} enabled={googleReady} />
         <AuthDivider label="or sign in with email" />
       </div>
       <form
