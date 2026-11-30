@@ -452,7 +452,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
               disabled={!attested}
               detail={
                 stripeOn
-                  ? "Visa, Mastercard, American Express, and Discover through Stripe. Apple Pay appears in the Stripe payment form when the browser supports it."
+                  ? "Visa, Mastercard, American Express, Discover, and Apple Pay appears when your browser supports it."
                   : "Card payment is unavailable until Stripe test keys are set."
               }
             />
