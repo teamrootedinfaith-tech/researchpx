@@ -39,7 +39,7 @@ export function EligibilityDialog() {
         if (!open) setMessage("");
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent overlayClassName="z-[75]" className="z-[75] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-sans text-2xl tracking-tight">Research use. 21+.</DialogTitle>
           <DialogDescription className="text-base leading-relaxed">

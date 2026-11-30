@@ -50,7 +50,8 @@ export function CartSheet() {
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
       <SheetContent
         side="right"
-        className="h-dvh w-full! max-w-[100vw]! gap-0 overflow-hidden p-0 sm:max-w-md! data-[side=right]:w-full! data-[side=right]:sm:max-w-md!"
+        overlayClassName="z-[75]"
+        className="z-[75] h-dvh w-full! max-w-[100vw]! gap-0 overflow-hidden p-0 sm:max-w-md! data-[side=right]:w-full! data-[side=right]:sm:max-w-md!"
       >
         <SheetHeader className="shrink-0 border-b px-4 py-3 pr-12">
           <SheetTitle className="font-sans text-lg tracking-tight">Cart ({count})</SheetTitle>
