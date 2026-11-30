@@ -266,8 +266,8 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 a: "No. ResearchPX listings are for laboratory research by people 21 or older. They are not for human or veterinary use, diagnosis, treatment, or personal consumption.",
               },
               {
-                q: "Where are shipping and return terms?",
-                a: `Express 2-Day Shipping is ${moneyExact(shippingMethods.find((method) => method.id === "two-day")?.price ?? 0)} and standard tracked is ${moneyExact(shippingMethods.find((method) => method.id === "ground")?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and on every Founder order. Handling time and the return window are not published.`,
+                q: "What does shipping cost?",
+                a: `Orders ship in 1 business day. Express 2-Day Shipping is ${moneyExact(shippingMethods.find((method) => method.id === "two-day")?.price ?? 0)} and standard tracked is ${moneyExact(shippingMethods.find((method) => method.id === "ground")?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and on every Founder order.`,
               },
             ].map((item) => (
               <details key={item.q} className="group py-1">

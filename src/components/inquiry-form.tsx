@@ -1,5 +1,6 @@
 "use client";
 
+import { sendHelpInquiry } from "@/app/help/actions";
 import { site, topicPrompts, inquiryTopics, type InquiryTopic } from "@/config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,41 +21,72 @@ function InquiryFields({ search }: { search: string }) {
     ? (requested as InquiryTopic)
     : "Product question";
   const [topic, setTopic] = useState<InquiryTopic>(initialTopic);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [reference, setReference] = useState(params.get("ref") ?? "");
   const [question, setQuestion] = useState("");
-  const [status, setStatus] = useState("");
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<"sent" | "error" | "">("");
+  const [error, setError] = useState("");
+  const nameId = useId();
+  const emailId = useId();
   const topicId = useId();
   const referenceId = useId();
   const questionId = useId();
 
+  function downloadCopy() {
+    const body = ["ResearchPX inquiry", name.trim(), email.trim(), topic, reference.trim(), question.trim()].filter(Boolean).join("\n\n");
+    const url = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ResearchPX-inquiry.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return (
     <form
       className="grid gap-4"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
-        const body = ["ResearchPX inquiry", topic, reference.trim(), question.trim()]
-          .filter(Boolean)
-          .join("\n\n");
-        const url = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "ResearchPX-inquiry.txt";
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setStatus("Draft prepared for download. No message has been sent.");
+        setPending(true);
+        setResult("");
+        setError("");
+        const response = await sendHelpInquiry({ name, email, topic, reference, question });
+        setPending(false);
+        if (response.ok) {
+          setResult("sent");
+          return;
+        }
+        setResult("error");
+        setError(response.error);
       }}
     >
+      <div className="grid gap-2">
+        <Label htmlFor={emailId}>Email</Label>
+        <Input
+          id={emailId}
+          type="email"
+          required
+          maxLength={254}
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          className="h-11 bg-white"
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor={nameId}>Name (optional)</Label>
+        <Input id={nameId} maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="h-11 bg-white" />
+      </div>
       <div className="grid gap-2">
         <Label htmlFor={topicId}>Topic</Label>
         <select
           id={topicId}
           value={topic}
-          onChange={(event) => {
-            setTopic(event.target.value as InquiryTopic);
-            setStatus("");
-          }}
+          onChange={(event) => setTopic(event.target.value as InquiryTopic)}
           className="h-11 rounded-lg border bg-white px-3"
         >
           {inquiryTopics.map((item) => (
@@ -64,13 +96,7 @@ function InquiryFields({ search }: { search: string }) {
       </div>
       <div className="grid gap-2">
         <Label htmlFor={referenceId}>{topicPrompts[topic]}</Label>
-        <Input
-          id={referenceId}
-          value={reference}
-          maxLength={120}
-          onChange={(event) => setReference(event.target.value)}
-          className="h-11 bg-white"
-        />
+        <Input id={referenceId} value={reference} maxLength={120} onChange={(event) => setReference(event.target.value)} className="h-11 bg-white" />
       </div>
       <div className="grid gap-2">
         <Label htmlFor={questionId}>Your question</Label>
@@ -84,17 +110,27 @@ function InquiryFields({ search }: { search: string }) {
           className="min-h-28 bg-white"
         />
       </div>
-      <Button type="submit" className="h-11 w-fit px-5">
-        Download inquiry draft
-      </Button>
-      <p role="status" className="text-sm">
-        {status}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {site.supportEmail
-          ? `A future send action can deliver this draft to ${site.supportEmail}. Nothing is transmitted from this form.`
-          : "Sending to customer care is not connected. Set a support inbox in src/config.ts before launch. Nothing is transmitted from this form."}
-      </p>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" className="h-11 w-fit px-5" disabled={pending}>
+          Send
+        </Button>
+        <button type="button" className="text-sm underline underline-offset-4" onClick={downloadCopy}>
+          Download a copy
+        </button>
+      </div>
+      {result === "sent" && (
+        <p role="status" className="text-sm">
+          Sent. We’ll reply at {email.trim()}.
+        </p>
+      )}
+      {result === "error" && (
+        <p role="status" className="text-sm">
+          {error}{" "}
+          <a className="underline underline-offset-4" href={`mailto:${site.supportEmail}?subject=${encodeURIComponent(`ResearchPX inquiry: ${topic}`)}`}>
+            {site.supportEmail}
+          </a>
+        </p>
+      )}
     </form>
   );
 }

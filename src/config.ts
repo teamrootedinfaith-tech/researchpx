@@ -7,11 +7,8 @@ export const site = {
   domainLabel: "researchpx.com",
   /** Public origin used for canonical URLs, Open Graph, and the sitemap. Confirmed by the owner. */
   url: "https://researchpx.com",
-  /**
-   * Leave empty until a real inbox exists.
-   * The inquiry form will not offer a mailto link while this is blank.
-   */
-  supportEmail: "",
+  /** Public support inbox. Help inquiries are emailed here. */
+  supportEmail: "contact@researchpx.com",
   /**
    * Leave empty until Rob wants a personal sign-off.
    * The confirmation uses "The ResearchPX team" while this is blank.

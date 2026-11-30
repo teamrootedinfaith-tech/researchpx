@@ -187,7 +187,7 @@ export async function buildOrderEmail(input: {
 
   const support = site.supportEmail
     ? `<a href="mailto:${escapeHtml(site.supportEmail)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(site.supportEmail)}</a>`
-    : "Support email is not published yet.";
+    : "";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -248,7 +248,7 @@ export async function buildOrderEmail(input: {
         ${guestBlock}
         <tr><td bgcolor="#14342f" style="padding:22px;border-radius:0 0 18px 18px;font-family:Arial,Helvetica,sans-serif;color:#d5e6de;font-size:13px;line-height:1.6;">
           <p style="margin:0 0 8px;">${escapeHtml(membershipPriceSummary())}</p>
-          <p style="margin:0 0 8px;">Support: ${support}</p>
+          ${support ? `<p style="margin:0 0 8px;">Support: ${support}</p>` : ""}
           ${socials ? `<p style="margin:0 0 8px;">${socials}</p>` : ""}
           <p style="margin:0 0 8px;">
             <a href="${origin}/shipping/" style="color:#ffffff;text-decoration:underline;">Shipping</a>&nbsp;&nbsp;
@@ -280,7 +280,7 @@ export async function buildOrderEmail(input: {
     input.guest ? `Create an account to track orders and COAs: ${origin}/account/signup/?email=${encodeURIComponent(input.email)}&next=/account/` : "",
     signoff,
     membershipPriceSummary(),
-    site.supportEmail ? `Support: ${site.supportEmail}` : "Support email is not published yet.",
+    site.supportEmail ? `Support: ${site.supportEmail}` : "",
   ]
     .filter(Boolean)
     .join("\n");

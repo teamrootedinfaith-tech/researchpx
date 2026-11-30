@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           The entry gate stores a timestamp in your browser (local storage and a cookie) so the 21+ and research-use confirmation is not shown again for 30 days. It does not store your name.
         </p>
         <p>
-          ResearchPX does not sell personal information. Card payments, when enabled, are handled by the card processor. Bank and crypto orders stay pending until the laboratory confirms them.
+          ResearchPX does not sell personal information. Card payments are handled by Stripe. Bank and crypto orders, when placed, stay pending until they are confirmed.
         </p>
         <p>
           Questions about this policy go through the help form. Related pages:{" "}

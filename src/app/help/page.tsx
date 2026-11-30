@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/inquiry-form";
+import { site } from "@/config";
 import { moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { membershipPriceSummary } from "@/lib/membership";
@@ -122,11 +123,14 @@ const faqs = [
     id: "ordering",
     question: "Can I place an order today?",
     body: (
-      <p>
-        You can compare variants and build a bag. Ordering and payments are not live. Checkout saves an unpaid request
-        on this device and does not charge a card. Shipping options, delivery estimates, and return terms will be
-        posted for review before purchase.
-      </p>
+      <>
+        <p>
+          Yes. You can place an order today as a guest or with an account. Card and Apple Pay are processed through Stripe. Orders ship in 1 business day. Research use only. Not for human or veterinary use. 21+.
+        </p>
+        <Link href="/shipping/" className="underline underline-offset-4">
+          Shipping details
+        </Link>
+      </>
     ),
   },
 ];
@@ -167,7 +171,7 @@ export default function HelpPage() {
           <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">ORDER AND PRODUCT QUESTIONS</p>
           <h2 className="mt-2 text-4xl">Ask</h2>
           <p className="mt-4 max-w-md leading-relaxed">
-            Draft stays in this browser. Mail sends when a support inbox is connected.
+            Send a question. We reply by email at {site.supportEmail}.
           </p>
         </div>
         <InquiryForm />

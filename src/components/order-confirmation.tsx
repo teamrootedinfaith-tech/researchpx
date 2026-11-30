@@ -63,7 +63,7 @@ export function OrderConfirmation({
       <p className="bg-[#1c463f] px-5 py-1.5 text-[11px] leading-snug text-[#c5d5ce]">Research use only. Not for human or veterinary use. 21+.</p>
       <div className="grid gap-6 px-4 py-6 sm:px-6">
         <div>
-          <h1 className="text-[2rem] leading-[1.05] font-[750] tracking-[-0.04em] text-[#14342f] sm:text-5xl">You're in. Order confirmed.</h1>
+          <h1 className="text-[2rem] leading-[1.05] font-[750] tracking-[-0.04em] text-[#14342f] sm:text-5xl">You&apos;re in. Order confirmed.</h1>
           <p className="mt-2 text-sm leading-relaxed text-[#4d6558]">The lot paperwork for this order is right here.</p>
         </div>
         <div className="grid gap-3 rounded-2xl bg-[#f7faf8] px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -174,7 +174,7 @@ export function OrderConfirmation({
       </div>
       <footer className="bg-[#14342f] px-5 py-5 text-sm leading-relaxed text-[#d5e6de]">
         <p>{membershipPriceSummary()}</p>
-        <p className="mt-2">{site.supportEmail ? <>Support: <a className="text-white underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></> : "Support email is not published yet."}</p>
+        {site.supportEmail ? <p className="mt-2">Support: <a className="text-white underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p> : null}
         {socials.length ? (
           <p className="mt-2 flex flex-wrap gap-3">
             {socials.map((item) => (

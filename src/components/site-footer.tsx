@@ -46,7 +46,7 @@ export function SiteFooter() {
             Your cart
           </Link>
           <EligibilityReset />
-          <p className="text-muted-foreground">Cards use Stripe when keys are set. Bank and crypto stay pending.</p>
+          <p className="text-muted-foreground">Card payments are processed by Stripe.</p>
         </div>
       </div>
     </footer>

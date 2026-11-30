@@ -5,6 +5,7 @@ export type OutboundEmail = {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
   attachments?: { filename: string; content: Buffer }[];
 };
 
@@ -29,7 +30,7 @@ export async function sendTransactionalEmail(message: OutboundEmail) {
       subject: message.subject,
       html: message.html,
       text: message.text,
-      replyTo: process.env.EMAIL_REPLY_TO || undefined,
+      replyTo: message.replyTo || process.env.EMAIL_REPLY_TO || undefined,
       attachments: message.attachments?.map((file) => ({ filename: file.filename, content: file.content })),
     });
     if (result.error) {
