@@ -90,7 +90,7 @@ export function OrderDetail() {
                               <Check className="size-4" /> Added
                             </p>
                           ) : (
-                            <button type="button" className="h-9 rounded-lg border border-[#e3e8e5] px-3 text-sm" onClick={() => requestAdd(line.sku!, line.quantity)}>
+                            <button type="button" className="h-10 min-h-10 rounded-lg border border-[#e3e8e5] px-3 text-sm" onClick={() => requestAdd(line.sku!, line.quantity)}>
                               Add to cart
                             </button>
                           )
@@ -105,7 +105,7 @@ export function OrderDetail() {
           </div>
           <section className={`${cardClass} p-4`}>
             <h2 className="font-semibold">Certificates</h2>
-            <p className="mt-1 text-sm text-[#4d6558]">Posted COAs for this order. The full vault is also under Documents.</p>
+            <p className="mt-1 text-sm text-[#4d6558]">Posted COAs for this order.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {certificates.map((line) => (
                 <a key={line.id} href={line.coaPath} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#e3e8e5] px-3 text-sm">

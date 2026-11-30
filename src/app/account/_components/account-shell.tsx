@@ -1,6 +1,6 @@
 "use client";
 
-import { AccountProvider, accountLabel, type AccountUser } from "@/app/account/_components/account-data";
+import { AccountProvider, accountLabel, useAccount, type AccountUser } from "@/app/account/_components/account-data";
 import { SignInGate } from "@/components/sign-in-gate";
 import { useCart } from "@/components/cart-provider";
 import { Home, LogOut, RefreshCw, ShoppingBag, Star, Store, UserRound } from "lucide-react";
@@ -29,6 +29,7 @@ function active(pathname: string, href: string) {
 
 function titleFor(pathname: string) {
   const path = normalize(pathname);
+  if (path === "/account/") return "Overview";
   if (path.startsWith("/account/orders/")) {
     const number = path.split("/").filter(Boolean)[2];
     return number ? `Orders / ${decodeURIComponent(number)}` : "Orders";
@@ -107,21 +108,21 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
               </Link>
             </div>
           </header>
-          <header className="flex shrink-0 items-center justify-between gap-3 bg-[#0f2622] px-4 py-3 text-white lg:hidden">
-            <p className="text-lg font-semibold tracking-tight">
-              Research<span className="text-[#5fd39b]">PX</span>
-            </p>
-            <span className="rounded-full bg-[#1d3d36] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#c9dbd2]">Account</span>
-            <div className="ml-auto flex items-center gap-2">
-              <CartChip light />
-              <Link href="/account/profile/" className="flex size-8 items-center justify-center rounded-full bg-[#184a3c] text-xs" aria-label={accountLabel(user)}>
-                {initial(user)}
-              </Link>
+          <header className="flex shrink-0 flex-col bg-[#0f2622] text-white lg:hidden">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <p className="text-lg font-semibold tracking-tight">
+                Research<span className="text-[#5fd39b]">PX</span>
+              </p>
+              <span className="rounded-full bg-[#1d3d36] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#c9dbd2]">Account</span>
+              <div className="ml-auto flex items-center gap-2">
+                <CartChip light />
+                <Link href="/account/profile/" className="flex size-8 items-center justify-center rounded-full bg-[#184a3c] text-xs" aria-label={accountLabel(user)}>
+                  {initial(user)}
+                </Link>
+              </div>
             </div>
-          </header>
-          <div className="shrink-0 border-b border-[#e3e8e5] bg-white lg:hidden">
             <AccountNav variant="tabs" />
-          </div>
+          </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 py-6">
               {children}
@@ -136,17 +137,21 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
 
 function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
   const pathname = usePathname();
-  const items = variant === "tabs" ? links.filter((link) => link.href !== "/account/profile/") : links;
+  const { orders, subscriptions, loaded } = useAccount();
+  const counts: Record<string, number> = {
+    "/account/orders/": loaded ? orders.length : 0,
+    "/account/subscriptions/": loaded ? subscriptions.filter((item) => item.status !== "cancelled").length : 0,
+  };
   if (variant === "tabs") {
     return (
-      <nav aria-label="Account" className="flex gap-2 overflow-x-auto px-3 py-2">
-        {items.map((link) => {
+      <nav aria-label="Account" className="flex gap-4 overflow-x-auto px-4 pb-2">
+        {links.map((link) => {
           const on = active(pathname, link.href);
-          const Icon = link.icon;
+          const count = counts[link.href] ?? 0;
           return (
-            <Link key={link.href} href={link.href} className={`flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm ${on ? "bg-[#1d3d36] text-white" : "text-[#14342f]"}`}>
-              <Icon className="size-4" />
+            <Link key={link.href} href={link.href} className={`flex h-10 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 text-sm ${on ? "border-[#5fd39b] font-semibold text-white" : "border-transparent text-[#9fb7ac]"}`}>
               {link.label}
+              {count > 0 && <span className="text-xs tabular-nums">{count}</span>}
             </Link>
           );
         })}
@@ -155,9 +160,10 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
   }
   return (
     <nav aria-label="Account" className="grid gap-1 px-3">
-      {items.map((link) => {
+      {links.map((link) => {
         const on = active(pathname, link.href);
         const Icon = link.icon;
+        const count = counts[link.href] ?? 0;
         return (
           <Link
             key={link.href}
@@ -166,6 +172,7 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
           >
             <Icon className="size-4" />
             {link.label}
+            {count > 0 && <span className="ml-auto text-xs tabular-nums">{count}</span>}
           </Link>
         );
       })}

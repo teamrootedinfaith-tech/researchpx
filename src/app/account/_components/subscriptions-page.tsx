@@ -5,6 +5,7 @@ import { ProductRail, StatusPill, VerifyBanner, cardClass } from "@/app/account/
 import { SubscriptionActions } from "@/app/account/_components/overview";
 import { moneyExact } from "@/lib/catalog";
 import { cadenceLabel, isCadence } from "@/lib/subscribe";
+import Link from "next/link";
 
 export function SubscriptionsScreen() {
   const { user, subscriptions, updateSubscription } = useAccount();
@@ -22,6 +23,9 @@ export function SubscriptionsScreen() {
         <section className={`${cardClass} p-6`}>
           <p className="font-medium">No active subscriptions yet</p>
           <p className="text-sm text-[#4d6558]">A subscription can be started from the catalog when you are ready.</p>
+          <Link href="/catalog/" className="mt-4 inline-flex h-10 items-center rounded-lg border border-[#e3e8e5] px-4 text-sm">
+            Shop the catalog
+          </Link>
         </section>
       ) : (
         subscriptions.map((item) => (

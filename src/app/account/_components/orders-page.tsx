@@ -66,7 +66,7 @@ export function OrdersScreen() {
                     <td className="px-4 py-3 tabular-nums">{moneyExact(order.totalCents / 100)}</td>
                     <td className="px-4 py-3 text-[#4d6558]">{placedStamp(order.createdAt, true)}</td>
                     <td className="px-4 py-3 text-right">
-                      <button type="button" className="h-9 rounded-lg border border-[#e3e8e5] px-3 text-sm" onClick={() => buyAgain(order.lines, requestAdd)}>
+                      <button type="button" className="h-10 min-h-10 rounded-lg border border-[#e3e8e5] px-3 text-sm" onClick={() => buyAgain(order.lines, requestAdd)}>
                         Buy again
                       </button>
                     </td>

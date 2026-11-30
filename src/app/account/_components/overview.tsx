@@ -5,9 +5,17 @@ import { EmptyOrders, ProductRail, StatusPill, VerifyBanner, buyAgain, cardClass
 import { useCart } from "@/components/cart-provider";
 import { getOption, moneyExact } from "@/lib/catalog";
 import { membershipPerks, membershipPrices, type MembershipTier } from "@/lib/membership";
-import { cadenceLabel, isCadence } from "@/lib/subscribe";
-import { Check, RefreshCw, ShoppingBag, Star, X } from "lucide-react";
+import { cadenceLabel, isCadence, subscribeUnitPrice } from "@/lib/subscribe";
+import { Check, RefreshCw, ShoppingBag, Star } from "lucide-react";
 import Link from "next/link";
+
+function soonestActive<T extends { status: string; nextDeliveryAt: string | null }>(items: T[]) {
+  const active = items.filter((item) => item.status !== "cancelled");
+  const dated = active
+    .filter((item) => item.nextDeliveryAt)
+    .sort((a, b) => new Date(a.nextDeliveryAt || 0).getTime() - new Date(b.nextDeliveryAt || 0).getTime());
+  return dated[0] ?? active[0];
+}
 
 function planPrice(tier: MembershipTier, cycle: string) {
   if (tier === "none") return "Choose a plan to earn points";
@@ -25,7 +33,7 @@ function planTitle(tier: MembershipTier, cycle: string) {
 
 export function Overview() {
   const { user, orders, subscriptions, tier, cycle, points, updateSubscription } = useAccount();
-  const { bag, setCartOpen, requestAdd } = useCart();
+  const { bag, subscriptions: cartSubs, count, subtotal, setCartOpen, requestAdd } = useCart();
   if (!user.emailVerified) {
     return (
       <section>
@@ -38,15 +46,13 @@ export function Overview() {
     );
   }
   const active = subscriptions.filter((item) => item.status !== "cancelled");
-  const nextSub = active.find((item) => item.nextDeliveryAt) ?? active[0];
+  const managed = soonestActive(subscriptions);
   const latest = orders[0];
-  const managed = active[0];
   const bagLines = Object.entries(bag).flatMap(([sku, quantity]) => {
     const match = getOption(sku);
     if (!match) return [];
     return [{ sku, quantity, name: match.product.name, size: match.option.size, pack: match.option.pack, price: match.option.price, image: match.option.image }];
   });
-  const bagSubtotal = bagLines.reduce((total, line) => total + (line.price == null ? 0 : line.price * line.quantity), 0);
   return (
     <section className="grid gap-4">
       <div>
@@ -56,7 +62,7 @@ export function Overview() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Plan" value={planTitle(tier, cycle)} detail={planPrice(tier, cycle)} />
         <Kpi label="Points" value={String(points)} detail={pointsHint(points, tier)} />
-        <Kpi label="Subscriptions" value={String(active.length)} detail={active.length === 0 ? "None yet" : nextSub?.nextDeliveryAt ? `Next delivery ${placedStamp(nextSub.nextDeliveryAt)}` : "None yet"} />
+        <Kpi label="Subscriptions" value={String(active.length)} detail={active.length === 0 ? "None yet" : managed?.nextDeliveryAt ? `Next delivery ${placedStamp(managed.nextDeliveryAt)}` : "None yet"} />
         <Kpi label="Orders" value={String(orders.length)} detail={orders.length === 0 ? "Shop peptides to place one" : `Latest ${placedStamp(latest.createdAt)}`} />
       </div>
       {managed && (
@@ -92,7 +98,7 @@ export function Overview() {
         </section>
       )}
       {orders.length === 0 && active.length === 0 && bagLines.length === 0 ? <ProductRail /> : null}
-      {(tier !== "none" || bagLines.length > 0) && <div className="grid gap-4 lg:grid-cols-2">
+      {(tier !== "none" || count > 0) && <div className="grid gap-4 lg:grid-cols-2">
         <section className={`${cardClass} p-4`}>
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-lg font-semibold">Your plan</h2>
@@ -118,9 +124,9 @@ export function Overview() {
               </p>
               <p className="text-sm text-[#4d6558]">{planPrice(tier, cycle)} · {points.toLocaleString()} points</p>
               <ul className="mt-3 grid gap-1 text-sm">
-                {membershipPerks[tier].map((perk) => (
+                {membershipPerks[tier].filter((perk) => perk.included).map((perk) => (
                   <li key={perk.label} className="flex items-start gap-2">
-                    {perk.included ? <Check className="mt-0.5 size-4 text-[#146c43]" /> : <X className="mt-0.5 size-4 text-[#9aa59f]" />}
+                    <Check className="mt-0.5 size-4 text-[#146c43]" />
                     {perk.label}
                   </li>
                 ))}
@@ -128,11 +134,11 @@ export function Overview() {
             </div>
           )}
         </section>
-        {bagLines.length > 0 ? (
+        {count > 0 ? (
           <section className={`${cardClass} p-4`}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Your cart</h2>
-              <p className="text-sm text-[#4d6558]">{bagLines.length} items</p>
+              <p className="text-sm text-[#4d6558]">{count} {count === 1 ? "item" : "items"}</p>
             </div>
             <ul className="mt-3 grid gap-3">
               {bagLines.map((line) => (
@@ -147,10 +153,27 @@ export function Overview() {
                   <span>{line.price == null ? "—" : moneyExact(line.price * line.quantity)}</span>
                 </li>
               ))}
+              {cartSubs.map((line) => {
+                const match = getOption(line.sku);
+                const cadence = isCadence(line.cadence) ? cadenceLabel(line.cadence) : line.cadence;
+                const price = match?.option.price == null ? null : subscribeUnitPrice(match.option.price) * line.quantity;
+                return (
+                  <li key={`${line.sku}-${line.cadence}`} className="flex items-center gap-3 text-sm">
+                    {match?.option.image ? <img src={match.option.image} alt="" className="size-10 object-contain" /> : null}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{match?.product.name ?? line.sku}</span>
+                      <span className="text-[#4d6558]">
+                        {match?.option.size ?? "—"} · {match?.option.pack ?? "—"} · {cadence}
+                      </span>
+                    </span>
+                    <span>{price == null ? "—" : moneyExact(price)}</span>
+                  </li>
+                );
+              })}
             </ul>
             <p className="mt-3 flex justify-between border-t border-[#e3e8e5] pt-3 text-sm">
               <span>Subtotal</span>
-              <span>{moneyExact(bagSubtotal)}</span>
+              <span>{moneyExact(subtotal)}</span>
             </p>
             <button type="button" className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#184a3c] text-sm font-medium text-white" onClick={() => setCartOpen(true)}>
               <ShoppingBag className="size-4" /> View bag
@@ -242,7 +265,7 @@ export function Overview() {
                       <td className="px-4 py-3 tabular-nums">{moneyExact(order.totalCents / 100)}</td>
                       <td className="px-4 py-3 text-[#4d6558]">{placedStamp(order.createdAt, true)}</td>
                       <td className="px-4 py-3 text-right">
-                        <button type="button" className="h-9 rounded-lg border border-[#e3e8e5] px-3 text-sm" onClick={() => buyAgain(order.lines, requestAdd)}>
+                        <button type="button" className="h-10 min-h-10 rounded-lg border border-[#e3e8e5] px-3 text-sm" onClick={() => buyAgain(order.lines, requestAdd)}>
                           Buy again
                         </button>
                       </td>
