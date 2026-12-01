@@ -10,7 +10,6 @@ import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
 import { KitThumb, PackVisual } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
-import { freeShippingThreshold } from "@/lib/commerce";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadences, canSubscribe, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
@@ -302,15 +301,9 @@ export function ProductView({ product }: { product: Product }) {
             </li>
             <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M3.5 8.5 12 4l8.5 4.5L12 13zM3.5 8.5V16L12 20.5 20.5 16V8.5" /></svg>
-              Discreet packs
+              For Research Use Only
             </li>
           </ul>
-          <p className="mt-3 text-sm leading-snug text-[#3e574c]">
-            Ships in 1 business day. Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+.{" "}
-            <Link href="/shipping/" className="underline underline-offset-4">
-              Shipping details
-            </Link>
-          </p>
           {lotFile ? (
             <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
               <a href={lotFile} className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -320,11 +313,7 @@ export function ProductView({ product }: { product: Product }) {
                 COA library
               </Link>
             </p>
-          ) : (
-            <p className="mt-3 text-sm text-[#4d6558]">No certificate posted for this size.</p>
-          )}
-
-          <p className="mt-4 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
+          ) : null}
         </div>
       </div>
 
