@@ -64,8 +64,8 @@ export const blogReferences: BlogReference[] = [
   },
   {
     id: "pickart-1973",
-    text: "Pickart L, Thaler MM. Nat New Biol. 1973;243(124):85-87. doi:10.1038/newbio243085a0. PMID:4348406.",
-    href: "https://pubmed.ncbi.nlm.nih.gov/4348406/",
+    text: "Pickart L, Thaler MM. Nat New Biol. 1973;243(124):85-87. PMID:4349963.",
+    href: "https://pubmed.ncbi.nlm.nih.gov/4349963/",
   },
   {
     id: "pickart-2015",
@@ -99,8 +99,8 @@ export const blogReferences: BlogReference[] = [
   },
   {
     id: "najjar-1970",
-    text: "Najjar VA, Nishioka K. Nature. 1970;228(5272):672-673. doi:10.1038/228672a0. PMID:5536588.",
-    href: "https://pubmed.ncbi.nlm.nih.gov/5536588/",
+    text: "Najjar VA, Nishioka K. Nature. 1970;228(5272):672-673. doi:10.1038/228672a0. PMID:4097539.",
+    href: "https://pubmed.ncbi.nlm.nih.gov/4097539/",
   },
 ];
 

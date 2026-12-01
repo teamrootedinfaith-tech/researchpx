@@ -24,7 +24,7 @@ export const posts07: BlogPost[] = [
       {
         heading: "What the 1973 report examined",
         paragraphs: [
-          "The Pickart and Thaler report, PMID 4348406, examined a tripeptide isolated from human serum and its effects on liver cells maintained in culture, including neoplastic liver cells in that experimental system. The paper's subject is cultured cells. Summarizing it here is a description of that experimental system. It is not a statement about people, and it is not an instruction for any laboratory procedure with the solid in a modern vial.",
+          "The Pickart and Thaler report, PMID 4349963, examined a tripeptide isolated from human serum and its effects on liver cells maintained in culture, including neoplastic liver cells in that experimental system. The paper's subject is cultured cells. Summarizing it here is a description of that experimental system. It is not a statement about people, and it is not an instruction for any laboratory procedure with the solid in a modern vial.",
           "Later commentary, including the 2015 open review by Pickart, Vasquez-Soltero, and Margolina in BioMed Research International, PMID 26236730, discusses the same tripeptide across a body of published experiments. A review collects papers. It does not convert those papers into a catalog specification. Where the review discusses experimental models, those models remain the models in the papers.",
         ],
       },
@@ -68,7 +68,7 @@ export const posts07: BlogPost[] = [
       {
         heading: "What the GHK literature is tied to",
         paragraphs: [
-          "The 1973 Pickart and Thaler paper, PMID 4348406, is about the glycyl tripeptide studied in liver cell culture. It is not a paper about the alanyl analog. The 2015 review, PMID 26236730, is a GHK-centered commentary on published experiments. When that literature mentions related sequences, those mentions do not move AHK-Cu onto the ResearchPX catalog.",
+          "The 1973 Pickart and Thaler paper, PMID 4349963, is about the glycyl tripeptide studied in liver cell culture. It is not a paper about the alanyl analog. The 2015 review, PMID 26236730, is a GHK-centered commentary on published experiments. When that literature mentions related sequences, those mentions do not move AHK-Cu onto the ResearchPX catalog.",
           "A reader comparing the two names should write the sequences out. Glycine is not alanine. A certificate for GHK-Cu, when posted, names the material that was tested. It cannot be reread as an AHK-Cu report by changing the first residue in your notes.",
         ],
       },
@@ -153,7 +153,7 @@ export const posts07: BlogPost[] = [
         heading: "Different origins",
         paragraphs: [
           "The ResearchPX [Selank listing](/products/selank/) calls Selank a synthetic seven-amino-acid analogue of tuftsin, in a 5 mg vial. The [Semax listing](/products/semax/) calls Semax a synthetic seven-amino-acid peptide derived from an ACTH fragment, in a 30 mg presentation. Both listings say seven amino acids. The parent molecules named on the pages are not the same. Tuftsin and ACTH are different peptides.",
-          "Najjar and Nishioka, Nature, 1970, PMID 5536588, reported tuftsin as a natural tetrapeptide. Selank is described on our catalog as an analogue of that family, not as tuftsin itself. Dolotov and colleagues, Brain Research, 2006, PMID 16996037, identify Semax as an ACTH 4–10 analog in a rat study. Those two papers are about different subjects. Putting them in one note is a comparison of origins, not a claim that the experiments were interchangeable.",
+          "Najjar and Nishioka, Nature, 1970, PMID 4097539, reported tuftsin as a natural tetrapeptide. Selank is described on our catalog as an analogue of that family, not as tuftsin itself. Dolotov and colleagues, Brain Research, 2006, PMID 16996037, identify Semax as an ACTH 4–10 analog in a rat study. Those two papers are about different subjects. Putting them in one note is a comparison of origins, not a claim that the experiments were interchangeable.",
         ],
       },
       {

@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   description: "ResearchPX notes on certificates of analysis, chromatographic testing, lyophilized materials, and catalog compounds. Research use only. 21+.",
   alternates: { canonical: "/blog/" },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: "Blog",
+    url: "https://researchpx.com/blog/",
+  },
 };
 
 export default function BlogIndexPage() {

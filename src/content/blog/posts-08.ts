@@ -156,7 +156,7 @@ export const posts08: BlogPost[] = [
       {
         heading: "What each name refers to, separately",
         paragraphs: [
-          "GHK-Cu is the copper complex of glycyl-histidyl-lysine, discussed in the 1973 Pickart and Thaler paper, PMID 4348406, as a serum tripeptide studied in cell culture. BPC-157 is the 15-residue peptide in the literature surveyed by Sikiric and colleagues, PMID 21548867. TB-500 is identified on our TB-500 listing as a 43-amino-acid thymosin beta-4 peptide, with chemical characterization literature such as Low and Goldstein, PMID 7054160. KPV is listed on its own [KPV page](/products/kpv/) as the tripeptide lysine-proline-valine. Those are identities of the named components, not a statement that each paper studied the blend.",
+          "GHK-Cu is the copper complex of glycyl-histidyl-lysine, discussed in the 1973 Pickart and Thaler paper, PMID 4349963, as a serum tripeptide studied in cell culture. BPC-157 is the 15-residue peptide in the literature surveyed by Sikiric and colleagues, PMID 21548867. TB-500 is identified on our TB-500 listing as a 43-amino-acid thymosin beta-4 peptide, with chemical characterization literature such as Low and Goldstein, PMID 7054160. KPV is listed on its own [KPV page](/products/kpv/) as the tripeptide lysine-proline-valine. Those are identities of the named components, not a statement that each paper studied the blend.",
           "None of those papers is a paper about GLOW or KLOW as sold. The blends are catalog compositions. The papers are about the separate molecules. Citing them explains the component names. It does not create a published blend experiment.",
         ],
       },

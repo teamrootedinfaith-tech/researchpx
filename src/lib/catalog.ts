@@ -43,6 +43,22 @@ export function productPath(product: Product, sku?: string) {
 
 export type SortKey = "featured" | "name" | "price-asc" | "price-desc";
 
+/** Home and default catalog order. Each sku is a real catalog option. */
+export const bestSellers = [
+  { slug: "px-3-rt", sku: "PX-3-RT_10mg" },
+  { slug: "ghk-cu", sku: "ghk1" },
+  { slug: "klow", sku: "klow" },
+  { slug: "px-h20", sku: "PX-H20_3mL" },
+  { slug: "wolverine", sku: "wolv" },
+] as const;
+
+for (const item of bestSellers) {
+  const match = getOption(item.sku);
+  if (!match || match.product.slug !== item.slug) {
+    throw new Error(`Best seller SKU is not on ${item.slug}: ${item.sku}`);
+  }
+}
+
 export const unlistedSlugs = new Set(["kisspeptin-10", "cjc-1295-no-dac"]);
 
 export function isListed(product: Product) {
@@ -76,6 +92,10 @@ export function filterCatalog(query: string, group: string) {
 
 export function sortCatalog(products: Product[], sort: SortKey) {
   const next = [...products];
+  if (sort === "featured") {
+    const rank = new Map<string, number>(bestSellers.map((item, index) => [item.slug, index]));
+    next.sort((a, b) => (rank.get(a.slug) ?? bestSellers.length) - (rank.get(b.slug) ?? bestSellers.length));
+  }
   if (sort === "name") next.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "price-asc") {
     next.sort((a, b) => (lowestPrice(a) ?? Number.POSITIVE_INFINITY) - (lowestPrice(b) ?? Number.POSITIVE_INFINITY) || a.name.localeCompare(b.name));

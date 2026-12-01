@@ -3,7 +3,7 @@
 import { ProductCard } from "@/components/product-card";
 import { catalog, groups } from "@/data/catalog";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
-import { filterCatalog, isListed, sortCatalog, type SortKey } from "@/lib/catalog";
+import { bestSellers, filterCatalog, isListed, sortCatalog, type SortKey } from "@/lib/catalog";
 import { useMemo, useSyncExternalStore } from "react";
 
 const sorts: Array<{ id: SortKey; label: string }> = [
@@ -135,7 +135,12 @@ export function CatalogBrowser() {
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-[14px] lg:grid-cols-3">
           {results.map((product, index) => (
-            <ProductCard key={product.slug} product={product} priority={index < 3} />
+            <ProductCard
+              key={product.slug}
+              product={product}
+              sku={sort === "featured" ? bestSellers.find((item) => item.slug === product.slug)?.sku : undefined}
+              priority={index < 3}
+            />
           ))}
         </div>
       )}

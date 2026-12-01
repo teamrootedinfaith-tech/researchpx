@@ -11,11 +11,13 @@ import { useState } from "react";
 
 export function ProductCard({
   product,
+  sku: preferredSku,
   priority = false,
   compact = false,
   heading = "h2",
 }: {
   product: Product;
+  sku?: string;
   priority?: boolean;
   compact?: boolean;
   heading?: "h2" | "h3";
@@ -23,7 +25,8 @@ export function ProductCard({
   const { requestAdd } = useCart();
   const choices = sellableOptions(product);
   const single = choices.find((item) => vialCount(item.pack) === 1 && item.price != null) ?? choices[0];
-  const [sku, setSku] = useState(single.sku);
+  const pinned = choices.find((item) => item.sku === preferredSku);
+  const [sku, setSku] = useState((pinned ?? single).sku);
   const option = choices.find((item) => item.sku === sku) ?? single;
   const perVial = vialCount(option.pack);
   const Title = heading;
@@ -45,7 +48,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col px-[18px] pt-4 pb-[18px] sm:px-[22px] sm:pb-[22px]">
         <p className="text-xs font-bold tracking-[0.15em] text-[#48745e] uppercase">{product.group}</p>
         <Title className={`mt-3 text-[1.35rem] leading-[1.05] font-[750] tracking-[-0.045em] sm:mt-4 sm:text-[27px]`}>
-          <Link href={`/products/${product.slug}/`} className="hover:underline">
+          <Link href={preferredSku ? `/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}` : `/products/${product.slug}/`} className="hover:underline">
             {product.name}
           </Link>
         </Title>
