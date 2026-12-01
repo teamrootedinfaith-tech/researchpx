@@ -329,6 +329,19 @@ export function ProductView({ product }: { product: Product }) {
       </div>
 
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
+      {related.length > 0 && (
+        <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
+          <h2 id="related" className="text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">Frequently Researched Together</h2>
+          <div className="mt-5 flex min-w-0 snap-x snap-mandatory contain-paint gap-[14px] overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+            {related.map((item) => (
+              <div key={item.slug} className="home-lift w-[78vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none">
+                <ProductCard product={item} heading="h3" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <details className="group mt-8 border-y border-[#d8ded5]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
           Specs
@@ -352,19 +365,6 @@ export function ProductView({ product }: { product: Product }) {
       <ProductDossier product={product} option={option} />
 
       {diluent && <DiluentCard productName={product.name} diluent={diluent} />}
-
-      {related.length > 0 && (
-        <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
-          <h2 id="related" className="text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">More in {product.group.toLowerCase()}</h2>
-          <div className="mt-5 flex min-w-0 snap-x snap-mandatory contain-paint gap-[14px] overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
-            {related.map((item) => (
-              <div key={item.slug} className="home-lift w-[78vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none">
-                <ProductCard product={item} heading="h3" />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
       </div>
 
       {showSticky && (

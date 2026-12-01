@@ -8,7 +8,6 @@ import { EligibilityDialog } from "@/components/eligibility-dialog";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/config";
-import Link from "next/link";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -70,12 +69,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <CartProvider>
-          <div className="sticky top-0 z-40">
-            <div className="bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea]">
-              <Link href="/research-policy/">
-                Research use only. Not for human or veterinary use. 21+.
-              </Link>
-              <p className="hidden md:block">Research‑Grade Peptides · Trusted Nationwide</p>
+          <div className="sticky top-0 z-40 max-md:bg-white/95 max-md:pt-[max(0.5rem,env(safe-area-inset-top))]">
+            <div className="hidden bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea] md:block">
+              <p>Research‑Grade Peptides · Trusted Nationwide</p>
             </div>
             <SiteHeader />
           </div>
