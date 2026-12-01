@@ -75,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/research-policy/">
                 Research use only. Not for human or veterinary use. 21+.
               </Link>
+              <p className="hidden md:block">Research‑Grade Peptides · Trusted Nationwide</p>
             </div>
             <SiteHeader />
           </div>
