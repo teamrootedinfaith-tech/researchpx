@@ -6,8 +6,7 @@ import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { membershipPriceSummary } from "@/lib/membership";
 import Link from "next/link";
 
-const expressShipping = shippingMethods.find((method) => method.id === "two-day");
-const standardShipping = shippingMethods.find((method) => method.id === "ground");
+const paidShipping = shippingMethods[0];
 
 export const metadata: Metadata = {
   title: "Customer care",
@@ -58,7 +57,7 @@ const faqs = [
     body: (
       <>
         <p>
-          Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is {moneyExact(standardShipping?.price ?? 0)} under {moneyExact(freeShippingThreshold)}, or {moneyExact(expressShipping?.price ?? 0)} for the other option. Free Coldpack Fedex 2 Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and checkout selects it. When that option is free, the other option is free as well. Founder members get Free Coldpack Fedex 2 Day Shipping on every order, with no minimum.
+          Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is {moneyExact(paidShipping?.price ?? 0)} under {moneyExact(freeShippingThreshold)}. Free Coldpack Fedex 2 Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more. Founder members get Free Coldpack Fedex 2 Day Shipping on every order, with no minimum.
         </p>
         <Link href="/shipping/" className="underline underline-offset-4">
           Shipping details

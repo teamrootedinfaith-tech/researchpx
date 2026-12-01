@@ -15,7 +15,7 @@ import { quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceLabel } from "@/lib/subscribe";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CardPayment } from "@/components/card-payment";
 import { AuthDivider, GoogleButton } from "@/components/google-button";
 import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
@@ -96,7 +96,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const [country, setCountry] = useState("United States");
   const [purpose, setPurpose] = useState("");
   const [researcherType, setResearcherType] = useState("");
-  const [shippingMethod, setShippingMethod] = useState<string>("ground");
+  const shippingMethod = shippingMethods[0].id;
   const [promoInput, setPromoInput] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>("bank");
   const [terms, setTerms] = useState(false);
@@ -189,11 +189,6 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
     [lines, membershipTier, paymentMethod, promoCode, shippingMethod],
   );
   const freeExpress = quote.ok && quote.freeExpress;
-  const wasFreeExpress = useRef(false);
-  useEffect(() => {
-    if (freeExpress && !wasFreeExpress.current) setShippingMethod("two-day");
-    wasFreeExpress.current = freeExpress;
-  }, [freeExpress]);
 
   const attested = ruo && terms;
   const needsProfile = Boolean(account && account.profileComplete === false);
@@ -614,30 +609,20 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
           <legend className="text-sm font-medium">Shipping method</legend>
           <p className="text-xs leading-relaxed text-[#4d6558]">
             {freeExpress
-              ? "Free Coldpack Fedex 2 Day Shipping is selected. The other shipping option is also free on this order."
+              ? "Free Coldpack Fedex 2 Day Shipping is selected."
               : `Free Coldpack Fedex 2 Day Shipping on orders ${moneyExact(freeShippingThreshold)}+. Founder members get Free Coldpack Fedex 2 Day Shipping on every order.`}
           </p>
           {shippingMethods.map((method) => {
             const merchandise = quote.ok ? quote.amountTowardFreeShipping : subtotal;
             const price = shippingQuote(merchandise, method.id, { founder }).price;
             return (
-              <label key={method.id} className="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm">
-                <input
-                  type="radio"
-                  name="shipping"
-                  value={method.id}
-                  className="mt-1"
-                  checked={shippingMethod === method.id}
-                  onChange={() => setShippingMethod(method.id)}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span>{method.label}</span>
-                    {addressComplete && <span className="shrink-0 font-medium tabular-nums">{price === 0 ? "Free ($0)" : moneyExact(price)}</span>}
-                  </span>
-                  <span className="block text-xs text-[#4d6558]">{method.detail}</span>
+              <div key={method.id} className="rounded-lg border px-3 py-2 text-sm">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium">{method.label}</span>
+                  {addressComplete && <span className="shrink-0 font-medium tabular-nums">{price === 0 ? "Free ($0)" : moneyExact(price)}</span>}
                 </span>
-              </label>
+                <span className="block text-xs text-[#4d6558]">{method.detail}</span>
+              </div>
             );
           })}
         </fieldset>

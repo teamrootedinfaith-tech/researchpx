@@ -10,8 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function ShippingPage() {
-  const twoDay = shippingMethods.find((method) => method.id === "two-day");
-  const ground = shippingMethods.find((method) => method.id === "ground");
+  const method = shippingMethods[0];
 
   return (
     <div className="mx-auto w-full max-w-[900px] px-5 py-10 md:px-10">
@@ -23,15 +22,9 @@ export default function ShippingPage() {
 
       <section className="mt-8 grid gap-3">
         <article className="rounded-[9px] border bg-white p-5">
-          <h2 className="text-2xl font-[750] tracking-[-0.04em]">{twoDay?.label}</h2>
+          <h2 className="text-2xl font-[750] tracking-[-0.04em]">{method?.label}</h2>
           <p className="mt-2 text-[#3e574c]">
-            {twoDay ? moneyExact(twoDay.price) : ""} under {moneyExact(freeShippingThreshold)}. Free on orders {moneyExact(freeShippingThreshold)}+ and on every Founder order. Checkout selects this option when it is free. {twoDay?.detail}
-          </p>
-        </article>
-        <article className="rounded-[9px] border bg-white p-5">
-          <h2 className="text-2xl font-[750] tracking-[-0.04em]">{ground?.label}</h2>
-          <p className="mt-2 text-[#3e574c]">
-            {ground ? moneyExact(ground.price) : ""} under {moneyExact(freeShippingThreshold)}. Also free whenever the other option is free. {ground?.detail}
+            {method ? moneyExact(method.price) : ""} under {moneyExact(freeShippingThreshold)}. Free on orders {moneyExact(freeShippingThreshold)}+ and on every Founder order. {method?.detail}
           </p>
         </article>
       </section>

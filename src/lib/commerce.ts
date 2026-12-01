@@ -6,15 +6,9 @@ export const shippingMethodName = "Coldpack Fedex 2 Day Shipping";
 
 export const shippingMethods = [
   {
-    id: "two-day",
+    id: "coldpack",
     label: shippingMethodName,
-    detail: "Tracked.",
-    price: 24.95,
-  },
-  {
-    id: "ground",
-    label: shippingMethodName,
-    detail: "Tracked.",
+    detail: "Tracked Shipping. Free over $200+",
     price: 19.95,
   },
 ] as const;

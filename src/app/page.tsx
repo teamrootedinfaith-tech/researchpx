@@ -8,8 +8,7 @@ import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { membershipPriceSummary } from "@/lib/membership";
 import Link from "next/link";
 
-const expressShipping = shippingMethods.find((method) => method.id === "two-day");
-const standardShipping = shippingMethods.find((method) => method.id === "ground");
+const paidShipping = shippingMethods[0];
 
 const vials = [
   { src: "/images/hero/BPC-157_10mg.webp", name: "BPC-157", className: "left-[18%] z-0 h-[86%] -rotate-6 sm:left-[2%]", float: "home-float-slow" },
@@ -106,7 +105,7 @@ const faqs = [
   },
   {
     q: "What about shipping?",
-    a: `Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is ${moneyExact(standardShipping?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}, or ${moneyExact(expressShipping?.price ?? 0)} for the other option. Free Coldpack Fedex 2 Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and checkout selects it. Founder members get Free Coldpack Fedex 2 Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
+    a: `Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is ${moneyExact(paidShipping?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}. Free Coldpack Fedex 2 Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more. Founder members get Free Coldpack Fedex 2 Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
     shipping: true,
   },
   {

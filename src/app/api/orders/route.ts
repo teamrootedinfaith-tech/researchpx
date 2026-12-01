@@ -96,7 +96,7 @@ async function placeOrder(request: Request) {
   const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
   const quote = quoteCart({
     lines: body.lines ?? [],
-    shippingMethod: body.shippingMethod ?? "two-day",
+    shippingMethod: body.shippingMethod ?? "coldpack",
     promoCode: body.promoCode ?? "",
     paymentMethod,
     membershipTier,
