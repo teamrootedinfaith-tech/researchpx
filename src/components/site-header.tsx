@@ -11,6 +11,7 @@ const links = [
   { href: "/documents/", label: "COA library" },
   { href: "/shipping/", label: "Shipping" },
   { href: "/help/", label: "Help" },
+  { href: "/blog/", label: "Blog" },
 ];
 
 export function SiteHeader() {
