@@ -19,7 +19,7 @@ export const site = {
   /** Confirmed by Rob. No cutoff time is stated. */
   shipsNextBusinessDay: true,
   /** Flip to true only when payments are live and copy has been reviewed. */
-  readyForIndexing: false,
+  readyForIndexing: true,
   /**
    * Card checkout uses Stripe when the env keys are set.
    * This flag stays false until a live (non-test) processor is confirmed.
