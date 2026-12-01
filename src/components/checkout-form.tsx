@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold, researchPurposes, shippingMethods, shippingQuote } from "@/lib/commerce";
+import { applyPromo } from "@/lib/commerce";
+import { usePromoCode } from "@/components/promo-code";
 import { quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceLabel } from "@/lib/subscribe";
@@ -79,6 +81,7 @@ function readCheckoutDraft(): CheckoutDraft | null {
 
 export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
+  const { promoCode, setPromoCode } = usePromoCode();
   const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);
   const [email, setEmail] = useState("");
@@ -95,7 +98,6 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const [researcherType, setResearcherType] = useState("");
   const [shippingMethod, setShippingMethod] = useState<string>("two-day");
   const [promoInput, setPromoInput] = useState("");
-  const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>("bank");
   const [terms, setTerms] = useState(false);
   const [ruo, setRuo] = useState(false);
@@ -644,25 +646,14 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
           className="mt-4 flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            const next = promoInput.trim().toUpperCase();
-            if (!next) {
-              setPromoCode("");
-              setError("");
-              return;
-            }
-            const trial = quoteCart({
-              lines,
-              shippingMethod,
-              promoCode: next,
-              paymentMethod,
-              membershipTier,
-            });
+            const trial = applyPromo(0, promoInput);
             if (!trial.ok) {
               setError(trial.error);
               return;
             }
             setError("");
-            setPromoCode(next);
+            setPromoCode(trial.code);
+            setPromoInput(trial.code);
           }}
         >
           <Input

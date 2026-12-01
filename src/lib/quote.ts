@@ -1,8 +1,8 @@
 import { getOption } from "@/lib/catalog";
 import {
   freeShippingThreshold,
+  applyPromo,
   manualPaymentDiscount,
-  promoCodes,
   qualifiesForFreeExpress,
   roundMoney,
   shippingQuote,
@@ -76,10 +76,9 @@ export function quoteCart(input: {
   const subscribeSavings = winner === "subscribe" ? subscribeAmount : 0;
   const membershipSavings = winner === "membership" ? membershipAmount : 0;
   const charged = roundMoney(priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0));
-  const code = input.promoCode.trim().toUpperCase();
-  const promoRate = code ? promoCodes[code] : undefined;
-  if (code && promoRate == null) return { ok: false as const, error: "That promo code is not valid." };
-  const promo = roundMoney(charged * (promoRate ?? 0));
+  const promoResult = applyPromo(charged, input.promoCode);
+  if (!promoResult.ok) return { ok: false as const, error: promoResult.error };
+  const promo = promoResult.discount;
   const afterPromo = roundMoney(charged - promo);
   const paymentDiscount = winner === "bank" ? roundMoney(afterPromo * manualPaymentDiscount) : 0;
   const founder = tier === "founder";
@@ -97,7 +96,7 @@ export function quoteCart(input: {
     membershipSavings,
     appliedDiscount: winner,
     pointsEstimate,
-    promoCode: promoRate ? code : "",
+    promoCode: promoResult.code,
     promo,
     shippingMethod: shippingQuoteResult.method.id,
     shipping: shippingPrice,

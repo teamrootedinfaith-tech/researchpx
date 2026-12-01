@@ -3,6 +3,7 @@
 import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
+import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { Button } from "@/components/ui/button";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { shippingHint } from "@/lib/offers";
@@ -89,10 +90,14 @@ export function CartPage() {
             skus={[...lines.map(([sku]) => sku), ...subscriptions.map((line) => line.sku)]}
             onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
           />
-          <p className="mt-6 flex justify-between text-lg font-medium">
-            <span>Subtotal</span>
-            <span className="tabular-nums">{moneyExact(subtotal)}</span>
-          </p>
+          <div className="mt-6">
+            <p className="flex justify-between text-lg font-medium">
+              <span>Subtotal</span>
+              <span className="tabular-nums">{moneyExact(subtotal)}</span>
+            </p>
+            <PromoTotals subtotal={subtotal} />
+            <PromoApply />
+          </div>
           <p className="mt-2 text-sm text-muted-foreground">
             {shippingHint(bag, subtotal)}
           </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
+import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartUpsells } from "@/components/cart-upsells";
 import { Button } from "@/components/ui/button";
@@ -150,6 +151,8 @@ export function CartSheet() {
             <span className="font-medium">{empty ? "Your cart is empty." : "Subtotal"}</span>
             {!empty && <span className="tabular-nums">{moneyExact(subtotal)}</span>}
           </p>
+          {!empty && <PromoTotals subtotal={subtotal} />}
+          {!empty && <PromoApply />}
           <p className="mt-1 text-sm text-muted-foreground">{empty ? "Add a vial to start." : "Shipping is chosen at checkout."}</p>
           {empty ? (
             <Button className="mt-3 h-12 w-full" disabled>

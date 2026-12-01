@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/cart-provider";
 import { CartSheet } from "@/components/cart-sheet";
 import { AgeGate } from "@/components/age-gate";
 import { EligibilityDialog } from "@/components/eligibility-dialog";
+import { PromoBanner } from "@/components/promo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/config";
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
             <SiteHeader />
           </div>
+          <PromoBanner />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
