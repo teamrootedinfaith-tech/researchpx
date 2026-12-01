@@ -136,8 +136,10 @@ export function ProductView({ product }: { product: Product }) {
         </header>
 
         <div className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
-          {sizes.length > 1 && (
-            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Vial size">
+          {sizes.length > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">SELECT YOUR VIAL SIZE</p>
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Vial size">
               {sizes.map((size) => {
                 const match = options.find((item) => item.size === size && vialCount(item.pack) === 1);
                 const current = option.size === size;
@@ -153,6 +155,7 @@ export function ProductView({ product }: { product: Product }) {
                   </button>
                 );
               })}
+              </div>
             </div>
           )}
 
