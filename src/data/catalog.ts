@@ -11,7 +11,7 @@ export type Option = {
 
 /** Static product photos are not content-hashed, so this query makes a replaced file show immediately. */
 export function productImage(file: string) {
-  return `/images/${file}?v=20261201`;
+  return `/images/${file}?v=20261201b`;
 }
 
 export type Product = {
