@@ -50,7 +50,7 @@ export function OrderConfirmation({
   const trusts = [
     ["HPLC", "Third-party HPLC tested", "Accumark Labs certificates name the lot, the date, and the HPLC results printed on them."],
     ["LOT", "Lot-matched COA", "The lot on this page is the lot on the certificate for that size."],
-    ["SHIP", "Free Express 2-Day Shipping on $200+", shippingLine],
+    ["SHIP", "Free Coldpack Fedex 2 Day Shipping on $200+", shippingLine],
   ];
 
   return (

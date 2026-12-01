@@ -106,7 +106,7 @@ const faqs = [
   },
   {
     q: "What about shipping?",
-    a: `Orders ship in 1 business day. Express 2-Day Shipping is ${moneyExact(expressShipping?.price ?? 0)} and standard tracked is ${moneyExact(standardShipping?.price ?? 0)}. Free Express 2-Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and checkout selects it. Founder members get Free Express 2-Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
+    a: `Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is ${moneyExact(standardShipping?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}, or ${moneyExact(expressShipping?.price ?? 0)} for the other option. Free Coldpack Fedex 2 Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and checkout selects it. Founder members get Free Coldpack Fedex 2 Day Shipping on every order. When a tracking number exists, use the carrier on the confirmation.`,
     shipping: true,
   },
   {
@@ -146,7 +146,7 @@ export default function HomePage() {
               <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">Shipped tomorrow.</span>
             </h1>
             <p className="mt-3 max-w-md text-[0.95rem] leading-snug text-white/80 sm:text-lg">
-              GHK-Cu from $34. Free Express 2-Day Shipping on $200+.
+              GHK-Cu from $34. Free Coldpack Fedex 2 Day Shipping on $200+.
             </p>
             <div className="mt-4 flex">
               <Link

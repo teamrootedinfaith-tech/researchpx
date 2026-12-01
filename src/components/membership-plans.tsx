@@ -27,7 +27,7 @@ const plans = [
   {
     id: "founder" as const,
     name: "Founder",
-    subtitle: "Free Express 2-Day Shipping on every order, plus 2,500 bonus points each month.",
+    subtitle: "Free Coldpack Fedex 2 Day Shipping on every order, plus 2,500 bonus points each month.",
     tone: "dark" as const,
     cta: "Choose Founder",
   },
@@ -46,7 +46,7 @@ export function MembershipPlans() {
             Get more out of every order.
           </h1>
           <p className="mt-4 max-w-[40rem] text-sm leading-relaxed text-[#d5dfdb] sm:text-base">
-            Faster point earnings, an every-order discount, and early product access. Every order of $200 or more includes Free Express 2-Day Shipping. Founder gets Free Express 2-Day Shipping on every order, with no minimum. Cancel anytime, no penalty.
+            Faster point earnings, an every-order discount, and early product access. Every order of $200 or more includes Free Coldpack Fedex 2 Day Shipping. Founder gets Free Coldpack Fedex 2 Day Shipping on every order, with no minimum. Cancel anytime, no penalty.
           </p>
           <div className="mt-8 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/10 p-1" role="group" aria-label="Billing cycle">
             <CycleButton current={cycle === "monthly"} onClick={() => setCycle("monthly")}>
@@ -77,7 +77,7 @@ export function MembershipPlans() {
           <div>
             <dt className="font-semibold">Shipping</dt>
             <dd className="mt-1 text-[#4d6558]">
-              Free Express 2-Day Shipping on orders $200+. Founder gets Free Express 2-Day Shipping on every order, with no minimum. Member and VIP do not include that perk below $200.
+              Free Coldpack Fedex 2 Day Shipping on orders $200+. Founder gets Free Coldpack Fedex 2 Day Shipping on every order, with no minimum. Member and VIP do not include that perk below $200.
             </dd>
           </div>
           <div>

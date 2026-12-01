@@ -17,10 +17,10 @@ function ShippingGoal({ subtotal, empty }: { subtotal: number; empty: boolean })
   const ratio = unlocked ? 1 : active ? Math.min(1, subtotal / freeShippingThreshold) : 0;
   const remaining = roundMoney(Math.max(0, freeShippingThreshold - subtotal));
   const message = !active
-    ? `Free Express 2-Day Shipping on orders ${moneyExact(freeShippingThreshold)}+`
+    ? `Free Coldpack Fedex 2 Day Shipping on orders ${moneyExact(freeShippingThreshold)}+`
     : unlocked
-      ? "✓ Free Express 2-Day Shipping unlocked"
-      : `Add ${moneyExact(remaining)} more for Free Express 2-Day Shipping`;
+      ? "✓ Free Coldpack Fedex 2 Day Shipping unlocked"
+      : `Add ${moneyExact(remaining)} more for Free Coldpack Fedex 2 Day Shipping`;
 
   return (
     <div className="shrink-0 border-b border-[#d7e6dc] bg-[#f3f7f4] px-4 py-2" data-testid="shipping-goal">

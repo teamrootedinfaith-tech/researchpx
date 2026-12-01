@@ -96,7 +96,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const [country, setCountry] = useState("United States");
   const [purpose, setPurpose] = useState("");
   const [researcherType, setResearcherType] = useState("");
-  const [shippingMethod, setShippingMethod] = useState<string>("two-day");
+  const [shippingMethod, setShippingMethod] = useState<string>("ground");
   const [promoInput, setPromoInput] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>("bank");
   const [terms, setTerms] = useState(false);
@@ -614,8 +614,8 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
           <legend className="text-sm font-medium">Shipping method</legend>
           <p className="text-xs leading-relaxed text-[#4d6558]">
             {freeExpress
-              ? "Free Express 2-Day Shipping is selected. Standard tracked is also free on this order."
-              : `Free Express 2-Day Shipping on orders ${moneyExact(freeShippingThreshold)}+. Founder members get Free Express 2-Day Shipping on every order.`}
+              ? "Free Coldpack Fedex 2 Day Shipping is selected. The other shipping option is also free on this order."
+              : `Free Coldpack Fedex 2 Day Shipping on orders ${moneyExact(freeShippingThreshold)}+. Founder members get Free Coldpack Fedex 2 Day Shipping on every order.`}
           </p>
           {shippingMethods.map((method) => {
             const merchandise = quote.ok ? quote.amountTowardFreeShipping : subtotal;

@@ -58,7 +58,7 @@ const faqs = [
     body: (
       <>
         <p>
-          Orders ship in 1 business day. Standard tracked is {moneyExact(standardShipping?.price ?? 0)}. Express 2-Day Shipping is {moneyExact(expressShipping?.price ?? 0)}. Free Express 2-Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and checkout selects it. When that option is free, standard tracked is free as well. Founder members get Free Express 2-Day Shipping on every order, with no minimum.
+          Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is {moneyExact(standardShipping?.price ?? 0)} under {moneyExact(freeShippingThreshold)}, or {moneyExact(expressShipping?.price ?? 0)} for the other option. Free Coldpack Fedex 2 Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and checkout selects it. When that option is free, the other option is free as well. Founder members get Free Coldpack Fedex 2 Day Shipping on every order, with no minimum.
         </p>
         <Link href="/shipping/" className="underline underline-offset-4">
           Shipping details

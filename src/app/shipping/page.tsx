@@ -5,7 +5,7 @@ import { moneyExact } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Shipping",
-  description: "Free Express 2-Day Shipping on orders $200+. Standard tracked and Express 2-Day Shipping rates below that. Founder members ship Express 2-Day free on every order.",
+  description: "Free Coldpack Fedex 2 Day Shipping on orders $200+. Paid Coldpack Fedex 2 Day Shipping rates below that. Founder members ship free on every order.",
   alternates: { canonical: "/shipping/" },
 };
 
@@ -18,7 +18,7 @@ export default function ShippingPage() {
       <p className="font-mono text-xs tracking-[0.16em] text-[#48745e]">SHIPPING</p>
       <h1 className="mt-2 text-5xl font-[750] tracking-[-0.05em]">Shipping</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        Orders ship in 1 business day. Free Express 2-Day Shipping on orders {moneyExact(freeShippingThreshold)}+. Founder members get Free Express 2-Day Shipping on every order, with no minimum.
+        Orders ship in 1 business day. Free Coldpack Fedex 2 Day Shipping on orders {moneyExact(freeShippingThreshold)}+. Founder members get Free Coldpack Fedex 2 Day Shipping on every order, with no minimum.
       </p>
 
       <section className="mt-8 grid gap-3">
@@ -31,7 +31,7 @@ export default function ShippingPage() {
         <article className="rounded-[9px] border bg-white p-5">
           <h2 className="text-2xl font-[750] tracking-[-0.04em]">{ground?.label}</h2>
           <p className="mt-2 text-[#3e574c]">
-            {ground ? moneyExact(ground.price) : ""} under {moneyExact(freeShippingThreshold)}. Also free whenever Express 2-Day Shipping is free, so slower shipping is not charged. {ground?.detail}
+            {ground ? moneyExact(ground.price) : ""} under {moneyExact(freeShippingThreshold)}. Also free whenever the other option is free. {ground?.detail}
           </p>
         </article>
       </section>

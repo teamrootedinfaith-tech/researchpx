@@ -110,7 +110,7 @@ Cards go through the adapter in `src/lib/payments.ts` (`getCardProcessor`). Stri
 
 `LAB10` is a sample promo for 10% off merchandise. Replace or remove it in `src/lib/commerce.ts`.
 
-Free Express 2-Day Shipping applies at $200 of merchandise, and on every Founder order. Below that, standard tracked is $9.95 and Express 2-Day Shipping is $24.95. When Express 2-Day is free, standard tracked is $0 as well. Tax is not calculated. Package protection and reward points are hooks in `src/lib/commerce.ts` and are not shown.
+Free Coldpack Fedex 2 Day Shipping applies at $200 of merchandise, and on every Founder order. Below that, Coldpack Fedex 2 Day Shipping is $19.95, and the other option is $24.95. When the free option is selected, the other option is $0 as well. Tax is not calculated. Package protection and reward points are hooks in `src/lib/commerce.ts` and are not shown.
 
 The site is a Next.js server app (no static export) so auth cookies, order APIs, and the Stripe webhook can run. The Prisma provider is Postgres. `npm run build` does not need a database: if `DATABASE_URL` is set, the build runs `prisma db push --skip-generate` before `next build`. If it is missing, signup and checkout return a 503 that says accounts or checkout are temporarily unavailable, and guest checkout copy still tells the shopper what happened.
 

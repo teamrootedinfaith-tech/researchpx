@@ -2,18 +2,20 @@
 
 export const freeShippingThreshold = 200;
 
+export const shippingMethodName = "Coldpack Fedex 2 Day Shipping";
+
 export const shippingMethods = [
   {
     id: "two-day",
-    label: "Express 2-Day Shipping",
+    label: shippingMethodName,
     detail: "Tracked.",
     price: 24.95,
   },
   {
     id: "ground",
-    label: "Standard tracked",
-    detail: "Tracked ground.",
-    price: 9.95,
+    label: shippingMethodName,
+    detail: "Tracked.",
+    price: 19.95,
   },
 ] as const;
 

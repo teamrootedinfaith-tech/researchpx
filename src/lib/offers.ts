@@ -274,6 +274,6 @@ export function h20CartUpsell(skus: Iterable<string>): H20CartUpsell | null {
 
 export function shippingHint(_bag: Bag, subtotal: number) {
   const gap = roundMoney(freeShippingThreshold - subtotal);
-  if (gap <= 0) return "This cart qualifies for Free Express 2-Day Shipping.";
-  return `Add ${moneyExact(gap)} more for Free Express 2-Day Shipping.`;
+  if (gap <= 0) return "This cart qualifies for Free Coldpack Fedex 2 Day Shipping.";
+  return `Add ${moneyExact(gap)} more for Free Coldpack Fedex 2 Day Shipping.`;
 }
