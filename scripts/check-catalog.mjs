@@ -3,7 +3,10 @@ import path from "node:path";
 
 const root = process.cwd();
 const source = fs.readFileSync(path.join(root, "src/data/catalog.ts"), "utf8");
-const images = [...source.matchAll(/image:\s*"([^"]+)"/g)].map((match) => match[1]);
+const images = [
+  ...[...source.matchAll(/image:\s*"([^"]+)"/g)].map((match) => match[1].split("?")[0]),
+  ...[...source.matchAll(/image:\s*productImage\("([^"]+)"\)/g)].map((match) => `/images/${match[1]}`),
+];
 const skus = [...source.matchAll(/sku:\s*"([^"]+)"/g)].map((match) => match[1]);
 const names = [...source.matchAll(/name:\s*"([^"]+)"/g)].map((match) => match[1]);
 
