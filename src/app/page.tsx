@@ -142,24 +142,18 @@ export default function HomePage() {
           <div>
             <p className="text-xs font-bold tracking-[0.15em] text-[#8fbfa4]">RUO · 21+</p>
             <h1 className="mt-2 text-[2.35rem] leading-[0.9] font-[750] tracking-[-0.07em] text-balance text-white sm:mt-3 sm:text-[clamp(3.4rem,6vw,6rem)]">
-              Every lot
-              <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">on the record.</span>
+              Top-selling peptides.
+              <span className="mt-1 block font-normal text-[#d5efe2] italic [font-family:Georgia,serif]">Shipped tomorrow.</span>
             </h1>
             <p className="mt-3 max-w-md text-[0.95rem] leading-snug text-white/80 sm:text-lg">
-              Independent third-party lab certificates, published per lot. HPLC purity, identity, and quantity as printed. Sealed and discreet.
+              GHK-Cu from $34. Free Express 2-Day Shipping on $200+.
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <div className="mt-4 flex">
               <Link
                 href="/catalog/"
                 className="inline-flex h-12 items-center justify-center rounded-[6px] bg-white px-4 text-base font-semibold text-[#14342f]"
               >
                 Shop the catalog
-              </Link>
-              <Link
-                href="/documents/"
-                className="inline-flex h-12 items-center justify-center rounded-[6px] border border-white/50 px-4 text-base font-semibold text-white"
-              >
-                Read the COAs
               </Link>
             </div>
           </div>
