@@ -11,7 +11,7 @@ export function SiteFooter() {
             Research<span className="text-[#1a5c3a]">PX</span>
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Research use only. Not for human or veterinary use. 21+. Free Express 2-Day Shipping on orders $200+.
+            Trusted Reference-grade research compounds. Independently tested. Discreetly delivered. For laboratory research use only.
           </p>
         </div>
         <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
