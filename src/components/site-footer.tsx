@@ -14,7 +14,7 @@ export function SiteFooter() {
             Trusted Reference-grade research compounds. Independently tested. Discreetly delivered. For laboratory research use only.
           </p>
         </div>
-        <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
+        <nav aria-label="Footer" className="grid content-start gap-2 text-sm max-md:text-center">
           <Link href="/catalog/" className="hover:underline">
             Catalog
           </Link>
@@ -46,7 +46,7 @@ export function SiteFooter() {
             Research use
           </Link>
         </nav>
-        <div className="grid content-start gap-2 text-sm">
+        <div className="grid content-start gap-2 text-sm max-md:text-center">
           <p>{site.domainLabel}</p>
           <Link href="/cart/" className="hover:underline">
             Your cart

@@ -144,10 +144,10 @@ function Overview({ view }: { view: PartnerView }) {
           </article>
         ))}
       </div>
-      <article className="rounded-2xl bg-white p-4">
+      <article className="rounded-2xl bg-white p-4 max-md:text-center">
         <h2 className="text-lg font-bold">Next reward</h2>
         <p className="mt-1 text-base font-semibold">{nextLine}</p>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#e6ebe6]" role="progressbar" aria-valuenow={Math.round(ladder.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to the next reward">
+        <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#e6ebe6] max-md:mx-auto max-md:max-w-[240px]" role="progressbar" aria-valuenow={Math.round(ladder.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to the next reward">
           <div className="h-full rounded-full bg-[#184a3c]" style={{ width: `${Math.round(ladder.progress * 100)}%` }} />
         </div>
         <p className="mt-3 text-sm text-[#4d6558]">{rewardsTeaser}</p>
