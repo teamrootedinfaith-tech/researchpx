@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { CartSheet } from "@/components/cart-sheet";
 import { AgeGate } from "@/components/age-gate";
@@ -14,12 +14,6 @@ import "./globals.css";
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-news",
 });
 
 const plex = IBM_Plex_Mono({
@@ -64,8 +58,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${newsreader.variable} ${plex.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-white text-[#14342f]">
+    <html lang="en" className={`${dmSans.variable} ${plex.variable} h-full font-sans antialiased`}>
+      <body className="flex min-h-full flex-col bg-white font-sans text-[#14342f]">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -75,8 +69,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <p>Research‑Grade Peptides · Trusted Nationwide</p>
             </div>
             <SiteHeader />
+            <PromoBanner />
           </div>
-          <PromoBanner />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>

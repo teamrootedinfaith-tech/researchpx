@@ -1,18 +1,33 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 const links = [
   { href: "/catalog/", label: "Catalog" },
   { href: "/membership/", label: "Membership" },
-  { href: "/documents/", label: "COA library" },
+  { href: "/documents/", label: "COAs" },
   { href: "/shipping/", label: "Shipping" },
   { href: "/help/", label: "Help" },
   { href: "/blog/", label: "Blog" },
 ];
+
+function IconButton({ label, href, onClick, children }: { label: string; href?: string; onClick?: () => void; children: ReactNode }) {
+  const className = "relative inline-flex size-11 items-center justify-center rounded-full text-[#14342f] hover:bg-[#e7f3ea]";
+  if (href) {
+    return (
+      <Link href={href} aria-label={label} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className={className}>
+      {children}
+    </button>
+  );
+}
 
 export function SiteHeader() {
   const { count, setCartOpen } = useCart();
@@ -20,52 +35,59 @@ export function SiteHeader() {
 
   return (
     <header className="border-b bg-white/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1380px] items-center gap-2 px-4 py-2 md:gap-4 md:px-10 md:py-3">
-        <Link href="/" className="text-[29px] leading-none font-[750] tracking-[-2px]">
+      <div className="mx-auto grid w-full max-w-[1380px] grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2 md:px-8">
+        <Link href="/" className="text-[26px] leading-none font-bold tracking-[-0.06em]">
           Research<span className="text-[#438362]">PX</span>
         </Link>
-        <nav aria-label="Primary" className="ml-6 hidden items-center gap-6 md:flex">
+        <nav aria-label="Primary" className="hidden items-center justify-center gap-6 md:flex">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="text-sm hover:underline">
+            <Link key={link.href} href={link.href} className="text-sm font-semibold text-[#14342f] hover:text-[#184a3c]">
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" className="hidden h-11 px-3 md:inline-flex" nativeButton={false} render={<Link href="/account/" />}>
-            Account
-          </Button>
-          <Button
+        <div className="ml-auto flex items-center">
+          <IconButton label="Search the catalog" href="/catalog/">
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </IconButton>
+          <IconButton label="Account" href="/account/">
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M5.5 19.2c1.4-3 3.6-4.4 6.5-4.4s5.1 1.4 6.5 4.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </IconButton>
+          <IconButton label={`Cart, ${count} ${count === 1 ? "item" : "items"}`} onClick={() => setCartOpen(true)}>
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <path d="M6 7h15l-1.6 8.2a2 2 0 0 1-2 1.6H9.2a2 2 0 0 1-2-1.6L5.2 4.8H3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-[#184a3c] px-1 text-[10px] leading-4 font-bold text-white">
+              {count}
+            </span>
+          </IconButton>
+          <button
             type="button"
-            variant="outline"
-            className="h-11 bg-white px-3"
-            aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
-            onClick={() => setCartOpen(true)}
-          >
-            Cart ({count})
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className="h-11 px-3 md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
+            aria-label="Menu"
             onClick={() => setOpen((value) => !value)}
           >
-            Menu
-          </Button>
+            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
       </div>
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="grid border-t px-4 py-1 md:hidden">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="flex min-h-12 items-center" onClick={() => setOpen(false)}>
+            <Link key={link.href} href={link.href} className="flex min-h-12 items-center font-semibold" onClick={() => setOpen(false)}>
               {link.label}
             </Link>
           ))}
-          <Link href="/account/" className="flex min-h-12 items-center" onClick={() => setOpen(false)}>
-            Account
-          </Link>
         </nav>
       )}
     </header>
