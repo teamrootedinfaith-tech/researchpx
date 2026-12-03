@@ -36,7 +36,7 @@ const ladder = [
 export default function PartnersPage() {
   return (
     <div className="overflow-x-clip bg-white text-base text-[#14342f]">
-      <section id="partner-hero" className="relative flex min-h-[60dvh] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 pt-6 pb-40 md:pb-44 lg:pb-6">
+      <section id="partner-hero" className="relative flex min-h-[calc(60dvh+11.5rem)] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 pt-6 pb-40 md:min-h-[calc(60dvh+12.5rem)] md:pb-44 lg:min-h-[60dvh] lg:pb-6">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <div className="partner-vial absolute bottom-5 left-4 h-[100px] w-[41px] md:hidden">
             <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
