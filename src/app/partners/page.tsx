@@ -53,13 +53,13 @@ export default function PartnersPage() {
           <div className="partner-vial partner-vial-late absolute top-[62%] right-20 hidden h-[120px] w-[49px] md:block lg:hidden">
             <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
           </div>
-          <div className="partner-vial partner-vial-later absolute top-[8%] left-[66%] hidden h-[220px] w-[90px] lg:block">
+          <div className="partner-vial partner-vial-later absolute top-[8%] left-[78%] hidden h-[220px] w-[90px] lg:block xl:left-[70%]">
             <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
           </div>
-          <div className="partner-vial absolute top-[46%] left-[58%] hidden h-[170px] w-[69px] lg:block">
+          <div className="partner-vial absolute top-[58%] left-[62%] hidden h-[170px] w-[69px] lg:block xl:left-[56%]">
             <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
           </div>
-          <div className="partner-vial partner-vial-late absolute top-[50%] left-[78%] hidden h-[155px] w-[63px] lg:block">
+          <div className="partner-vial partner-vial-late absolute top-[54%] left-[80%] hidden h-[155px] w-[63px] lg:block xl:left-[76%]">
             <Image src="/images/partners/vial-px1.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
           </div>
         </div>
