@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  ["Apply", "Sign in with the account you already have. Choose a code. Approval is immediate."],
-  ["Share", "Send your code or link to people buying research materials. Disclose that you are a partner."],
-  ["Earn", "A paid order that uses your code or your 60-day link is attributed to you. The code wins if both are present."],
+  ["Claim your code", "Sign in with your account, choose a code, and approval is immediate."],
+  ["Share it anywhere", "Send your code or link to research buyers and disclose that you are a partner."],
+  ["Get paid", "A paid order on your code or 60-day link is attributed to you, and the code wins."],
 ];
 
 const faqs: [string, string][] = [
@@ -36,11 +36,11 @@ export default function PartnersPage() {
   return (
     <div className="overflow-x-clip bg-white text-base text-[#14342f]">
       <section id="partner-hero" className="flex min-h-[60dvh] flex-col justify-center bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 py-6">
-        <div className="mx-auto w-full max-w-[720px]">
-          <p className="text-sm font-semibold tracking-wide text-[#4d6558]">Partner program</p>
-          <h1 className="mt-3 text-[34px] leading-[0.98] font-bold tracking-tight text-balance md:text-6xl">Refer researchers. Earn on every order.</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3e574c] md:text-lg">Share a code with people buying research materials. You earn when they place a paid order. Research use only.</p>
-          <p className="mt-5 inline-flex rounded-full bg-white px-4 py-2 text-base font-bold">Up to 25% for life</p>
+        <div className="mx-auto w-full max-w-[720px] max-md:text-center">
+          <p className="text-sm font-semibold tracking-wide text-[#4d6558]">ResearchPX Partner Program</p>
+          <h1 className="mt-3 text-[34px] leading-[0.98] font-bold tracking-tight text-balance md:text-6xl">Share your code. Get paid on every order.</h1>
+          <p className="mt-4 text-base leading-relaxed text-[#3e574c] md:max-w-xl md:text-lg">Your followers save 10%. You keep the profit on their first 3 orders, then earn up to 25% for life.</p>
+          <p className="mt-5 inline-flex rounded-full bg-white px-4 py-2 text-base font-bold max-md:mx-auto">Up to 25% for life</p>
           <Link href="/partners/apply/" className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white md:max-w-sm">
             Become a partner
           </Link>
@@ -50,9 +50,10 @@ export default function PartnersPage() {
 
       <section className="bg-white px-6 py-6">
         <div className="mx-auto grid w-full max-w-[1100px] items-center gap-6 md:grid-cols-[1fr_0.9fr]">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">The ladder</h2>
-            <ol className="relative mt-5 ml-2 border-l border-[#184a3c]/30">
+          <div className="max-md:text-center">
+            <h2 className="text-2xl font-bold tracking-tight">The more you refer, the more you earn.</h2>
+            <p className="mt-2 text-base text-[#3e574c]">Every milestone unlocks a bigger reward.</p>
+            <ol className="relative mt-5 ml-2 border-l border-[#184a3c]/30 text-left max-md:mx-auto max-md:max-w-[320px]">
               {ladder.map(([when, reward]) => (
                 <li key={when} className="relative pb-5 pl-6 last:pb-0">
                   <span className="absolute top-1.5 -left-[7px] size-3 rounded-full bg-[#184a3c]" aria-hidden="true" />
@@ -78,11 +79,11 @@ export default function PartnersPage() {
 
       <section className="bg-white px-6 py-6">
         <div className="mx-auto w-full max-w-[1100px]">
-          <h2 className="text-2xl font-bold tracking-tight">How it works</h2>
+          <h2 className="text-2xl font-bold tracking-tight max-md:text-center">Live in 60 seconds.</h2>
           <ol className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
             {steps.map(([title, body], index) => (
-              <li key={title} className="w-[78%] shrink-0 snap-start rounded-2xl bg-[#f6f7f5] p-4 md:w-auto">
-                <span className="flex size-11 items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white" aria-hidden="true">{index + 1}</span>
+              <li key={title} className="w-[78%] shrink-0 snap-start rounded-2xl bg-[#f6f7f5] p-4 max-md:text-center md:w-auto">
+                <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white md:mx-0" aria-hidden="true">{index + 1}</span>
                 <p className="mt-3 font-bold">{title}</p>
                 <p className="mt-1 text-base leading-relaxed text-[#3e574c]">{body}</p>
               </li>
@@ -91,12 +92,21 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="bg-[#f6f7f5] px-6 py-6 pb-28 md:pb-10">
+      <section className="bg-[#f6f7f5] px-6 py-6">
         <div className="mx-auto w-full max-w-[800px]">
-          <h2 className="text-2xl font-bold tracking-tight">FAQ</h2>
-          <div className="mt-4">
+          <h2 className="text-2xl font-bold tracking-tight max-md:text-center">Questions? We&apos;ve got answers.</h2>
+          <div className="mt-4 text-left">
             <PartnerFaq items={faqs} />
           </div>
+        </div>
+      </section>
+
+      <section className="bg-white px-6 py-6 pb-28 md:pb-10">
+        <div className="mx-auto w-full max-w-[720px] max-md:text-center">
+          <h2 className="text-2xl font-bold tracking-tight">Your code is waiting.</h2>
+          <Link href="/partners/apply/" className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white md:mx-auto md:max-w-sm">
+            Become a partner
+          </Link>
         </div>
       </section>
       <PartnerStickyCta />

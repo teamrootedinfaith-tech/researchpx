@@ -6,11 +6,11 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto grid w-full max-w-[1380px] gap-8 px-5 py-10 md:grid-cols-[1.2fr_1fr_1fr] md:px-10">
-        <div>
+        <div className="max-md:text-center">
           <p className="text-2xl font-semibold tracking-tight">
             Research<span className="text-[#1a5c3a]">PX</span>
           </p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground max-md:mx-auto">
             Trusted Reference-grade research compounds. Independently tested. Discreetly delivered. For laboratory research use only.
           </p>
         </div>

@@ -20,7 +20,7 @@ export function PartnerStickyCta() {
       <Link href="/partners/apply/" className="flex h-[52px] w-full items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white">
         Become a partner
       </Link>
-      <p className="mt-1 text-center text-xs text-[#4d6558]">Free · approved instantly</p>
+      <p className="mt-1 text-center text-xs text-[#4d6558]">Free · Approved instantly</p>
     </div>
   );
 }

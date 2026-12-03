@@ -28,9 +28,10 @@ export function PartnerCalculator() {
         input.partner-slider::-moz-range-track { height: 6px; background: #d5e0da; border-radius: 999px; }
         input.partner-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #14342f; }
       `}</style>
-      <h2 className="text-xl font-bold tracking-tight">Earnings calculator</h2>
-      <p className="mt-3 text-4xl font-bold tabular-nums tracking-tight">{moneyExact(shown)}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Estimate period">
+      <h2 className="text-xl font-bold tracking-tight max-md:text-center">See what you could earn.</h2>
+      <p className="mt-2 text-base text-[#3e574c] max-md:text-center">Slide to estimate your monthly payout.</p>
+      <p className="mt-3 text-4xl font-bold tabular-nums tracking-tight max-md:text-center">{moneyExact(shown)}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 max-md:mx-auto max-md:max-w-xs" role="group" aria-label="Estimate period">
         <button type="button" className={`h-11 rounded-full text-base font-semibold ${yearly ? "bg-[#e6ebe6]" : "bg-[#14342f] text-white"}`} onClick={() => setYearly(false)} aria-pressed={!yearly}>Monthly</button>
         <button type="button" className={`h-11 rounded-full text-base font-semibold ${yearly ? "bg-[#14342f] text-white" : "bg-[#e6ebe6]"}`} onClick={() => setYearly(true)} aria-pressed={yearly}>Yearly</button>
       </div>

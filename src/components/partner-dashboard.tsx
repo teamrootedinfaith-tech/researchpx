@@ -60,8 +60,8 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
         {view.preview ? (
           <p className="mb-4 rounded-2xl border border-[#d5e0da] bg-white px-4 py-3 text-sm">Sample preview. These amounts are not a live balance.</p>
         ) : null}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-end justify-between gap-3 max-md:flex-col max-md:items-center">
+          <div className="min-w-0 max-md:text-center">
             <p className="text-sm text-[#4d6558]">{view.name}</p>
             <h1 className="text-[34px] leading-none font-bold tracking-tight md:text-5xl">Partner desk</h1>
           </div>
@@ -105,8 +105,8 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
 
 function CodeHero({ view }: { view: PartnerView }) {
   return (
-    <article className="rounded-3xl bg-[#14342f] p-5 text-white">
-      <p className="text-sm text-[#c9dbd2]">Your code</p>
+    <article className="rounded-3xl bg-[#14342f] p-5 text-white max-md:text-center">
+      <p className="text-sm text-[#c9dbd2]">Your code · 10% off for your audience</p>
       <p className="mt-1 text-4xl font-bold tracking-tight break-all">{view.code}</p>
       <div className="mt-4 grid gap-2">
         <CopyText value={view.link} label="Copy link" className="h-12 w-full border-white bg-white text-[#14342f]" />
@@ -138,7 +138,7 @@ function Overview({ view }: { view: PartnerView }) {
       {!view.payoutMethod ? <PayoutStrip /> : null}
       <div className="grid grid-cols-2 gap-3">
         {tiles.map(([label, value, emphasis]) => (
-          <article key={label} className={`rounded-2xl p-4 ${emphasis ? "bg-[#14342f] text-white" : "bg-white"}`}>
+          <article key={label} className={`rounded-2xl p-4 max-md:text-center ${emphasis ? "bg-[#14342f] text-white" : "bg-white"}`}>
             <p className={`text-sm ${emphasis ? "text-[#c9dbd2]" : "text-[#4d6558]"}`}>{label}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums">{value}</p>
           </article>
