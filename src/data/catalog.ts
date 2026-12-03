@@ -134,7 +134,7 @@ export const catalog: Product[] = [
     kind: "Amylin analogue and GLP-1 analogue",
     overview:
       "One vial combines the C-AMYLIN compound with PX 1-SM. Each accounts for 5 mg of the 10 mg total.",
-    components: ["C-AMYLIN (supplier label: Cagrilitide)", "PX 1-SM"],
+    components: ["C-AMYLIN (labeled Cagrilitide)", "PX 1-SM"],
     keywords: ["cagrilintide", "cagrilitide", "blend", "px 1-sm"],
     options: [
       {
@@ -152,7 +152,7 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "Amylin analogue",
     overview:
-      "Listed by the supplier as Cagrilitide (C-AMYLIN), this amylin analogue is supplied on its own. The Cagri/Sema blend is a separate formulation.",
+      "Labeled Cagrilitide (C-AMYLIN). This amylin analogue is supplied on its own. The Cagri/Sema blend is a separate formulation.",
     components: ["C-AMYLIN"],
     keywords: ["c-amylin", "cagrilintide"],
     options: [{ sku: "Cagrilitide_5mg", size: "5 mg", pack: "1 vial", price: 50, image: productImage("Cagrilitide_5mg.webp") }],
@@ -163,7 +163,7 @@ export const catalog: Product[] = [
     group: "Blends",
     kind: "Two-component blend",
     overview:
-      "This vial pairs modified GRF (1–29), the no-DAC form listed by the supplier, with ipamorelin. Each peptide contributes half the blend by mass.",
+      "This vial pairs modified GRF (1–29), the no-DAC form as listed, with ipamorelin. Each peptide contributes half the blend by mass.",
     components: ["CJC-1295 (No DAC)", "Ipamorelin"],
     keywords: ["modified grf", "no dac", "blend"],
     options: [
@@ -193,7 +193,7 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "Growth hormone-releasing factor analogue",
     overview:
-      "This is the no-DAC form of CJC-1295, listed by the supplier as modified GRF (1–29). It is a separate vial from CJC-1295 with DAC and from the ipamorelin blend. A public formula was not substituted from the DAC record.",
+      "This is the no-DAC form of CJC-1295, listed as modified GRF (1–29). It is a separate vial from CJC-1295 with DAC and from the ipamorelin blend. A public formula was not substituted from the DAC record.",
     components: ["CJC-1295 (No DAC)"],
     keywords: ["modified grf", "no dac", "cjc"],
     options: [
@@ -329,9 +329,9 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "Three-receptor agonist peptide",
     overview:
-      "PX 3-RT, supplier code G3-R, is a single peptide studied at three receptors: GIP, GLP-1 and glucagon. Both sizes contain the same named compound.",
+      "PX 3-RT is a single peptide studied at three receptors: GIP, GLP-1 and glucagon. Both sizes contain the same named compound.",
     components: ["PX 3-RT"],
-    keywords: ["g3-r", "px 3-rt"],
+    keywords: ["px 3-rt"],
     options: [
       { sku: "PX-3-RT_10mg", size: "10 mg", pack: "1 vial", price: 75, image: productImage("PX-3-RT_10mg.webp") },
       { sku: "PX-3-RT_30mg", size: "30 mg", pack: "1 vial", price: 155, image: productImage("PX-3-RT_30mg.webp") },
@@ -354,7 +354,7 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "GLP-1 analogue",
     overview:
-      "PX 1-SM (supplier code G1-S) is a modified peptide that acts at the GLP-1 receptor. The two catalog options differ in mass per vial.",
+      "PX 1-SM is a modified peptide that acts at the GLP-1 receptor. The two catalog options differ in mass per vial.",
     components: ["PX 1-SM"],
     keywords: ["px 1-sm", "glp-1"],
     options: [
@@ -379,7 +379,7 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "Growth hormone-releasing factor fragment",
     overview:
-      "Sermorelin corresponds to the first 29 amino acids of growth hormone-releasing factor. The supplier identifies the material as the acetate salt.",
+      "Sermorelin corresponds to the first 29 amino acids of growth hormone-releasing factor. Supplied as the acetate salt.",
     components: ["Sermorelin acetate"],
     keywords: ["acetate", "grf"],
     options: [{ sku: "Sermorelin_5mg", size: "5 mg", pack: "1 vial", price: 35, image: productImage("Sermorelin_5mg.webp") }],
@@ -412,8 +412,8 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "Thymosin beta-4 research compound",
     overview:
-      "The supplier identifies this TB-500 product as a 43-amino-acid thymosin beta-4 peptide. The single-compound vial contains 10 mg.",
-    components: ["TB-500 (supplier designation: thymosin beta-4)"],
+      "Listed as a 43-amino-acid thymosin beta-4 peptide. The single-compound vial contains 10 mg.",
+    components: ["TB-500"],
     keywords: ["thymosin beta-4", "thymosin beta 4"],
     options: [{ sku: "TB-500_10mg", size: "10 mg", pack: "1 vial", price: 40, image: productImage("TB-500_10mg.webp") }],
   },
@@ -434,9 +434,9 @@ export const catalog: Product[] = [
     group: "Compounds",
     kind: "Dual-receptor agonist peptide",
     overview:
-      "PX 2-TZ (supplier code G2-T) is a single peptide studied at both GIP and GLP-1 receptors. The 10 mg and 30 mg presentations differ in vial content.",
+      "PX 2-TZ is a single peptide studied at both GIP and GLP-1 receptors. The 10 mg and 30 mg presentations differ in vial content.",
     components: ["PX 2-TZ"],
-    keywords: ["g2-t", "px 2-tz"],
+    keywords: ["px 2-tz"],
     options: [
       { sku: "PX-2-TZ_10mg", size: "10 mg", pack: "1 vial", price: 65, image: productImage("PX-2-TZ_10mg.webp") },
       { sku: "PX-2-TZ_30mg", size: "30 mg", pack: "1 vial", price: 120, image: productImage("PX-2-TZ_30mg.webp") },

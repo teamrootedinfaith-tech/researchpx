@@ -170,15 +170,11 @@ export const facts: Record<string, ProductFacts> = {
         q: "Is this a peptide?",
         a: "No. It is the supplies listing: a liquid diluent of water and benzyl alcohol.",
       },
-      {
-        q: "Does the catalog specify how much of this diluent to add to a peptide vial?",
-        a: "No. No reconstitution volume is published for any peptide in this catalog.",
-      },
     ],
   },
   cagrilitide: {
     overview:
-      "The supplier lists this compound as Cagrilitide (C-AMYLIN). PubChem’s record for cagrilintide is the public match used here: formula C194H312N54O59S2, CAS 1415456-99-3. A partial sequence string on that record was not complete enough to reprint.",
+      "Labeled Cagrilitide (C-AMYLIN). PubChem’s record for cagrilintide is the public match used here: formula C194H312N54O59S2, CAS 1415456-99-3. A partial sequence string on that record was not complete enough to reprint.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Public name used for the record", value: "Cagrilintide", href: pub(171397054) },
@@ -235,14 +231,14 @@ export const facts: Record<string, ProductFacts> = {
   },
   "cjc-1295-no-dac": {
     overview:
-      "This listing is CJC-1295 without the drug-affinity complex. The supplier certificate names it CJC-1295 (no DAC), and the catalog describes that form as modified GRF (1–29). PubChem’s CJC-1295 record is the maleimido derivative, so its formula and CAS are not used here.",
+      "This listing is CJC-1295 without the drug-affinity complex. The certificate names it CJC-1295 (no DAC), and the catalog describes that form as modified GRF (1–29). PubChem’s CJC-1295 record is the maleimido derivative, so its formula and CAS are not used here.",
     appearance: "No bottle photograph is on file for this 5 mg vial.",
     chemistry: [
       { label: "Form named on the certificate", value: "CJC-1295 (no DAC), peptide, labeled 5.0 mg" },
       { label: "Formula, sequence, and CAS", value: "Not listed. The DAC PubChem record was not reused for this form." },
     ],
     researchLead:
-      "The 2006 paper on CJC-1295 describes the long-acting, DAC-linked analog. It is not cited here, because that is a different listing. Identity for this vial is the supplier certificate.",
+      "The 2006 paper on CJC-1295 describes the long-acting, DAC-linked analog. It is not cited here, because that is a different listing. Identity for this vial is the posted certificate.",
     citations: [],
     faqs: [
       {
@@ -251,7 +247,7 @@ export const facts: Record<string, ProductFacts> = {
       },
       {
         q: "Why is there no price?",
-        a: "The supplier catalog did not list a retail or wholesale price for this single vial. ResearchPX has not set one. Use Ask about price until the owner confirms it.",
+        a: "No price is listed for this single vial. ResearchPX has not set one. Use Ask about price until the owner confirms it.",
       },
     ],
   },
@@ -540,12 +536,7 @@ export const facts: Record<string, ProductFacts> = {
     researchLead:
       "The formula and CAS are taken from that public record. Assay results and effect claims are not repeated on this page.",
     citations: [],
-    faqs: [
-      {
-        q: "What is G1-S?",
-        a: "G1-S is the supplier code printed with PX 1-SM.",
-      },
-    ],
+    faqs: [],
   },
   semax: {
     overview:
@@ -577,7 +568,7 @@ export const facts: Record<string, ProductFacts> = {
   },
   sermorelin: {
     overview:
-      "Sermorelin is a 29-residue analogue corresponding to the first 29 amino acids of growth hormone-releasing hormone, as an amide. The catalog notes that the supplier identifies the material as the acetate salt. The PubChem formula below is for the peptide record, not a stated acetate stoichiometry.",
+      "Sermorelin is a 29-residue analogue corresponding to the first 29 amino acids of growth hormone-releasing hormone, as an amide. Supplied as the acetate salt. The PubChem formula below is for the peptide record, not a stated acetate stoichiometry.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "Sequence", value: "H-Tyr-Ala-Asp-Ala-Ile-Phe-Thr-Asn-Ser-Tyr-Arg-Lys-Val-Leu-Gly-Gln-Leu-Ser-Ala-Arg-Lys-Leu-Leu-Gln-Asp-Ile-Met-Ser-Arg-NH2", href: pub(16132413) },
@@ -660,13 +651,13 @@ export const facts: Record<string, ProductFacts> = {
   },
   "tb-500": {
     overview:
-      "The supplier identifies this listing as a 43-amino-acid thymosin beta-4 peptide. UniProt P62328, the human thymosin beta-4 record, is 44 residues and includes an N-terminal methionine; its sequence mass on that entry is 5053. The 43-residue form is the same chain without that methionine. A lot assay distinguishing those forms is not on file. The PubChem record titled Thymosin Beta 4 that uses mixed D/L residues was not used.",
+      "Listed as a 43-amino-acid thymosin beta-4 peptide. UniProt P62328, the human thymosin beta-4 record, is 44 residues and includes an N-terminal methionine; its sequence mass on that entry is 5053. The 43-residue form is the same chain without that methionine. A lot assay distinguishing those forms is not on file. The PubChem record titled Thymosin Beta 4 that uses mixed D/L residues was not used.",
     appearance: "The catalog photograph shows a white lyophilized solid in a capped vial.",
     chemistry: [
       { label: "UniProt entry", value: "P62328, human thymosin beta-4", href: "https://www.uniprot.org/uniprotkb/P62328" },
       { label: "UniProt sequence", value: "MSDKPDMAEIEKFDKSKLKKTETQEKNPLPSKETIEQEKQAGES" },
       { label: "UniProt length and mass", value: "44 residues, sequence mass 5053, including the N-terminal methionine" },
-      { label: "Catalog description", value: "Supplier designation: 43-amino-acid thymosin beta-4, 10 mg vial" },
+      { label: "Catalog description", value: "43-amino-acid thymosin beta-4, 10 mg vial" },
     ],
     researchLead:
       "A 2024 review covers expression of thymosin beta-4 during human organ development. It is an expression review, not a result for this vial.",
@@ -681,7 +672,7 @@ export const facts: Record<string, ProductFacts> = {
     faqs: [
       {
         q: "Why do 43 and 44 both appear?",
-        a: "UniProt counts the initiator methionine. The catalog’s supplier text says 43 residues, which is that chain without the methionine. The vial’s lot record is not published, so the page states both sources instead of collapsing them.",
+        a: "UniProt counts the initiator methionine. The listing says 43 residues, which is that chain without the methionine. The vial’s lot record is not published, so the page states both sources instead of collapsing them.",
       },
     ],
   },
@@ -812,7 +803,7 @@ export const facts: Record<string, ProductFacts> = {
   },
   "cagri-sema-blend": {
     overview:
-      "This blend places cagrilintide (supplier label C-AMYLIN / Cagrilitide) and PX 1-SM in one vial. The size 5 mg / 5 mg means 5 mg of each, 10 mg total, as stated in the catalog.",
+      "This blend places cagrilintide (labeled C-AMYLIN / Cagrilitide) and PX 1-SM in one vial. The size 5 mg / 5 mg means 5 mg of each, 10 mg total, as stated in the catalog.",
     appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
       { label: "Labeled split", value: "5 mg cagrilintide and 5 mg PX 1-SM" },
@@ -830,7 +821,7 @@ export const facts: Record<string, ProductFacts> = {
   },
   "cjc-1295-no-dac-ipamorelin": {
     overview:
-      "This vial pairs modified GRF (1–29), the no-DAC form named by the supplier, with ipamorelin. The size 5 mg / 5 mg is 5 mg of each. PubChem’s CJC-1295 record is the maleimido (DAC) derivative, so that record is not used as the formula for the no-DAC half. Ipamorelin’s record is on the Ipamorelin page.",
+      "This vial pairs modified GRF (1–29), the no-DAC form as listed, with ipamorelin. The size 5 mg / 5 mg is 5 mg of each. PubChem’s CJC-1295 record is the maleimido (DAC) derivative, so that record is not used as the formula for the no-DAC half. Ipamorelin’s record is on the Ipamorelin page.",
     appearance: "The catalog photograph shows a single capped vial of lyophilized solid.",
     chemistry: [
       { label: "Labeled split", value: "5 mg modified GRF (1–29) without DAC, and 5 mg ipamorelin" },

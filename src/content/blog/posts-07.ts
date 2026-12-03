@@ -31,7 +31,7 @@ export const posts07: BlogPost[] = [
       {
         heading: "Copper binding is a chemical statement",
         paragraphs: [
-          "Calling the material GHK-Cu asserts that copper is part of the complex being named, as distinct from the metal-free tripeptide. The catalog says the labeled mass refers to the complex. A certificate, when one is posted for a given size and lot, is the place to read what the supplier's laboratory printed about identity and purity. The documents library rule still applies: the PDF has to match the vial.",
+          "Calling the material GHK-Cu asserts that copper is part of the complex being named, as distinct from the metal-free tripeptide. The catalog says the labeled mass refers to the complex. A certificate, when one is posted for a given size and lot, is the place to read what the laboratory printed about identity and purity. The documents library rule still applies: the PDF has to match the vial.",
           "Copper binding in a research description is not a purity figure. An HPLC area percent, if printed, remains an HPLC area percent. The structure note and the chromatographic note answer different questions. Both can be true on the same lot only when both are actually reported.",
         ],
       },
@@ -76,7 +76,7 @@ export const posts07: BlogPost[] = [
         heading: "What a fair comparison includes",
         paragraphs: [
           "A fair comparison says: both names refer to copper complexes of histidine-containing tripeptides; the N-terminal residue differs; only GHK-Cu is listed here; analytical results for a GHK-Cu lot are whatever the matching certificate prints. A fair comparison does not invent a head-to-head experiment the cited papers did not run, and it does not assign either complex a use.",
-          "Purity, lot match, and net content are the same reading problems as for any other peptide on the site. They are not solved by the fact that two sequences look related. The documents library remains the place to see whether a given GHK-Cu size has a posted supplier certificate.",
+          "Purity, lot match, and net content are the same reading problems as for any other peptide on the site. They are not solved by the fact that two sequences look related. The documents library remains the place to see whether a given GHK-Cu size has a posted certificate.",
         ],
       },
       {

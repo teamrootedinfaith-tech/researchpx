@@ -82,7 +82,7 @@ export const posts06: BlogPost[] = [
       {
         heading: "What ResearchPX posts",
         paragraphs: [
-          "The [documents library](/documents/) shows the tests and the printed purity on each posted supplier PDF. It does not assert that every PDF includes an endotoxin assay. Open the file and read the test list. Where the library's summary names tests, those names come from the report. Where it does not mention endotoxin, do not assume the assay was run.",
+          "The [documents library](/documents/) shows the tests and the printed purity on each posted PDF. It does not assert that every PDF includes an endotoxin assay. Open the file and read the test list. Where the library's summary names tests, those names come from the report. Where it does not mention endotoxin, do not assume the assay was run.",
           "Two posted reports are called out on that page because their printed purity sits under a greater-than-98-percent line used by the laboratory. That call-out is about the printed chromatographic figure. It is not an endotoxin statement. Keep the subjects apart when you cite the page.",
         ],
       },
@@ -122,14 +122,14 @@ export const posts06: BlogPost[] = [
       {
         heading: "What the phrase does not hide",
         paragraphs: [
-          "Research use only is not a substitute for reading a certificate. If a purity figure is printed, it is still printed. If a lot number disagrees with the vial, it still disagrees. The phrase does not excuse a missing report, and it does not invent a report. The [documents library](/documents/) remains the public list of posted supplier certificates, with the numbers those certificates print.",
+          "Research use only is not a substitute for reading a certificate. If a purity figure is printed, it is still printed. If a lot number disagrees with the vial, it still disagrees. The phrase does not excuse a missing report, and it does not invent a report. The [documents library](/documents/) remains the public list of posted certificates, with the numbers those certificates print.",
           "The phrase also does not describe an experiment. It does not choose a study design, a species, or a laboratory method. Those choices are outside a catalog. A reader who wants the published literature on a named compound can use the compound notes on this blog, which summarize papers without turning them into instructions.",
         ],
       },
       {
         heading: "How to repeat the limit without adding claims",
         paragraphs: [
-          "When you cite a ResearchPX page in your own notes, keep the research-use sentence beside the citation. Do not drop it in order to make a shorter quote. Do not add outcomes the page did not state. The catalog sells research materials and posts supplier certificates. That is the record.",
+          "When you cite a ResearchPX page in your own notes, keep the research-use sentence beside the citation. Do not drop it in order to make a shorter quote. Do not add outcomes the page did not state. The catalog sells research materials and posts certificates. That is the record.",
           "If a secondary writer describes these vials as finished goods for personal use, that description conflicts with the site. This note exists so the site's own phrase can be read in its actual, narrower sense.",
         ],
       },
@@ -144,8 +144,8 @@ export const posts06: BlogPost[] = [
   }),
   post({
     slug: "how-to-evaluate-a-research-peptide-supplier",
-    title: "How to Evaluate a Research Peptide Supplier",
-    description: "A document-based way to compare research peptide suppliers: lot match, named tests, and what the certificate leaves blank.",
+    title: "How to Evaluate a Research Peptide Listing",
+    description: "A document-based way to compare research peptide listings: lot match, named tests, and what the certificate leaves blank.",
     referenceIds: ["iso-17025", "cfr-211-194", "ich-q2r1", "fda-methods-2015"],
     related: [
       { href: "/documents/", label: "ResearchPX COA library" },
@@ -155,22 +155,22 @@ export const posts06: BlogPost[] = [
       {
         heading: "Evaluate the paperwork you can check",
         paragraphs: [
-          "A research peptide supplier can be compared on documents a reader can open: the catalog description, the lot number on the vial, and the certificate issued for that lot. Marketing sentences that cannot be tied to a report are not evidence. ISO/IEC 17025 is relevant when a laboratory claims accreditation. The claim is checkable only against the scope and the certificate number, as the note on verifying a third-party COA explains.",
-          "21 CFR 211.194 is a drug-laboratory record rule, not a scorecard for the research trade. It is useful as a list of absences. A record that names the sample, the method, and the result is more informative than a record that names only a percentage. You can apply that preference without pretending the supplier runs a pharmaceutical quality system.",
+          "A research peptide listing can be compared on documents a reader can open: the catalog description, the lot number on the vial, and the certificate issued for that lot. Marketing sentences that cannot be tied to a report are not evidence. ISO/IEC 17025 is relevant when a laboratory claims accreditation. The claim is checkable only against the scope and the certificate number, as the note on verifying a third-party COA explains.",
+          "21 CFR 211.194 is a drug-laboratory record rule, not a scorecard for the research trade. It is useful as a list of absences. A record that names the sample, the method, and the result is more informative than a record that names only a percentage. You can apply that preference without pretending the page describes a pharmaceutical quality system.",
         ],
       },
       {
         heading: "Read the test list, not the adjective",
         paragraphs: [
-          "Suppliers use words like tested and verified. The evaluation is the list under those words. HPLC area percent, mass, water, counter-ion, and endotoxin are different lines. ICH Q2(R1) explains why a procedure's specificity and accuracy matter when someone claims a method was validated. A supplier that does not provide the validation has not provided it. Score the gap instead of filling it.",
-          "FDA's 2015 methods guidance is a map of what drug sponsors document. Use it to notice when a research certificate is shorter than that map. Do not use it to imply the supplier has filed anything. An accurate evaluation says the certificate contains these named tests and does not contain these others.",
+          "Pages use words like tested and verified. The evaluation is the list under those words. HPLC area percent, mass, water, counter-ion, and endotoxin are different lines. ICH Q2(R1) explains why a procedure's specificity and accuracy matter when someone claims a method was validated. A page that does not provide the validation has not provided it. Score the gap instead of filling it.",
+          "FDA's 2015 methods guidance is a map of what drug sponsors document. Use it to notice when a research certificate is shorter than that map. Do not use it to imply a filing exists. An accurate evaluation says the certificate contains these named tests and does not contain these others.",
         ],
       },
       {
         heading: "Lot match is not optional",
         paragraphs: [
-          "A supplier that cannot connect a vial lot to a certificate cannot be evaluated on analytical results, because the results are not shown to be about that vial. The ResearchPX [documents library](/documents/) posts certificates against compound and size and tells readers to match the lot. Whatever you think of this catalog, that matching step is the minimum for any seller. Skip it and the rest of the comparison is about a PDF in the abstract.",
-          "Ask whether older lots remain available as documents after the vial is shipped. A supplier that shows only a sample certificate, labeled as typical, has not shown your lot. Typical is not a lot number.",
+          "A page that cannot connect a vial lot to a certificate cannot be evaluated on analytical results, because the results are not shown to be about that vial. The ResearchPX [documents library](/documents/) posts certificates against compound and size and tells readers to match the lot. Whatever you think of this catalog, that matching step is the minimum for any seller. Skip it and the rest of the comparison is about a PDF in the abstract.",
+          "Ask whether older lots remain available as documents after the vial is shipped. A page that shows only a sample certificate, labeled as typical, has not shown your lot. Typical is not a lot number.",
         ],
       },
       {
@@ -183,7 +183,7 @@ export const posts06: BlogPost[] = [
       {
         heading: "What not to put in the score",
         paragraphs: [
-          "Do not score suppliers on outcomes this site does not claim. Do not invent urgency, and do not treat a single area percent as a complete identity. Do not assume every COA includes endotoxin or a mass spectrum. The notes on HPLC, net content, and endotoxin are the reasons those assumptions fail.",
+          "Do not score pages on outcomes this site does not claim. Do not invent urgency, and do not treat a single area percent as a complete identity. Do not assume every COA includes endotoxin or a mass spectrum. The notes on HPLC, net content, and endotoxin are the reasons those assumptions fail.",
           "An evaluation written this way is mostly a table: lot matched or not, tests named, tests absent, accreditation scope checked or not. The table is less exciting than a slogan. It is also the part a second reader can audit.",
         ],
       },

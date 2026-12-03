@@ -141,7 +141,7 @@ export function composition(product: Product, option: Option): Array<[string, st
 }
 
 const componentAliases: Record<string, string> = {
-  "C-AMYLIN (supplier label: Cagrilitide)": "Cagrilitide",
+  "C-AMYLIN (labeled Cagrilitide)": "Cagrilitide",
 };
 
 export function componentNote(component: string) {

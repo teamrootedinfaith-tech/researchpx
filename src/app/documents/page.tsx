@@ -11,7 +11,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Lot documents",
   description:
-    "ResearchPX certificates of analysis copied from the supplier for matching compound sizes, with lot, laboratory, date, tests, and printed purity.",
+    "ResearchPX certificates of analysis for matching compound sizes, with lot, laboratory, date, tests, and printed purity.",
   alternates: { canonical: "/documents/" },
 };
 
@@ -133,7 +133,7 @@ export default function DocumentsPage() {
         <section className="mx-auto mt-12 w-full max-w-[1100px] px-6">
           <h2 className="text-3xl">Posted, but not a catalog size</h2>
           <p className="mt-3 max-w-2xl text-[#3e574c]">
-            These supplier certificates do not match a vial size on this site, so they are not marked on file for any product. No label image for them was available.
+            These certificates do not match a vial size on this site, so they are not marked on file for any product. No label image for them was available.
           </p>
           <div className="mt-4 grid gap-4">
             {unmatched.map((certificate) => (

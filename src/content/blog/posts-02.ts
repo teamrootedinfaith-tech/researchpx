@@ -48,7 +48,7 @@ export const posts02: BlogPost[] = [
       {
         heading: "How ResearchPX prints the figure",
         paragraphs: [
-          "On the [documents library](/documents/), the purity figure next to a catalog size is the number printed on the supplier certificate for that compound and size. The page also records that two posted reports print under a laboratory line of greater than 98 percent: one lot of CJC-1295 with DAC and one lot of IGF1-LR3. Those printed numbers are part of the public record on the site. A blog note does not replace them and does not round them into a single house claim.",
+          "On the [documents library](/documents/), the purity figure next to a catalog size is the number printed on the certificate for that compound and size. The page also records that two posted reports print under a laboratory line of greater than 98 percent: one lot of CJC-1295 with DAC and one lot of IGF1-LR3. Those printed numbers are part of the public record on the site. A blog note does not replace them and does not round them into a single house claim.",
           "When you read a percentage on a ResearchPX certificate, keep the method name beside it. If the PDF says HPLC, read the number as an HPLC result. If a second test is listed, read that second number on its own line. The certificate is doing its job when a reader can tell those lines apart.",
         ],
       },

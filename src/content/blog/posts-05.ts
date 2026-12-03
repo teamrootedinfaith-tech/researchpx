@@ -34,7 +34,7 @@ export const posts05: BlogPost[] = [
       {
         heading: "Read the storage line that is actually printed",
         paragraphs: [
-          "ResearchPX catalog pages do not publish one numeric storage temperature for every compound. Some product notes say that a numeric temperature is not published and point readers to the supplier language about keeping lyophilized material cool, dry, and away from direct light. Where a vial label or a posted certificate prints a storage statement, that printed statement is the one that belongs to that container. Do not replace it with a temperature copied from a paper about a different protein.",
+          "ResearchPX catalog pages do not publish one numeric storage temperature for every compound. Some product notes say that a numeric temperature is not published and point readers to the storage line about keeping lyophilized material cool, dry, and away from direct light. Where a vial label or a posted certificate prints a storage statement, that printed statement is the one that belongs to that container. Do not replace it with a temperature copied from a paper about a different protein.",
           "Carpenter and coauthors discuss temperature together with moisture and formulation, not as a single number that fits every solid. Using their paper as a reason to invent a house temperature for every peptide would misread it. Using it as a reason to take the printed storage line seriously, and to avoid improvising when no line is printed, fits the paper.",
         ],
       },
@@ -49,7 +49,7 @@ export const posts05: BlogPost[] = [
         heading: "What storage does not change",
         paragraphs: [
           "Careful dry storage does not alter the lot number, the chromatographic result, or the identity tests on the certificate. A well-closed vial with a mismatched lot is still a mismatched lot. Storage practice and document practice are different chores. The [documents library](/documents/) is where posted certificates live. The vial label is where a storage line, if any, is printed.",
-          "This page also does not rank suppliers by how cold their warehouse is. ResearchPX does not publish a warehouse temperature log in the catalog. Claims about shipping speed are handled on the shipping page, not here, and this note does not add one.",
+          "This page also does not rank catalogs by how cold their warehouse is. ResearchPX does not publish a warehouse temperature log in the catalog. Claims about shipping speed are handled on the shipping page, not here, and this note does not add one.",
         ],
       },
       {

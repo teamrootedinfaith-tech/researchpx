@@ -48,7 +48,7 @@ export const posts03: BlogPost[] = [
       {
         heading: "How this appears on posted ResearchPX reports",
         paragraphs: [
-          "The [documents library](/documents/) shows the tests and the purity figure printed on each posted supplier certificate. It does not add an LC-MS result that the PDF does not contain, and it does not hide an HPLC result behind a different assay. When you open a PDF from that library, use the method names on that PDF. The blog can explain the words. It cannot supply a spectrum that was not issued.",
+          "The [documents library](/documents/) shows the tests and the purity figure printed on each posted certificate. It does not add an LC-MS result that the PDF does not contain, and it does not hide an HPLC result behind a different assay. When you open a PDF from that library, use the method names on that PDF. The blog can explain the words. It cannot supply a spectrum that was not issued.",
           "A catalog page describes the compound ResearchPX lists. It is not a second certificate. Identity and purity for a given vial remain the statements on the certificate that carries that vial's lot number, read with the limits described above.",
         ],
       },
@@ -96,7 +96,7 @@ export const posts03: BlogPost[] = [
         heading: "How to record both when both are printed",
         paragraphs: [
           "Use two rows in your notes. Row one: chromatographic purity, method, result. Row two: peptide content, method, result. If the certificate uses the words assay, content, or purity interchangeably, quote the words and the method rather than translating them. A later reader, including you, should be able to see that the translation was not yours.",
-          "The [documents library](/documents/) displays the purity figure printed on each posted supplier certificate. It does not calculate a net peptide content that the PDF omitted. If a posted report has only an HPLC line, the library has only an HPLC line. Treat that as the public record for that lot and size.",
+          "The [documents library](/documents/) displays the purity figure printed on each posted certificate. It does not calculate a net peptide content that the PDF omitted. If a posted report has only an HPLC line, the library has only an HPLC line. Treat that as the public record for that lot and size.",
         ],
       },
       {

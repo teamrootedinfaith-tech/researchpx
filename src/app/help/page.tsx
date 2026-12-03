@@ -43,7 +43,7 @@ const faqs = [
           compound name and lot number to the label, then check the issuing laboratory, report date, and tests listed.
         </p>
         <p>
-          Posted supplier certificates are on the documents page. Match the compound and lot number on the PDF to the
+          Posted certificates are on the documents page. Match the compound and lot number on the PDF to the
           vial. To ask about a lot that is not posted, include the product name and lot number if you have them.
         </p>
         <Link href="/documents/" className="underline underline-offset-4">

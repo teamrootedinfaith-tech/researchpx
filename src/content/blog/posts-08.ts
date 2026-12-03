@@ -31,7 +31,7 @@ export const posts08: BlogPost[] = [
       {
         heading: "What a certificate still has to do",
         paragraphs: [
-          "Identity and purity for a given vial are the statements on a certificate that matches compound, size, and lot. The documents library posts supplier certificates when they exist for a size. A review from 2011 does not match your lot. HPLC area percent, if printed, is still only HPLC area percent. The notes on chromatographic purity and on lot numbers apply here without any special exception for this peptide.",
+          "Identity and purity for a given vial are the statements on a certificate that matches compound, size, and lot. The documents library posts certificates when they exist for a size. A review from 2011 does not match your lot. HPLC area percent, if printed, is still only HPLC area percent. The notes on chromatographic purity and on lot numbers apply here without any special exception for this peptide.",
           "If a size has no posted PDF, the literature does not fill the gap. The absence of a certificate is the absence of a certificate.",
         ],
       },
@@ -64,7 +64,7 @@ export const posts08: BlogPost[] = [
       {
         heading: "Two listings, two lengths",
         paragraphs: [
-          "The [BPC-157 listing](/products/bpc-157/) and the [TB-500 listing](/products/tb-500/) are different catalog items. The TB-500 page states that the supplier identifies the product as a 43-amino-acid thymosin beta-4 peptide, in a 10 mg vial. BPC-157 is the 15-residue peptide discussed in the Sikiric literature. Fifteen is not forty-three. A comparison that ignores length has already failed.",
+          "The [BPC-157 listing](/products/bpc-157/) and the [TB-500 listing](/products/tb-500/) are different catalog items. The TB-500 page states that the product is listed as a 43-amino-acid thymosin beta-4 peptide, in a 10 mg vial. BPC-157 is the 15-residue peptide discussed in the Sikiric literature. Fifteen is not forty-three. A comparison that ignores length has already failed.",
           "Low and Goldstein, Journal of Biological Chemistry, 1982, PMID 7054160, is a chemical characterization of thymosin beta 4. Sikiric and colleagues, Current Pharmaceutical Design, 2011, PMID 21548867, survey laboratory work on the pentadecapeptide. The papers are about different molecules. They are cited so the difference has a bibliographic anchor, not so their experimental details can be merged.",
         ],
       },
@@ -85,7 +85,7 @@ export const posts08: BlogPost[] = [
       {
         heading: "A compact distinction",
         paragraphs: [
-          "BPC-157: about 15 residues, research record surveyed in PMID 21548867, catalog listing under its own name. TB-500: supplier designation thymosin beta-4, 43 residues as stated on our listing, chemical characterization literature anchored by PMID 7054160. Analytical results: only the matched certificate.",
+          "BPC-157: about 15 residues, research record surveyed in PMID 21548867, catalog listing under its own name. TB-500: listed as thymosin beta-4, 43 residues as stated on our listing, chemical characterization literature anchored by PMID 7054160. Analytical results: only the matched certificate.",
           "Use the two product links for masses and wording. Use the documents library for PDFs. Use the PMIDs for the papers. Do not let a shared shopping category erase the sequence difference.",
         ],
       },

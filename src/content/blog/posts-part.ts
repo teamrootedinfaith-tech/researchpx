@@ -39,7 +39,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "Match the PDF to the vial you received",
         paragraphs: [
-          "On the ResearchPX [documents library](/documents/), each posted PDF is a supplier certificate for the compound and size named on that report. The purity figure shown beside a catalog size is the number printed on that report. The library also states the practical comparison: the certificate should name the same compound, the same size, and the same lot or batch number as the vial. A report for a different size is not treated as a match.",
+          "On the ResearchPX [documents library](/documents/), each posted PDF is a certificate for the compound and size named on that report. The purity figure shown beside a catalog size is the number printed on that report. The library also states the practical comparison: the certificate should name the same compound, the same size, and the same lot or batch number as the vial. A report for a different size is not treated as a match.",
           "Some vial photographs on the site show a label that includes a lot number or the words on the label. The documents page states that the PDF is the certificate and that the label is not the COA. Use the PDF for the analytical result. Use the vial for the lot number you actually received. If those two identifiers disagree, the certificate you are holding is not the certificate for that vial.",
         ],
       },
@@ -54,7 +54,7 @@ export const blogPosts: BlogPost[] = [
         heading: "A short reading order",
         paragraphs: [
           "Read the laboratory name and the report date. Read the compound name, the mass or fill, and the lot or batch number. Read each test name and the number printed beside it, including the method if one is named. Then set the PDF next to the vial and compare compound, size, and lot. Only after that comparison does the printed percentage describe the container in your hand.",
-          "If a field you need is missing, the honest record is that the field is missing. Do not fill it in from a different lot, a different size, or a product page. The ResearchPX documents page is the place where posted supplier certificates are collected. A lot that is not posted is a lot without a posted certificate, not a lot that inherits a neighbor's report.",
+          "If a field you need is missing, the honest record is that the field is missing. Do not fill it in from a different lot, a different size, or a product page. The ResearchPX documents page is the place where posted certificates are collected. A lot that is not posted is a lot without a posted certificate, not a lot that inherits a neighbor's report.",
         ],
       },
     ],

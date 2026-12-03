@@ -45,7 +45,7 @@ export const posts04: BlogPost[] = [
       {
         heading: "What ResearchPX already posts",
         paragraphs: [
-          "The [documents library](/documents/) posts supplier certificates for the compound and size named on each PDF, with the lot, laboratory, date, tests, and printed purity. That page is the public set. Verifying a certificate with the issuing laboratory is an additional check a buyer can attempt. It is not something the library performs for every file, and this note does not claim that every posted laboratory will answer a downstream inquiry.",
+          "The [documents library](/documents/) posts certificates for the compound and size named on each PDF, with the lot, laboratory, date, tests, and printed purity. That page is the public set. Verifying a certificate with the issuing laboratory is an additional check a buyer can attempt. It is not something the library performs for every file, and this note does not claim that every posted laboratory will answer a downstream inquiry.",
           "If a size has no posted certificate, there is no PDF to verify. The documents page says so for sizes without a report. Do not send a laboratory a product-page description in place of a report number.",
         ],
       },
@@ -106,7 +106,7 @@ export const posts04: BlogPost[] = [
       {
         heading: "Use the silence as data",
         paragraphs: [
-          "When you finish reading, list the tests that are present and the tests you looked for and did not find. The second list is part of an accurate summary. A supplier evaluation that quotes only the largest number on the page has not read the certificate. It has read the headline.",
+          "When you finish reading, list the tests that are present and the tests you looked for and did not find. The second list is part of an accurate summary. An evaluation that quotes only the largest number on the page has not read the certificate. It has read the headline.",
           "The documents page records printed purity and the tests the PDF names. Where the PDF is silent, the library does not invent a row. That silence is the correct public statement, and it is also the answer this note is written to protect.",
         ],
       },
