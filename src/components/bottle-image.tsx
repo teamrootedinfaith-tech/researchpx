@@ -4,12 +4,14 @@ export function BottleImage({
   sizes,
   className,
   priority = false,
+  loading,
 }: {
   src: string;
   alt: string;
   sizes: string;
   className?: string;
   priority?: boolean;
+  loading?: "eager" | "lazy";
 }) {
   const small = src.includes("/images/w720/") ? src : src.replace("/images/", "/images/w720/");
   const full = src.includes("/images/w720/") ? src.replace("/images/w720/", "/images/") : src;
@@ -21,7 +23,7 @@ export function BottleImage({
       alt={alt}
       width={1080}
       height={1080}
-      loading={priority ? "eager" : "lazy"}
+      loading={loading ?? (priority ? "eager" : "lazy")}
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
       className={className}

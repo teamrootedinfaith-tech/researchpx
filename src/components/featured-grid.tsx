@@ -18,7 +18,7 @@ export function FeaturedGrid() {
         const featured = index === products.length - 1;
         return (
           <div key={item.product.slug} className={`min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none ${featured ? "col-span-2 lg:col-span-1" : ""}`}>
-            <ProductCard product={item.product} sku={item.sku} priority={index === 0 || featured} heading="h3" />
+            <ProductCard product={item.product} sku={item.sku} priority={index === 0 || featured} heading="h3" sizes={featured ? "(max-width: 768px) 100vw, 320px" : undefined} />
           </div>
         );
       })}

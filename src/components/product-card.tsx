@@ -8,11 +8,13 @@ export function ProductCard({
   sku: preferredSku,
   priority = false,
   heading = "h2",
+  sizes = "(max-width: 768px) 46vw, 280px",
 }: {
   product: Product;
   sku?: string;
   priority?: boolean;
   heading?: "h2" | "h3";
+  sizes?: string;
 }) {
   const singles = product.options.filter((option) => vialCount(option.pack) === 1);
   const sized = singles.length > 0 ? singles : product.options;
@@ -32,13 +34,14 @@ export function ProductCard({
       href={`/products/${product.slug}/`}
       className="group flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)] outline-none transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgb(20_52_47/0.12)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
     >
-      <span className="relative block aspect-square bg-[#f4f7f5]">
+      <span className="block bg-[#f4f7f5]">
         <BottleImage
           src={shown.image}
           alt={`ResearchPX ${product.name}, ${shown.size}`}
-          sizes="(max-width: 768px) 46vw, 280px"
+          sizes={sizes}
           priority={priority}
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          loading="eager"
+          className="block aspect-square w-full bg-[#f4f7f5] object-cover object-center"
         />
       </span>
       <span className="flex flex-col gap-1 px-3 py-3 max-md:items-center max-md:text-center md:px-4">
