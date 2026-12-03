@@ -4,6 +4,7 @@ import { PartnerFaq } from "@/components/partner-faq";
 import { PartnerStickyCta } from "@/components/partner-sticky-cta";
 import { productImage } from "@/data/catalog";
 import { rewardsTeaser } from "@/lib/partners";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -35,8 +36,25 @@ const ladder = [
 export default function PartnersPage() {
   return (
     <div className="overflow-x-clip bg-white text-base text-[#14342f]">
-      <section id="partner-hero" className="flex min-h-[60dvh] flex-col justify-center bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 py-6">
-        <div className="mx-auto w-full max-w-[720px] max-md:text-center">
+      <section id="partner-hero" className="relative flex min-h-[60dvh] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 py-6">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <div className="partner-vial absolute top-1 left-1 h-11 w-11 lg:hidden">
+            <Image src="/images/PX-3-RT_10mg.webp" alt="" width={128} height={128} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial partner-vial-late absolute top-2 right-1 h-10 w-10 lg:hidden">
+            <Image src="/images/PX-2-TZ_10mg.webp" alt="" width={112} height={112} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial absolute top-[16%] left-4 hidden h-36 w-36 lg:block">
+            <Image src="/images/PX-3-RT_10mg.webp" alt="" width={144} height={144} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial partner-vial-late absolute bottom-[14%] left-10 hidden h-28 w-28 lg:block">
+            <Image src="/images/PX-1-SM_10mg.webp" alt="" width={112} height={112} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial partner-vial-later absolute top-[26%] right-5 hidden h-32 w-32 lg:block">
+            <Image src="/images/PX-2-TZ_10mg.webp" alt="" width={128} height={128} className="h-full w-full object-contain" />
+          </div>
+        </div>
+        <div className="relative z-10 mx-auto w-full max-w-[720px] max-md:text-center">
           <p className="text-sm font-semibold tracking-wide text-[#4d6558]">ResearchPX Partner Program</p>
           <h1 className="mt-3 text-[34px] leading-[0.98] font-bold tracking-tight text-balance md:text-6xl">Share your code. Get paid on every order.</h1>
           <p className="mt-4 text-base leading-relaxed text-[#3e574c] md:max-w-xl md:text-lg">Your followers save 10%. You keep the profit on their first 3 orders, then earn up to 25% for life.</p>

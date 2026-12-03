@@ -237,3 +237,38 @@
 
 .home-rise:nth-child(3) { animation-delay: 0.05s; }
 .home-rise:nth-child(4) { animation-delay: 0.08s; }
+
+@keyframes partner-vial-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+.partner-vial {
+  animation: partner-vial-float 7.5s ease-in-out infinite;
+  filter: drop-shadow(0 10px 14px rgb(20 52 47 / 0.16));
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.partner-vial-late {
+  animation-duration: 8.6s;
+  animation-delay: -2.8s;
+}
+
+.partner-vial-later {
+  animation-duration: 6.4s;
+  animation-delay: -5.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-vial,
+  .partner-vial-late,
+  .partner-vial-later {
+    animation: none;
+  }
+}
