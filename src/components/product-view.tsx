@@ -10,7 +10,7 @@ import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
-import { cadences, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
+import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -34,7 +34,7 @@ export function ProductView({ product }: { product: Product }) {
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [showSticky, setShowSticky] = useState(false);
   const [subscribe, setSubscribe] = useState(false);
-  const [cadence, setCadence] = useState<Cadence>("month");
+  const [cadence] = useState<Cadence>("month");
   const atcRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
   const count = vialCount(option.pack);
@@ -147,44 +147,19 @@ export function ProductView({ product }: { product: Product }) {
           )}
 
           {option.price != null && canSubscribe(option.sku) && (
-            <fieldset className="mt-4 min-w-0">
-              <legend className="sr-only">Purchase type</legend>
-              <div className="grid gap-2">
-                <label className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-[18px] border p-3 ${subscribe ? "border-[#d5e0da] bg-white" : "border-[#184a3c] bg-[#e7f3ea]"}`}>
-                  <input type="radio" name={`${product.slug}-purchase`} className="size-4 shrink-0 accent-[#184a3c]" checked={!subscribe} onChange={() => setSubscribe(false)} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">One-time purchase</span>
-                  </span>
-                  <span className="shrink-0 text-sm font-bold tabular-nums">{moneyExact(option.price)}</span>
-                </label>
-                <label className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-[18px] border p-3 ${subscribe ? "border-[#184a3c] bg-[#e7f3ea]" : "border-[#d5e0da] bg-white"}`}>
-                  <input type="radio" name={`${product.slug}-purchase`} className="size-4 shrink-0 accent-[#184a3c]" checked={subscribe} onChange={() => setSubscribe(true)} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">Subscribe & Save</span>
-                    <span className="block text-xs text-[#4d6558]">Save {Math.round(subscribeDiscount * 100)}%</span>
-                  </span>
-                  <span className="shrink-0 text-sm font-bold tabular-nums">{moneyExact(subscribeUnitPrice(option.price))}</span>
-                </label>
-              </div>
-              {subscribe && (
-                <div className="mt-2 grid grid-cols-3 gap-1.5" role="group" aria-label="Delivery cadence">
-                  {cadences.map((item) => {
-                    const current = item.id === cadence;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={current}
-                        onClick={() => setCadence(item.id)}
-                        className={`h-9 min-w-0 rounded-full border px-1 text-[11px] font-semibold sm:text-sm ${current ? "border-[#14342f] bg-white text-[#14342f]" : "border-[#d5ddd8] bg-white text-[#4d6558]"}`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </fieldset>
+            <label className={`mt-4 flex min-w-0 cursor-pointer items-center gap-3 rounded-[18px] border p-3 ${subscribe ? "border-[#184a3c] bg-[#e7f3ea]" : "border-[#d5e0da] bg-white"}`}>
+              <input
+                type="checkbox"
+                className="size-4 shrink-0 accent-[#184a3c]"
+                checked={subscribe}
+                onChange={(event) => setSubscribe(event.target.checked)}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">Subscribe & Save {Math.round(subscribeDiscount * 100)}%</span>
+                <span className="block text-xs text-[#4d6558]">{cadenceLabel(cadence)}</span>
+              </span>
+              <span className="shrink-0 text-sm font-bold tabular-nums">{moneyExact(subscribeUnitPrice(option.price))}</span>
+            </label>
           )}
 
           <div ref={atcRef} className="mt-4">
