@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { PartnerCalculator } from "@/components/partner-calculator";
-import { ladderProgress, rewardsTeaser } from "@/lib/partners";
+import { PartnerFaq } from "@/components/partner-faq";
+import { PartnerStickyCta } from "@/components/partner-sticky-cta";
+import { productImage } from "@/data/catalog";
+import { rewardsTeaser } from "@/lib/partners";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -14,7 +17,7 @@ const steps = [
   ["Earn", "A paid order that uses your code or your 60-day link is attributed to you. The code wins if both are present."],
 ];
 
-const faqs = [
+const faqs: [string, string][] = [
   ["What does the buyer get?", "10% off the product subtotal with your code. It does not stack with another promo. If more than one discount could apply, the larger one is used."],
   ["What do the first orders pay?", "On your first 3 referred paid orders, you earn that order's profit: the discounted product subtotal, minus product cost, minus recorded shipping cost, minus 3% processing. The result is never below $0. Missing costs stay in pending review."],
   ["What happens after that?", "From the 4th referred order, you earn 20% of the discounted product subtotal. Shipping is not included. After 15 referred customers with a paid order, the rate is 25%."],
@@ -22,64 +25,81 @@ const faqs = [
   ["What can I say in a post?", "Research use only. No health, medical, dosing, or human-use claims. Say that you are a partner. The Ready to Post tab has copy you can use."],
 ];
 
+const ladder = [
+  ["Orders 1–3", "You keep the profit"],
+  ["5 referrals", "Free vial"],
+  ["9 referrals", "$100 credit"],
+  ["15+", "25% for life"],
+];
+
 export default function PartnersPage() {
-  const marks = [1, 5, 9, 15];
   return (
-    <div className="bg-[#f6f7f5] text-[#14342f]">
-      <section className="bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)]">
-        <div className="mx-auto grid w-full max-w-[1100px] gap-8 px-5 py-14 md:grid-cols-[1.1fr_0.9fr] md:items-center">
-          <div>
-            <p className="text-sm font-semibold tracking-wide text-[#4d6558]">Partner program</p>
-            <h1 className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight text-balance md:text-6xl">Refer researchers. Earn on every order.</h1>
-            <p className="mt-4 max-w-xl text-lg text-[#3e574c]">Share a code with people buying research materials. You earn when they place a paid order. Research use only.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/partners/apply/" className="inline-flex h-12 items-center rounded-full bg-[#14342f] px-6 font-bold text-white">Apply</Link>
-              <Link href="/partners/desk/" className="inline-flex h-12 items-center rounded-full px-6 font-bold text-[#14342f] shadow-[inset_0_0_0_1.5px_#14342f]">Partner desk</Link>
-            </div>
-          </div>
-          <ol className="grid gap-3">
-            {marks.map((mark) => {
-              const ladder = ladderProgress(mark);
-              const label = mark < 4 ? "Profit on orders 1–3" : mark < 15 ? "20% of the product subtotal" : "25% for life";
-              return (
-                <li key={mark} className="rounded-2xl bg-white p-4 shadow-sm">
-                  <p className="text-sm text-[#4d6558]">{mark === 1 ? "Start" : `${mark} referred customers`}</p>
-                  <p className="font-bold">{label}</p>
-                  {mark === 5 ? <p className="text-sm">Free vial, fulfilled by admin.</p> : null}
-                  {mark === 9 ? <p className="text-sm">$100 ResearchPX store credit.</p> : null}
-                  {ladder.lifetime ? <p className="text-sm">{rewardsTeaser}</p> : null}
-                </li>
-              );
-            })}
-          </ol>
+    <div className="overflow-x-clip bg-white text-base text-[#14342f]">
+      <section id="partner-hero" className="flex min-h-[60dvh] flex-col justify-center bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 py-6">
+        <div className="mx-auto w-full max-w-[720px]">
+          <p className="text-sm font-semibold tracking-wide text-[#4d6558]">Partner program</p>
+          <h1 className="mt-3 text-[34px] leading-[0.98] font-bold tracking-tight text-balance md:text-6xl">Refer researchers. Earn on every order.</h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#3e574c] md:text-lg">Share a code with people buying research materials. You earn when they place a paid order. Research use only.</p>
+          <p className="mt-5 inline-flex rounded-full bg-white px-4 py-2 text-base font-bold">Up to 25% for life</p>
+          <Link href="/partners/apply/" className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white md:max-w-sm">
+            Become a partner
+          </Link>
+          <Link href="/partners/desk/" className="mt-3 block text-center text-sm font-semibold underline md:text-left">Partner desk</Link>
         </div>
       </section>
-      <section className="mx-auto grid w-full max-w-[1100px] gap-6 px-5 py-10 md:grid-cols-2">
-        <PartnerCalculator />
-        <div>
+
+      <section className="bg-white px-6 py-6">
+        <div className="mx-auto grid w-full max-w-[1100px] items-center gap-6 md:grid-cols-[1fr_0.9fr]">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">The ladder</h2>
+            <ol className="relative mt-5 ml-2 border-l border-[#184a3c]/30">
+              {ladder.map(([when, reward]) => (
+                <li key={when} className="relative pb-5 pl-6 last:pb-0">
+                  <span className="absolute top-1.5 -left-[7px] size-3 rounded-full bg-[#184a3c]" aria-hidden="true" />
+                  <p className="text-base leading-snug">
+                    <span className="text-[#4d6558]">{when} · </span>
+                    <span className="font-bold">{reward}</span>
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-base text-[#3e574c]">From the 4th order on, 20% of the product subtotal.</p>
+            <p className="mt-2 text-base font-semibold">{rewardsTeaser}</p>
+          </div>
+          <img src={productImage("hero-vials.webp")} alt="ResearchPX BPC-157, PX 3-RT, and GHK-Cu vials" width={1060} height={922} className="mx-auto h-auto w-full max-w-[420px]" />
+        </div>
+      </section>
+
+      <section className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[720px]">
+          <PartnerCalculator />
+        </div>
+      </section>
+
+      <section className="bg-white px-6 py-6">
+        <div className="mx-auto w-full max-w-[1100px]">
           <h2 className="text-2xl font-bold tracking-tight">How it works</h2>
-          <ol className="mt-4 grid gap-3">
+          <ol className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
             {steps.map(([title, body], index) => (
-              <li key={title} className="rounded-2xl bg-white p-4 shadow-sm">
-                <p className="text-sm font-semibold text-[#4d6558]">Step {index + 1}</p>
-                <p className="font-bold">{title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#3e574c]">{body}</p>
+              <li key={title} className="w-[78%] shrink-0 snap-start rounded-2xl bg-[#f6f7f5] p-4 md:w-auto">
+                <span className="flex size-11 items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white" aria-hidden="true">{index + 1}</span>
+                <p className="mt-3 font-bold">{title}</p>
+                <p className="mt-1 text-base leading-relaxed text-[#3e574c]">{body}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
-      <section className="mx-auto w-full max-w-[800px] px-5 pb-16">
-        <h2 className="text-2xl font-bold tracking-tight">FAQ</h2>
-        <div className="mt-4 grid gap-3">
-          {faqs.map(([question, answer]) => (
-            <details key={question} className="rounded-2xl bg-white p-4 shadow-sm">
-              <summary className="cursor-pointer font-semibold">{question}</summary>
-              <p className="mt-2 text-sm leading-relaxed text-[#3e574c]">{answer}</p>
-            </details>
-          ))}
+
+      <section className="bg-[#f6f7f5] px-6 py-6 pb-28 md:pb-10">
+        <div className="mx-auto w-full max-w-[800px]">
+          <h2 className="text-2xl font-bold tracking-tight">FAQ</h2>
+          <div className="mt-4">
+            <PartnerFaq items={faqs} />
+          </div>
         </div>
       </section>
+      <PartnerStickyCta />
     </div>
   );
 }

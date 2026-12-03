@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-export function CopyText({ value, label }: { value: string; label: string }) {
+export function CopyText({ value, label, className = "" }: { value: string; label: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
-      className="inline-flex h-10 items-center rounded-full border border-[#184a3c] px-4 text-sm font-semibold text-[#14342f]"
+      className={`inline-flex h-11 items-center justify-center rounded-full border border-[#184a3c] px-4 text-base font-semibold text-[#14342f] ${className}`}
       onClick={() => {
         void navigator.clipboard.writeText(value).then(() => {
           setCopied(true);
