@@ -144,7 +144,7 @@ export function AccountProvider({ user, children }: { user: AccountUser; childre
       data.billing === "stripe"
         ? "Stripe started the subscription but did not return a payment form. The plan stays unchanged until the card is confirmed."
         : data.billing === "pending_keys"
-          ? "Your plan is saved. Card billing starts when Stripe price IDs are connected."
+          ? "Your plan is saved."
           : data.billing === "cancelled"
             ? "Plan cancelled. Nothing further will be billed."
             : "Plan saved.",

@@ -30,7 +30,7 @@ export function ProductCard({
   const Title = heading;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)]">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)]">
       <Link
         href={`/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}`}
         className="relative block aspect-square bg-[#f4f7f5]"
@@ -44,7 +44,7 @@ export function ProductCard({
         />
       </Link>
       <div className="flex flex-1 flex-col px-4 pt-4 pb-4">
-        <Title className="text-lg leading-tight font-bold tracking-[-0.03em]">
+        <Title className="text-base leading-tight font-bold tracking-[-0.03em] break-words md:text-lg">
           <Link href={preferredSku ? `/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}` : `/products/${product.slug}/`} className="hover:underline">
             {product.name}
           </Link>

@@ -769,7 +769,7 @@ export const facts: Record<string, ProductFacts> = {
     faqs: [
       {
         q: "Why is there no price?",
-        a: "Wholesale Peptide Labs posted a certificate for Kisspeptin-10 10 mg but did not list the vial as a priced catalog product. ResearchPX has not set a price. Use Ask about price until the owner confirms it.",
+        a: "ResearchPX has not set a price. Use Ask about price until the owner confirms it.",
       },
     ],
   },

@@ -292,7 +292,7 @@ export function ProductView({ product }: { product: Product }) {
         <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
           <h2 id="related" className="text-2xl font-bold tracking-tight max-md:text-center">Also in the catalog.</h2>
           <p className="mt-2 text-base text-[#3e574c] max-md:text-center">Other vials you can add to this order.</p>
-          <div className="mt-5 grid min-w-0 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+          <div className="mt-5 grid min-w-0 grid-cols-2 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
             {related.map((item) => (
               <div key={item.slug} className="home-lift min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
                 <ProductCard product={item} heading="h3" />

@@ -195,7 +195,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Not on file</p>
                 <h3 className="mt-2 text-xl">No certificate for this size</h3>
                 <p className="mt-3 leading-relaxed text-[#3e574c]">
-                  Wholesale Peptide Labs has not posted a certificate that names {product.name} at {option.size}. A report for a different size is not shown here.
+                  A report for a different size is not shown here.
                 </p>
                 <Link
                   href={`/help/?topic=${encodeURIComponent("Lot documentation")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`}
@@ -213,9 +213,6 @@ export function ProductDossier({ product, option }: { product: Product; option: 
             )}
             <section className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-xl">Handling</h3>
-              <p className="mt-2 text-sm text-[#4d6558]">
-                Taken from Wholesale Peptide Labs’ catalog, FAQ, and shipping policy. No reconstitution protocol is copied from those pages.
-              </p>
               <dl className="mt-3 text-sm">
                 <div className="border-t py-3">
                   <dt className="text-[#526559]">Form</dt>
