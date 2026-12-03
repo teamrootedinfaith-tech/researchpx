@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { blogPosts } from "@/content/blog/posts";
 import { blogAuthorLine } from "@/content/blog/render-note";
+import { CtaBand } from "@/components/cta-band";
+import { SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 
 export const dynamic = "force-static";
@@ -18,13 +20,15 @@ export const metadata: Metadata = {
 
 export default function BlogIndexPage() {
   return (
-    <div className="mx-auto w-full max-w-[900px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">BLOG</p>
-      <h1 className="mt-2 text-5xl font-[750] tracking-[-0.05em]">Notes from the catalog.</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3e574c]">
-        Informational notes on laboratory documents and published peptide literature. Research use only. Not for human or veterinary use. 21+.
-      </p>
-      <ul className="mt-10 grid gap-4">
+    <div>
+      <section className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[900px]">
+          <SectionHeader as="h1" eyebrow="Blog" title="Notes from the catalog." sub="How to read a COA, and what it cannot tell you." />
+          <p className="mt-2 text-sm text-[#4d6558] max-md:text-center">Research use only. Not for human or veterinary use. 21+.</p>
+        </div>
+      </section>
+      <section className="bg-white px-6 py-6">
+      <ul className="mx-auto grid w-full max-w-[900px] gap-4">
         {blogPosts.map((post) => (
           <li key={post.slug} className="rounded-xl border border-[#e3e8e5] bg-white p-5">
             <p className="font-mono text-xs text-[#4d6558]">{post.datePublished}</p>
@@ -38,6 +42,8 @@ export default function BlogIndexPage() {
           </li>
         ))}
       </ul>
+      </section>
+      <CtaBand tone="sage" title="Look up a lot." sub="Open the certificate that matches the vial." href="/documents/" label="Open the COA library" />
     </div>
   );
 }

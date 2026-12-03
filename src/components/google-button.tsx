@@ -9,9 +9,9 @@ function GoogleMark() {
   );
 }
 
-export function GoogleButton({ next, enabled, onClick }: { next: string; enabled: boolean; onClick?: () => void }) {
+export function GoogleButton({ next, enabled, onClick, className: extra = "" }: { next: string; enabled: boolean; onClick?: () => void; className?: string }) {
   const href = `/api/auth/google/?next=${encodeURIComponent(next)}`;
-  const className = "flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f]";
+  const className = `flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f] ${extra}`;
 
   if (!enabled) {
     return (

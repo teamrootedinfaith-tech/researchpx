@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CatalogBrowser } from "@/components/catalog-browser";
-import { optionCount, listedCatalog } from "@/lib/catalog";
+import { CtaBand } from "@/components/cta-band";
+import { SectionHeader } from "@/components/section-header";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -11,15 +12,18 @@ export const metadata: Metadata = {
 
 export default function CatalogPage() {
   return (
-    <div className="mx-auto w-full max-w-[1380px] px-4 py-8 md:px-10 md:py-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1a5c3a]">RESEARCH USE ONLY</p>
-      <h1 className="mt-2 text-[clamp(1.65rem,3vw,2.375rem)] font-[750] tracking-[-0.05em]">Peptides</h1>
-      <p className="mt-3 max-w-2xl text-[#3e574c]">
-        {listedCatalog().length} entries. {optionCount()} vial sizes. Search by name or component. Prices in USD.
-      </p>
-      <div className="mt-8">
-        <CatalogBrowser />
-      </div>
+    <div>
+      <section className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[1380px]">
+          <SectionHeader as="h1" eyebrow="The catalog" title="Find the vial you need." sub="Search by name or size. For laboratory research only." />
+        </div>
+      </section>
+      <section className="bg-white px-6 py-6">
+        <div className="mx-auto w-full max-w-[1380px]">
+          <CatalogBrowser />
+        </div>
+      </section>
+      <CtaBand tone="sage" title="Need the certificate too?" sub="Look up a lot in the COA library." href="/documents/" label="Open the COA library" />
     </div>
   );
 }

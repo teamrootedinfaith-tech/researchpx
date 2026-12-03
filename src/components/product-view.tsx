@@ -260,7 +260,7 @@ export function ProductView({ product }: { product: Product }) {
               </Button>
             </div>
           )}
-          <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[0.7rem] font-semibold leading-tight text-[#14342f]">
+          <ul className="mt-4 grid grid-cols-1 gap-2 text-center text-sm font-semibold leading-tight text-[#14342f] md:grid-cols-3">
             <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M7 3.5h7.5L19 8v12.5H7zM14 3.5V8h5M9 13.5l1.8 1.8L15 11" /></svg>
               Third-party COA
@@ -290,10 +290,11 @@ export function ProductView({ product }: { product: Product }) {
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
       {related.length > 0 && (
         <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
-          <h2 id="related" className="text-[clamp(2rem,4vw,3.25rem)] font-[750] tracking-[-0.06em]">Frequently Researched Together</h2>
-          <div className="mt-5 flex min-w-0 snap-x snap-mandatory contain-paint gap-[14px] overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+          <h2 id="related" className="text-2xl font-bold tracking-tight max-md:text-center">Also in the catalog.</h2>
+          <p className="mt-2 text-base text-[#3e574c] max-md:text-center">Other vials you can add to this order.</p>
+          <div className="mt-5 grid min-w-0 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
             {related.map((item) => (
-              <div key={item.slug} className="home-lift w-[78vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none">
+              <div key={item.slug} className="home-lift min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
                 <ProductCard product={item} heading="h3" />
               </div>
             ))}

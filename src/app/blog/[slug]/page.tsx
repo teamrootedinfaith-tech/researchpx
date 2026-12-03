@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { blogPosts, getBlogPost } from "@/content/blog/posts";
 import { referencesById } from "@/content/blog/references";
 import { blogAuthorLine } from "@/content/blog/render-note";
+import { CtaBand } from "@/components/cta-band";
+import { SectionHeader } from "@/components/section-header";
 import { site } from "@/config";
 import Link from "next/link";
 
@@ -68,18 +70,17 @@ export default async function BlogPostPage({ params }: Props) {
     description: post.description,
   };
   return (
-    <article className="mx-auto w-full max-w-[760px] px-5 py-10 md:px-10">
+    <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">
-        <Link href="/blog/" className="underline-offset-4 hover:underline">
-          BLOG
-        </Link>
-      </p>
-      <h1 className="mt-2 text-4xl font-[750] tracking-[-0.04em] text-balance md:text-5xl">{post.title}</h1>
-      <p className="mt-4 text-sm text-[#4d6558]">
-        {blogAuthorLine} · {post.datePublished}
-      </p>
-      <p className="mt-4 text-lg leading-relaxed text-[#3e574c]">{post.description}</p>
+      <header className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[760px]">
+          <SectionHeader as="h1" eyebrow="Blog" title={post.title} sub={post.description} />
+          <p className="mt-2 text-sm text-[#4d6558] max-md:text-center">
+            <Link href="/blog/" className="underline underline-offset-4">{blogAuthorLine}</Link> · {post.datePublished}
+          </p>
+        </div>
+      </header>
+      <div className="mx-auto w-full max-w-[760px] bg-white px-6 py-6 text-left">
       {post.sections.map((section) => (
         <section key={section.heading} className="mt-8">
           <h2 className="text-2xl font-semibold tracking-tight">{section.heading}</h2>
@@ -118,6 +119,8 @@ export default async function BlogPostPage({ params }: Props) {
         </ol>
       </section>
       <p className="mt-10 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
+      </div>
+      <CtaBand tone="sage" title="Look up a lot." sub="Open the certificate that matches the vial." href="/documents/" label="Open the COA library" secondaryHref="/blog/" secondaryLabel="More notes" />
     </article>
   );
 }

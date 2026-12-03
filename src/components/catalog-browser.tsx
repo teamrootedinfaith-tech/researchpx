@@ -92,7 +92,7 @@ export function CatalogBrowser() {
         </label>
       </div>
 
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
         {groups.map((item) => {
           const selected = group === item;
           return (
@@ -101,7 +101,7 @@ export function CatalogBrowser() {
               type="button"
               aria-pressed={selected}
               onClick={() => setGroup(item)}
-              className={`inline-flex h-11 shrink-0 items-center rounded-[6px] border px-4 text-sm font-semibold ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-base font-semibold ${
                 selected ? "border-2 border-[#214e3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#cad3ca] bg-white"
               }`}
             >

@@ -58,7 +58,7 @@ export function ProductCard({
               aria-label={`${product.name} size`}
               value={option.sku}
               onChange={(event) => setSku(event.target.value)}
-              className="h-10 w-full rounded-full border border-[#d5e0da] bg-white px-3 text-sm"
+              className="h-11 w-full rounded-full border border-[#d5e0da] bg-white px-3 text-base"
             >
               {choices.map((item) => (
                 <option key={item.sku} value={item.sku}>

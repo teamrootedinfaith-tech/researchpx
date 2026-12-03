@@ -148,7 +148,7 @@ function OfferCard({
       <Button
         type="button"
         variant="outline"
-        className="mt-3 h-9 w-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
+        className="mt-3 h-[52px] w-full rounded-full bg-white text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
         onClick={() => (offer.replaceSku && onSwitch ? onSwitch(option.sku, offer.replaceSku) : onAdd(option.sku))}
       >
         {offer.replaceSku ? "Switch" : "Add"}

@@ -106,7 +106,7 @@ export function PromoApply() {
     >
       <div className="flex gap-2">
         <Input aria-label="Promo code" placeholder="Promo code" value={input} onChange={(event) => setInput(event.target.value)} className="h-11" />
-        <Button type="submit" variant="outline" className="h-11">
+        <Button type="submit" variant="outline" className="h-11 min-w-16 shrink-0 px-4 text-base">
           Apply
         </Button>
       </div>

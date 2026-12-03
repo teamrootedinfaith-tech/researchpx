@@ -75,7 +75,7 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
   }, []);
 
   if (state === "loading") return <p className="px-5 py-16 text-center">Loading your account…</p>;
-  if (state === "signed-out" || !user) return <SignInGate next={pathname || "/account/"} googleReady={googleReady} />;
+  if (state === "signed-out" || !user) return <SignInGate next={pathname || "/account/"} googleReady={googleReady} account />;
 
   return (
     <AccountProvider user={user}>

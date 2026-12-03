@@ -4,7 +4,8 @@ import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
 import { PromoApply, PromoTotals } from "@/components/promo-code";
-import { Button } from "@/components/ui/button";
+import { SectionHeader } from "@/components/section-header";
+import { StoreButton } from "@/components/store-button";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { shippingHint } from "@/lib/offers";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
@@ -16,16 +17,10 @@ export function CartPage() {
   const empty = lines.length === 0 && subscriptions.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-10 md:px-10">
-      <h1 className="text-5xl">Cart</h1>
-      <p className="mt-3 text-muted-foreground">Saved here until you sign in and place the order.</p>
+    <div className="mx-auto w-full max-w-3xl px-6 py-6 md:px-10">
+      <SectionHeader as="h1" title={empty ? "Your cart is empty." : "Your cart."} sub="Saved here until you sign in and place the order." />
       {empty ? (
-        <div className="mt-8 rounded-xl border bg-white p-8">
-          <p>Your cart is empty.</p>
-          <Button className="mt-4 h-11 px-5" nativeButton={false} render={<Link href="/catalog/" />}>
-            Browse the catalog
-          </Button>
-        </div>
+        <StoreButton href="/catalog/" className="mt-6">Browse the catalog</StoreButton>
       ) : (
         <>
           <ul className="mt-8 divide-y rounded-xl border bg-white px-4">
@@ -46,14 +41,14 @@ export function CartPage() {
                         : ""}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
-                      <button type="button" className="size-8 rounded-md border" aria-label={`Decrease ${match.product.name}`} onClick={() => setQuantity(sku, quantity - 1)}>
+                      <button type="button" className="size-11 rounded-md border text-lg" aria-label={`Decrease ${match.product.name}`} onClick={() => setQuantity(sku, quantity - 1)}>
                         −
                       </button>
                       <span className="tabular-nums">{quantity}</span>
-                      <button type="button" className="size-8 rounded-md border" aria-label={`Increase ${match.product.name}`} disabled={quantity >= 99} onClick={() => setQuantity(sku, quantity + 1)}>
+                      <button type="button" className="size-11 rounded-md border text-lg" aria-label={`Increase ${match.product.name}`} disabled={quantity >= 99} onClick={() => setQuantity(sku, quantity + 1)}>
                         +
                       </button>
-                      <button type="button" className="text-sm underline" onClick={() => remove(sku)}>
+                      <button type="button" className="inline-flex min-h-11 items-center px-2 text-base underline" onClick={() => remove(sku)}>
                         Remove
                       </button>
                     </div>
@@ -74,10 +69,10 @@ export function CartPage() {
                     <p className="text-sm text-muted-foreground">{match.option.size} · {match.option.pack}</p>
                     <p className="text-sm font-medium text-[#184a3c]">{cadenceLabel(line.cadence)} · Save 10%</p>
                     <div className="mt-2 flex items-center gap-2">
-                      <button type="button" className="size-8 rounded-md border" aria-label={`Decrease ${match.product.name} subscription`} onClick={() => setSubscriptionQuantity(line.sku, line.cadence, line.quantity - 1)}>−</button>
+                      <button type="button" className="size-11 rounded-md border text-lg" aria-label={`Decrease ${match.product.name} subscription`} onClick={() => setSubscriptionQuantity(line.sku, line.cadence, line.quantity - 1)}>−</button>
                       <span className="tabular-nums">{line.quantity}</span>
-                      <button type="button" className="size-8 rounded-md border" aria-label={`Increase ${match.product.name} subscription`} disabled={line.quantity >= 99} onClick={() => setSubscriptionQuantity(line.sku, line.cadence, line.quantity + 1)}>+</button>
-                      <button type="button" className="text-sm underline" onClick={() => removeSubscription(line.sku, line.cadence)}>Remove</button>
+                      <button type="button" className="size-11 rounded-md border text-lg" aria-label={`Increase ${match.product.name} subscription`} disabled={line.quantity >= 99} onClick={() => setSubscriptionQuantity(line.sku, line.cadence, line.quantity + 1)}>+</button>
+                      <button type="button" className="inline-flex min-h-11 items-center px-2 text-base underline" onClick={() => removeSubscription(line.sku, line.cadence)}>Remove</button>
                     </div>
                   </div>
                   <p className="font-medium tabular-nums">{moneyExact(price * line.quantity)}</p>
@@ -109,15 +104,11 @@ export function CartPage() {
               setQuantity(replaceSku, 0);
               setQuantity(sku, 1);
             }}
-            heading="Recommended for you"
+            heading="Recommended for you."
           />
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button className="h-11 px-5" nativeButton={false} render={<Link href="/checkout/" />}>
-              Continue to checkout
-            </Button>
-            <Button type="button" variant="outline" className="h-11 px-5" onClick={clear}>
-              Clear cart
-            </Button>
+          <div className="mt-6 grid gap-3">
+            <StoreButton href="/checkout/">Continue to checkout</StoreButton>
+            <StoreButton type="button" variant="outline" onClick={clear}>Clear cart</StoreButton>
           </div>
         </>
       )}

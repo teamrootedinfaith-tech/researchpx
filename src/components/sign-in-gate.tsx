@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 
-export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave }: { next?: string; note?: string; googleReady: boolean; beforeLeave?: () => void }) {
+export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave, account = false }: { next?: string; note?: string; googleReady: boolean; beforeLeave?: () => void; account?: boolean }) {
   const [mode, setMode] = useState<"phone" | "email" | "password">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -37,10 +37,10 @@ export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave
 
   return (
     <div className="mx-auto grid w-full max-w-[1100px] gap-6 px-4 py-8 md:grid-cols-2 md:px-10">
-      <section className="rounded-2xl bg-[#14342f] p-8 text-[#e7f3ea]">
-        <p className="font-mono text-xs tracking-[0.16em] text-[#8fbfa4]">ACCOUNT REQUIRED</p>
-        <h1 className="mt-3 text-4xl text-balance text-white">Sign in to check out.</h1>
-        <p className="mt-4 leading-relaxed">
+      <section className={`rounded-2xl bg-[#14342f] p-8 text-[#e7f3ea] ${account ? "max-md:text-center" : ""}`}>
+        <p className="text-[13px] font-medium tracking-[0.14em] text-[#8fbfa4]">{account ? "Your account" : "ACCOUNT REQUIRED"}</p>
+        <h1 className={`mt-2 text-balance text-white ${account ? "text-[34px] leading-[1.05] font-bold" : "text-4xl"}`}>{account ? "Sign in. Your orders stay with you." : "Sign in to check out."}</h1>
+        <p className="mt-2 text-base leading-relaxed">
           {note ?? "Orders, COAs, and history stay on the account."}
         </p>
         <ul className="mt-6 grid gap-2 text-sm">
@@ -67,8 +67,8 @@ export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave
               if (data) window.location.href = next;
             }}
           >
-            <h2 className="text-3xl">Sign in or sign up.</h2>
-            <p className="text-sm text-[#4d6558]">A 6-digit code. No password.</p>
+            <h2 className={`text-2xl font-bold ${account ? "max-md:text-center" : ""}`}>Sign in or sign up.</h2>
+            <p className={`text-base text-[#4d6558] ${account ? "max-md:text-center" : ""}`}>A 6-digit code. No password.</p>
             <div className="grid gap-2">
               <Label htmlFor="phone">Mobile number</Label>
               <Input id="phone" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required className="h-12 text-base" placeholder="(555) 123-4567" />
@@ -81,7 +81,7 @@ export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave
             )}
             {devNotice && <p className="rounded-lg bg-[#e7f0e4] px-3 py-2 text-sm">{devNotice}</p>}
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="h-12 text-base" disabled={busy}>
+            <Button type="submit" className={account ? "h-[52px] w-full rounded-full text-base font-bold" : "h-12 text-base"} disabled={busy}>
               {codeSent ? "Verify" : "Text me a code"}
             </Button>
             <button type="button" className="text-sm underline" onClick={() => setMode("email")}>
@@ -122,7 +122,7 @@ export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave
         )}
 
         <div className="mt-6 border-t pt-4">
-          <GoogleButton next={next} enabled={googleReady} onClick={beforeLeave} />
+          <GoogleButton next={next} enabled={googleReady} onClick={beforeLeave} className={account ? "h-[52px] rounded-full" : ""} />
           <p className="mt-3 text-xs text-[#4d6558]">
             <Link href="/terms/" className="underline">Terms</Link>
             {" · "}

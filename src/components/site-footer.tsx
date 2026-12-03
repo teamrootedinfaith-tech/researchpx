@@ -15,40 +15,40 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Footer" className="grid content-start gap-2 text-sm max-md:text-center">
-          <Link href="/catalog/" className="hover:underline">
+          <Link href="/catalog/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Catalog
           </Link>
-          <Link href="/membership/" className="hover:underline">
+          <Link href="/membership/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Membership
           </Link>
-          <Link href="/documents/" className="hover:underline">
+          <Link href="/documents/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             COA library
           </Link>
-          <Link href="/shipping/" className="hover:underline">
+          <Link href="/shipping/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Shipping
           </Link>
-          <Link href="/help/" className="hover:underline">
+          <Link href="/help/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Help
           </Link>
-          <Link href="/blog/" className="hover:underline">
+          <Link href="/blog/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Blog
           </Link>
-          <Link href="/partners/" className="hover:underline">
+          <Link href="/partners/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Partners
           </Link>
-          <Link href="/terms/" className="hover:underline">
+          <Link href="/terms/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Terms
           </Link>
-          <Link href="/privacy/" className="hover:underline">
+          <Link href="/privacy/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Privacy
           </Link>
-          <Link href="/research-policy/" className="hover:underline">
+          <Link href="/research-policy/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Research use
           </Link>
         </nav>
         <div className="grid content-start gap-2 text-sm max-md:text-center">
           <p>{site.domainLabel}</p>
-          <Link href="/cart/" className="hover:underline">
+          <Link href="/cart/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Your cart
           </Link>
           <EligibilityReset />

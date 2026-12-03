@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 import { moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold } from "@/lib/commerce";
@@ -11,10 +12,14 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto w-full max-w-[800px] px-4 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">TERMS</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">Terms & Conditions</h1>
-      <div className="mt-6 grid gap-4 text-lg leading-relaxed text-[#3e574c]">
+    <div>
+      <section className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[800px]">
+          <SectionHeader as="h1" eyebrow="Terms" title="Terms & Conditions" />
+        </div>
+      </section>
+      <div className="mx-auto w-full max-w-[800px] bg-white px-6 py-6 text-left">
+      <div className="grid gap-4 text-base leading-relaxed text-[#3e574c]">
         <p>By entering the site you confirm you are 21 or older.</p>
         <p>
           Products are for lawful laboratory research use only. They are not for human or veterinary use, diagnosis,
@@ -37,6 +42,10 @@ export default function TermsPage() {
           is part of these terms.
         </p>
       </div>
+      <p className="mt-8 text-center">
+        <Link href="/help/" className="inline-flex min-h-11 items-center text-base underline underline-offset-4">Help</Link>
+      </p>
+    </div>
     </div>
   );
 }

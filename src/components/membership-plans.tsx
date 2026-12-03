@@ -1,5 +1,6 @@
 "use client";
 
+import { CtaBand } from "@/components/cta-band";
 import { moneyExact } from "@/lib/catalog";
 import { membershipAnnualSavings, membershipPerks, membershipPriceSummary, membershipPrices } from "@/lib/membership";
 import Link from "next/link";
@@ -40,15 +41,15 @@ export function MembershipPlans() {
     <div className="bg-white text-[#14342f]">
       <section className="relative overflow-hidden bg-[#14342f] text-white">
         <div className="home-hero-glow pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
-        <div className="relative mx-auto w-full max-w-[1100px] px-4 py-14 sm:px-8 sm:py-20">
-          <p className="font-mono text-[0.68rem] tracking-[0.18em] text-[#8fbfa4]">MEMBERSHIP</p>
-          <h1 className="mt-3 max-w-[14ch] text-[2.7rem] leading-[0.92] font-[750] tracking-[-0.05em] text-balance sm:text-6xl">
+        <div className="relative mx-auto w-full max-w-[1100px] px-6 py-6 max-md:text-center sm:px-8 sm:py-20">
+          <p className="text-[13px] font-medium tracking-[0.14em] text-[#8fbfa4]">Membership</p>
+          <h1 className="mt-2 text-[34px] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl">
             Get more out of every order.
           </h1>
-          <p className="mt-4 max-w-[40rem] text-sm leading-relaxed text-[#d5dfdb] sm:text-base">
-            Faster point earnings, an every-order discount, and early product access. Every order of $200 or more includes Free Coldpack Fedex 2 Day Shipping. Founder gets Free Coldpack Fedex 2 Day Shipping on every order, with no minimum. Cancel anytime, no penalty.
+          <p className="mt-2 text-base leading-relaxed text-[#d5dfdb]">
+            An every-order discount, faster points, and early access. Cancel anytime.
           </p>
-          <div className="mt-8 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/10 p-1" role="group" aria-label="Billing cycle">
+          <div className="mt-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/10 p-1 max-md:mx-auto" role="group" aria-label="Billing cycle">
             <CycleButton current={cycle === "monthly"} onClick={() => setCycle("monthly")}>
               Monthly
             </CycleButton>
@@ -65,8 +66,9 @@ export function MembershipPlans() {
         ))}
       </section>
 
-      <section className="mx-auto w-full max-w-[760px] min-w-0 px-4 pb-16 sm:px-8">
-        <h2 className="text-3xl font-[750] tracking-[-0.04em]">Before you join</h2>
+      <section className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[760px] min-w-0">
+        <h2 className="text-2xl font-bold tracking-tight max-md:text-center">Before you join.</h2>
         <dl className="mt-5 grid gap-4 text-sm leading-relaxed">
           <div>
             <dt className="font-semibold">Discounts do not stack</dt>
@@ -92,14 +94,16 @@ export function MembershipPlans() {
           </div>
           <div>
             <dt className="font-semibold">Cancel anytime</dt>
-            <dd className="mt-1 text-[#4d6558]">No penalty. Cancel from Account → Membership & Points. Paid billing starts when Stripe price IDs are connected.</dd>
+            <dd className="mt-1 text-[#4d6558]">No penalty. Cancel from Account → Membership & Points.</dd>
           </div>
           <div>
             <dt className="font-semibold">Research use only. 21+</dt>
             <dd className="mt-1 text-[#4d6558]">Membership does not change the research-use terms. Not for human or veterinary use.</dd>
           </div>
         </dl>
+        </div>
       </section>
+      <CtaBand tone="white" title="Start with a free Member account." sub="Upgrade to VIP or Founder whenever you are ready." href="/account/" label="Create account" />
     </div>
   );
 }
@@ -148,10 +152,10 @@ function TierCard({
           </li>
         ))}
       </ul>
-      <Link
+        <Link
         href={href}
-        className={`mt-6 inline-flex h-12 items-center justify-center rounded-full px-5 text-sm font-semibold ${
-          light ? "bg-[#184a3c] text-white" : "border border-white/40 text-white"
+        className={`mt-6 flex h-[52px] w-full items-center justify-center rounded-full px-5 text-base font-bold ${
+          light ? "bg-[#14342f] text-white" : "border border-white/40 text-white"
         }`}
       >
         {plan.cta}

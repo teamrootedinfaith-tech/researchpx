@@ -1,8 +1,10 @@
+import { CtaBand } from "@/components/cta-band";
 import { FeaturedGrid } from "@/components/featured-grid";
+import { SectionHeader } from "@/components/section-header";
+import { StoreButton } from "@/components/store-button";
 import { productImage } from "@/data/catalog";
 import { moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
-import Link from "next/link";
 
 const paidShipping = shippingMethods[0];
 
@@ -55,26 +57,19 @@ const chips = [
 
 export default function HomePage() {
   return (
-    <div className="bg-[#f6f7f5]">
+    <div className="bg-white">
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f0f3f0_42%,#f6f7f5_100%)]">
         <div className="pointer-events-none absolute top-[8%] right-[-8%] h-[90%] w-[70%] bg-[radial-gradient(ellipse_at_center,#d8ded5_0%,rgb(216_222_213/0.35)_42%,transparent_70%)]" aria-hidden="true" />
-        <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-3 px-5 py-9 text-center md:grid-cols-[minmax(320px,0.9fr)_minmax(440px,1.1fr)] md:px-8 md:py-14 md:text-left">
-          <div>
-            <h1 className="text-[2.55rem] leading-[0.95] font-bold tracking-[-0.05em] text-balance text-[#14342f] md:text-[4.15rem]">
-              Research peptides.
-              <br />
-              Ready to ship.
+        <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-3 px-6 py-6 md:grid-cols-[minmax(320px,0.9fr)_minmax(440px,1.1fr)] md:px-8 md:py-14">
+          <div className="max-md:text-center">
+            <p className="text-[13px] font-medium tracking-[0.14em] text-[#4d6558]">Laboratory research only</p>
+            <h1 className="mt-2 text-[34px] leading-[1.05] font-bold tracking-tight text-balance text-[#14342f] md:text-[4.15rem] md:leading-[0.95]">
+              Research peptides. Ready to ship.
             </h1>
-            <p className="mt-4 text-[1.05rem] font-medium text-[#3e574c] md:mt-5 md:text-[1.15rem]">
-              Independently tested. Packed and ready to ship.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3 md:mt-8 md:justify-start">
-              <Link href="/catalog/" className="inline-flex h-12 items-center rounded-full bg-[#14342f] px-6 text-[15px] font-bold text-white">
-                Shop now
-              </Link>
-              <Link href="/documents/" className="inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold text-[#14342f] shadow-[inset_0_0_0_1.5px_#14342f]">
-                View COAs
-              </Link>
+            <p className="mt-2 text-base text-[#3e574c] md:mt-5 md:text-[1.15rem]">Independently tested. Packed and waiting to ship.</p>
+            <div className="mt-5 grid gap-3 md:mt-8 md:max-w-sm">
+              <StoreButton href="/catalog/">Shop now</StoreButton>
+              <StoreButton href="/documents/" variant="outline">View COAs</StoreButton>
             </div>
           </div>
           <img
@@ -87,23 +82,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-[1200px] px-5 pt-7 pb-2 md:px-8" aria-labelledby="best-sellers">
-        <div className="mb-5 flex items-end justify-between gap-3">
-          <h2 id="best-sellers" className="text-[1.85rem] leading-none font-bold tracking-[-0.04em] md:text-[2.25rem]">Best sellers</h2>
-          <Link href="/catalog/" className="text-sm font-bold whitespace-nowrap underline underline-offset-4">See the catalog</Link>
+      <section className="bg-white px-6 py-6" aria-labelledby="best-sellers">
+        <div className="mx-auto w-full max-w-[1200px]">
+          <SectionHeader id="best-sellers" title="Start here." sub="A few vials from the catalog." href="/catalog/" linkLabel="See the catalog" />
+          <div className="mt-5">
+            <FeaturedGrid />
+          </div>
         </div>
-        <FeaturedGrid />
       </section>
 
-      <section className="mx-auto grid w-full max-w-[1200px] gap-3 px-5 py-9 md:grid-cols-4 md:gap-3.5 md:px-8 md:py-12" aria-label="What we stand behind">
-        {chips.map((chip) => (
-          <article key={chip.title} className="rounded-2xl border border-[#e3ebe6] bg-white p-5 shadow-[0_8px_24px_rgb(20_52_47/0.06)]">
-            <span className="mb-3 inline-flex size-9 items-center justify-center rounded-[10px] bg-[#e7f3ea] text-[#184a3c]">{chip.icon}</span>
-            <h2 className="text-[15px] leading-tight font-bold tracking-[-0.02em] text-balance md:text-base">{chip.title}</h2>
-            <p className="mt-1 text-[13px] leading-snug text-[#3e574c] md:text-sm">{chip.body}</p>
-          </article>
-        ))}
+      <section className="bg-[#f6f7f5] px-6 py-6" aria-labelledby="trust">
+        <div className="mx-auto w-full max-w-[1200px]">
+          <SectionHeader title="Tested. Packed. Tracked." sub="What comes with every order." />
+          <div className="mt-5 grid gap-3 md:grid-cols-4">
+            {chips.map((chip) => (
+              <article key={chip.title} className="rounded-2xl border border-[#e3ebe6] bg-white p-4 text-center shadow-[0_8px_24px_rgb(20_52_47/0.06)] md:text-left">
+                <span className="mx-auto mb-3 inline-flex size-9 items-center justify-center rounded-[10px] bg-[#e7f3ea] text-[#184a3c] md:mx-0">{chip.icon}</span>
+                <h3 className="text-base leading-tight font-bold tracking-[-0.02em]">{chip.title}</h3>
+                <p className="mt-1 text-base leading-snug text-[#3e574c] md:text-sm">{chip.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
+      <CtaBand tone="white" title="Ready to pick a vial." sub="The catalog is live and ready to ship." href="/catalog/" label="Shop the catalog" />
     </div>
   );
 }

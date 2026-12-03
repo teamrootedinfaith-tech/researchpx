@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InquiryForm } from "@/components/inquiry-form";
+import { SectionHeader } from "@/components/section-header";
 import { site } from "@/config";
 import { moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
@@ -136,19 +137,19 @@ const faqs = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-5 py-10 md:px-10">
-      <div className="grid gap-10 lg:grid-cols-[2fr_3fr]">
-        <div>
-          <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">HELP</p>
-          <h1 className="mt-2 text-5xl">Questions.</h1>
-          <p className="mt-4 max-w-md leading-relaxed text-[#3e574c]">
-            Packs, COAs, tracking, and orders. Research use only.
-          </p>
+    <div>
+      <section className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto w-full max-w-[1100px]">
+          <SectionHeader as="h1" eyebrow="Help" title="Questions about an order?" sub="Packs, COAs, tracking, and shipping. Research use only." />
         </div>
-        <div className="divide-y border-y">
+      </section>
+      <section className="bg-white px-6 py-6">
+      <div className="mx-auto w-full max-w-[1100px]">
+          <SectionHeader title="Common questions." />
+        <div className="mt-4 divide-y border-y text-left">
           {faqs.map((item) => (
             <details key={item.id} id={item.id} className="group py-2">
-              <summary className="cursor-pointer list-none py-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-4">
                   {item.question}
                   <span aria-hidden="true" className="text-muted-foreground group-open:hidden">
@@ -164,16 +165,13 @@ export default function HelpPage() {
           ))}
         </div>
       </div>
+      </section>
 
-      <section id="inquiry" className="mt-14 grid gap-8 rounded-2xl border bg-white p-5 md:p-10 lg:grid-cols-[2fr_3fr]">
-        <div>
-          <p className="font-mono text-xs tracking-[0.16em] text-[#1b4a38]">ORDER AND PRODUCT QUESTIONS</p>
-          <h2 className="mt-2 text-4xl">Ask</h2>
-          <p className="mt-4 max-w-md leading-relaxed">
-            Send a question. We reply by email at {site.supportEmail}.
-          </p>
-        </div>
+      <section id="inquiry" className="bg-[#f6f7f5] px-6 py-6">
+        <div className="mx-auto grid w-full max-w-[1100px] gap-8 lg:grid-cols-[2fr_3fr]">
+        <SectionHeader title="Send us a note." sub={`We reply by email at ${site.supportEmail}.`} />
         <InquiryForm />
+        </div>
       </section>
     </div>
   );

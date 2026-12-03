@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="mx-auto w-full max-w-[800px] px-5 py-10 md:px-10">
-      <p className="font-mono text-xs tracking-[0.16em] text-[#48745e]">PRIVACY</p>
-      <h1 className="mt-2 text-5xl font-[750] tracking-[-0.05em]">Privacy Policy</h1>
+      <p className="text-[13px] font-medium tracking-[0.14em] text-[#48745e] max-md:text-center">Privacy</p>
+      <h1 className="mt-2 text-[34px] font-bold tracking-tight max-md:text-center md:text-5xl">Privacy Policy</h1>
       <div className="mt-6 grid gap-4 text-lg leading-relaxed text-[#3e574c]">
         <p>
           ResearchPX is a laboratory-research catalog. Materials are for research use only, not for human or veterinary use. You must be 21 or older to enter and to order.

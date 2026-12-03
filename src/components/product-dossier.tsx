@@ -69,7 +69,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
 
   return (
     <section className="mt-2" aria-labelledby={`${baseId}-dossier`}>
-      <h2 id={`${baseId}-dossier`} className="sr-only">Read it before you order.</h2>
+      <h2 id={`${baseId}-dossier`} className="mb-4 text-2xl font-bold tracking-tight max-md:text-center">Read it before you order.</h2>
       <div className="border-t border-[#d8ded5]">
         <Accordion title="Overview" open>
           <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">

@@ -110,11 +110,11 @@ function InquiryFields({ search }: { search: string }) {
           className="min-h-28 bg-white"
         />
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" className="h-11 w-fit px-5" disabled={pending}>
+      <div className="grid gap-2">
+        <Button type="submit" className="h-[52px] w-full rounded-full text-base font-bold" disabled={pending}>
           Send
         </Button>
-        <button type="button" className="text-sm underline underline-offset-4" onClick={downloadCopy}>
+        <button type="button" className="inline-flex min-h-11 items-center justify-center text-base underline underline-offset-4" onClick={downloadCopy}>
           Download a copy
         </button>
       </div>
