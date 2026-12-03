@@ -290,7 +290,7 @@ export function previewView(range: RangeKey = "30"): PartnerView {
   return {
     preview: true,
     name: "Preview Partner",
-    code: "RPXBENCH",
+    code: "YOURCODE",
     active: true,
     suspended: false,
     payableCents: 4200,
@@ -309,8 +309,8 @@ export function previewView(range: RangeKey = "30"): PartnerView {
     payoutMethod: "",
     payoutDetail: "",
     termsAccepted: false,
-    captions: captionsFor("RPXBENCH"),
-    link: `${site.url}/?ref=RPXBENCH`,
+    captions: captionsFor("YOURCODE"),
+    link: `${site.url}/?ref=YOURCODE`,
     vialReward: "none",
     creditReward: "none",
   };
