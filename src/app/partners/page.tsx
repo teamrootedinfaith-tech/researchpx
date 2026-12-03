@@ -36,22 +36,31 @@ const ladder = [
 export default function PartnersPage() {
   return (
     <div className="overflow-x-clip bg-white text-base text-[#14342f]">
-      <section id="partner-hero" className="relative flex min-h-[60dvh] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 py-6">
+      <section id="partner-hero" className="relative flex min-h-[60dvh] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 pt-6 pb-40 md:pb-44 lg:pb-6">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <div className="partner-vial absolute top-8 left-1 hidden h-16 w-7 md:block lg:hidden">
+          <div className="partner-vial absolute bottom-5 left-4 h-[100px] w-[41px] md:hidden">
             <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
           </div>
-          <div className="partner-vial partner-vial-late absolute top-10 right-1 hidden h-14 w-6 md:block lg:hidden">
-            <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
-          </div>
-          <div className="partner-vial absolute top-[14%] left-3 hidden h-44 w-[4.5rem] lg:block">
-            <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
-          </div>
-          <div className="partner-vial partner-vial-late absolute bottom-[12%] left-8 hidden h-36 w-14 lg:block">
+          <div className="partner-vial partner-vial-late absolute bottom-9 left-[40%] h-[110px] w-[45px] md:hidden">
             <Image src="/images/partners/vial-px1.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
           </div>
-          <div className="partner-vial partner-vial-later absolute top-[22%] right-4 hidden h-40 w-16 lg:block">
+          <div className="partner-vial partner-vial-later absolute right-4 bottom-4 h-[88px] w-[36px] md:hidden">
             <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial absolute bottom-5 left-6 hidden h-[120px] w-[49px] md:block lg:hidden">
+            <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial partner-vial-late absolute right-6 bottom-7 hidden h-[120px] w-[49px] md:block lg:hidden">
+            <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial partner-vial-later absolute top-[14%] right-6 hidden h-[220px] w-[90px] lg:block">
+            <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial absolute top-[12%] left-6 hidden h-[180px] w-[73px] lg:block">
+            <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
+          </div>
+          <div className="partner-vial partner-vial-late absolute bottom-[10%] left-10 hidden h-[155px] w-[63px] lg:block">
+            <Image src="/images/partners/vial-px1.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
           </div>
         </div>
         <div className="relative z-10 mx-auto w-full max-w-[720px] max-md:text-center">
