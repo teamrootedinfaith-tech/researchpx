@@ -38,10 +38,10 @@ export default function PartnersPage() {
     <div className="overflow-x-clip bg-white text-base text-[#14342f]">
       <section id="partner-hero" className="relative flex min-h-[60dvh] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 py-6">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <div className="partner-vial absolute top-8 left-1 h-16 w-7 lg:hidden">
+          <div className="partner-vial absolute top-8 left-1 hidden h-16 w-7 md:block lg:hidden">
             <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
           </div>
-          <div className="partner-vial partner-vial-late absolute top-10 right-1 h-14 w-6 lg:hidden">
+          <div className="partner-vial partner-vial-late absolute top-10 right-1 hidden h-14 w-6 md:block lg:hidden">
             <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} className="h-full w-full object-contain" />
           </div>
           <div className="partner-vial absolute top-[14%] left-3 hidden h-44 w-[4.5rem] lg:block">
