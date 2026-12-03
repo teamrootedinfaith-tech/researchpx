@@ -8,6 +8,7 @@ import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
+import { KitThumb, PackVisual } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
@@ -44,11 +45,22 @@ export function ProductView({ product }: { product: Product }) {
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "px-h20");
+  const singleTier = tiers.find((item) => vialCount(item.pack) === 1);
+  const vialPhoto = singleTier?.image;
   const countTiers = tiers.filter((item) => {
     const vials = vialCount(item.pack);
     return vials >= 1 && vials <= 3;
   });
   const box = tiers.find((item) => vialCount(item.pack) === 10);
+
+  function tierQuote(item: (typeof tiers)[number]) {
+    if (singleTier?.price == null || item.price == null) return null;
+    const vials = vialCount(item.pack);
+    const compare = singleTier.price * vials;
+    const saved = compare - item.price;
+    if (saved <= 0.009) return { compare, saved: 0, percent: 0 };
+    return { compare, saved, percent: Math.round((saved / compare) * 100) };
+  }
 
   function choose(nextSku: string) {
     replaceSearch((params) => {
@@ -65,6 +77,7 @@ export function ProductView({ product }: { product: Product }) {
   }, [option.sku]);
 
   const lotFile = lotReports[0]?.file;
+  const popularCount = countTiers.some((item) => vialCount(item.pack) === 2) ? 2 : 3;
   const slides = [option.image];
 
   return (
@@ -146,6 +159,46 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
+          {countTiers.length > 0 && vialPhoto && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">MORE VIALS — TAP TO ADD</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {countTiers.map((item) => {
+                  const vials = vialCount(item.pack) as 1 | 2 | 3;
+                  const quote = tierQuote(item);
+                  const current = item.sku === option.sku;
+                  return (
+                    <button
+                      key={`${item.sku}-pack`}
+                      type="button"
+                      aria-pressed={current}
+                      onClick={() => choose(item.sku)}
+                      className={`relative flex h-full flex-col rounded-xl border bg-[#f6f7f5] px-1.5 pt-2 pb-3 text-center ${current ? "border-2 border-[#184a3c]" : "border-[#e4e8e4]"}`}
+                    >
+                      {vials === popularCount && (
+                        <span className="absolute top-1.5 left-1/2 z-10 -translate-x-1/2 rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white">Most popular</span>
+                      )}
+                      <span className="block aspect-square w-full overflow-hidden">
+                        <PackVisual src={vialPhoto} alt="" count={vials} />
+                      </span>
+                      <span className="mt-2 block text-sm">{item.pack}</span>
+                      <span className="mt-1 block font-semibold tabular-nums">{moneyExact(item.price ?? 0)}</span>
+                      {quote && quote.saved > 0 ? (
+                        <>
+                          <span className="block text-xs text-[#4d6558] line-through">{moneyExact(quote.compare)}</span>
+                          <span className="block text-xs text-[#4d6558]">{moneyExact((item.price ?? 0) / vials)} / vial</span>
+                          <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-2 py-0.5 text-xs font-semibold text-white">Save {quote.percent}%</span>
+                        </>
+                      ) : (
+                        <span className="block text-xs text-[#4d6558]">{moneyExact(item.price ?? 0)} / vial</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {option.price != null && canSubscribe(option.sku) && (
             <label className={`mt-4 flex min-w-0 cursor-pointer items-center gap-3 rounded-[18px] border p-3 ${subscribe ? "border-[#184a3c] bg-[#e7f3ea]" : "border-[#d5e0da] bg-white"}`}>
               <input
@@ -177,29 +230,36 @@ export function ProductView({ product }: { product: Product }) {
               </Button>
             )}
           </div>
-
-          <details className="mt-3 rounded-2xl border border-[#e3ebe6] px-3 py-2">
-            <summary className="cursor-pointer text-sm font-bold">Packs</summary>
-          {countTiers.length > 0 && (
-            <label className="mt-3 block text-sm">
-              <span className="text-[#4d6558]">Pack</span>
-              <select
-                aria-label="Pack"
-                className="mt-1 h-11 w-full rounded-full border border-[#d5e0da] px-3"
-                value={option.sku}
-                onChange={(event) => choose(event.target.value)}
+          {box && box.price != null && vialPhoto && (
+            <div className="mt-3 min-w-0 rounded-xl border border-[#d8ded5] bg-[#f6f7f5] p-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <KitThumb src={vialPhoto} alt="" />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
+                    Box of 10
+                    <span className="rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] tracking-wide text-white">CASE PRICE</span>
+                  </p>
+                  <p className="mt-0.5 text-sm text-[#4d6558]">10 vials · {moneyExact(box.price / 10)} / vial</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-xl font-semibold tabular-nums">{moneyExact(box.price)}</p>
+                  {tierQuote(box) && tierQuote(box)!.saved > 0 && (
+                    <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      Save {tierQuote(box)!.percent}%
+                    </span>
+                  )}
+                </div>
+              </div>
+              <p className="mt-2 text-sm leading-snug text-[#3e574c]">Same lot, one shipment, lower handling—case pricing passed directly to your lab.</p>
+              <Button
+                type="button"
+                className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
+                onClick={() => requestAdd(box.sku, 1)}
               >
-                {countTiers.map((item) => (
-                  <option key={item.sku} value={item.sku}>
-                    {item.pack} · {moneyExact(item.price ?? 0)}
-                  </option>
-                ))}
-                {box && box.price != null && <option value={box.sku}>Box of 10 · {moneyExact(box.price)}</option>}
-              </select>
-            </label>
+                Add box of 10
+              </Button>
+            </div>
           )}
-
-          </details>
           <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[0.7rem] font-semibold leading-tight text-[#14342f]">
             <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M7 3.5h7.5L19 8v12.5H7zM14 3.5V8h5M9 13.5l1.8 1.8L15 11" /></svg>

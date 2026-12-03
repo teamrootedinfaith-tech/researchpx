@@ -22,8 +22,9 @@ for (const image of images) {
 
 const onDisk = fs.readdirSync(path.join(root, "public/images")).filter((file) => file.endsWith(".webp"));
 const referenced = new Set(images.map((image) => path.basename(image)));
+const pageSource = fs.readFileSync(path.join(root, "src/app/page.tsx"), "utf8");
 for (const file of onDisk) {
-  if (!referenced.has(file)) errors.push(`Unreferenced image ${file}`);
+  if (!referenced.has(file) && !pageSource.includes(file)) errors.push(`Unreferenced image ${file}`);
 }
 
 if (fs.existsSync(path.join(root, "public/studio.webp"))) errors.push("studio.webp is unused illustrated art and should not ship");
