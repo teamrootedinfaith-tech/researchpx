@@ -14,7 +14,18 @@ function Vial({ src, alt, className }: { src: string; alt: string; className: st
   );
 }
 
-/** Real vial photo, cropped tight and repeated. Not an illustration. */
+const bundleVersion = "20261203";
+
+function bundleSources(src: string, count: 2 | 3) {
+  const file = (src.split("?")[0].split("/").pop() ?? "").replace(/\.webp$/i, "");
+  const query = `v=${bundleVersion}`;
+  return {
+    small: `/images/w720/bundles/${file}_x${count}.webp?${query}`,
+    full: `/images/bundles/${file}_x${count}.webp?${query}`,
+  };
+}
+
+/** 1 vial uses the catalog photo. 2 and 3 use a square composite of that vial. */
 export function PackVisual({ src, alt, count }: { src: string; alt: string; count: 1 | 2 | 3 }) {
   if (count === 1) {
     return (
@@ -23,19 +34,20 @@ export function PackVisual({ src, alt, count }: { src: string; alt: string; coun
       </div>
     );
   }
-  if (count === 2) {
-    return (
-      <div className="grid aspect-square w-full grid-cols-2 items-center">
-        <Vial src={src} alt="" className="h-full w-full object-contain object-center" />
-        <Vial src={src} alt={alt} className="h-full w-full object-contain object-center" />
-      </div>
-    );
-  }
+  const { small, full } = bundleSources(src, count);
   return (
-    <div className="grid aspect-square w-full grid-cols-3 items-center">
-      <Vial src={src} alt="" className="h-full w-full object-contain object-center" />
-      <Vial src={src} alt="" className="h-full w-full object-contain object-center" />
-      <Vial src={src} alt={alt} className="h-full w-full object-contain object-center" />
+    <div className="aspect-square w-full">
+      <img
+        src={small}
+        srcSet={`${small} 720w, ${full} 1080w`}
+        sizes="(max-width: 768px) 30vw, 180px"
+        alt={alt}
+        width={1080}
+        height={1080}
+        decoding="async"
+        loading="lazy"
+        className="h-full w-full object-cover object-center"
+      />
     </div>
   );
 }
