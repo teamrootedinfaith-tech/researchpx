@@ -17,5 +17,5 @@ const result = spawnSync("npx", ["prisma", "db", "push", "--skip-generate"], {
 });
 
 if (result.status) process.exit(result.status);
-const seed = spawnSync("node", ["scripts/seed-partner.mjs"], { stdio: "inherit", env: process.env });
-process.exit(seed.status ?? 1);
+const removal = spawnSync("node", ["scripts/remove-test-partner.mjs"], { stdio: "inherit", env: process.env });
+process.exit(removal.status ?? 1);
