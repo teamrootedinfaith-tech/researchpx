@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, ChartLine, ShoppingBag, Store, Users } from "lucide-react";
+import { Boxes, ChartLine, Handshake, ShoppingBag, Store, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +9,8 @@ const links = [
   { href: "/admin/customers/", label: "Customers", icon: Users },
   { href: "/admin/sales/", label: "Sales", icon: ChartLine },
   { href: "/admin/inventory/", label: "Inventory", icon: Boxes },
+  { href: "/admin/partners/", label: "Partners", icon: Handshake },
+  { href: "/admin/costs/", label: "Costs", icon: Boxes },
 ];
 
 function normalize(path: string) {
@@ -72,6 +74,8 @@ export function AdminCrumb() {
     customers: "Customers",
     sales: "Sales",
     inventory: "Inventory",
+    partners: "Partners",
+    costs: "Costs",
   };
   const title = labels[section] ?? "Admin";
   if (!detail) return <p className="truncate text-sm font-medium">{title}</p>;

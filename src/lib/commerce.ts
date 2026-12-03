@@ -33,10 +33,10 @@ export const promoCodes: Record<string, number> = {
   "2027": 0.25,
 };
 
-export function applyPromo(subtotal: number, rawCode: string) {
+export function applyPromo(subtotal: number, rawCode: string, extraRates?: Record<string, number>) {
   const code = rawCode.trim().toUpperCase();
   if (!code) return { ok: true as const, code: "", discount: 0, total: roundMoney(subtotal) };
-  const rate = promoCodes[code];
+  const rate = promoCodes[code] ?? extraRates?.[code];
   if (rate == null) return { ok: false as const, error: "That promo code is not valid." };
   const discount = roundMoney(subtotal * rate);
   return { ok: true as const, code, discount, total: roundMoney(subtotal - discount) };

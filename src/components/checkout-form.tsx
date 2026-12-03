@@ -9,8 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold, researchPurposes, shippingMethods, shippingQuote } from "@/lib/commerce";
-import { applyPromo } from "@/lib/commerce";
-import { usePromoCode } from "@/components/promo-code";
+import { acceptPromo, usePromoCode } from "@/components/promo-code";
 import { quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceLabel } from "@/lib/subscribe";
@@ -81,7 +80,7 @@ function readCheckoutDraft(): CheckoutDraft | null {
 
 export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
-  const { promoCode, setPromoCode } = usePromoCode();
+  const { promoCode, promoRate } = usePromoCode();
   const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);
   const [email, setEmail] = useState("");
@@ -185,8 +184,9 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
         promoCode,
         paymentMethod,
         membershipTier,
+        extraRates: promoRate != null ? { [promoCode]: promoRate } : undefined,
       }),
-    [lines, membershipTier, paymentMethod, promoCode, shippingMethod],
+    [lines, membershipTier, paymentMethod, promoCode, promoRate, shippingMethod],
   );
   const freeExpress = quote.ok && quote.freeExpress;
 
@@ -629,15 +629,14 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
 
         <form
           className="mt-4 flex gap-2"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
-            const trial = applyPromo(0, promoInput);
+            const trial = await acceptPromo(promoInput);
             if (!trial.ok) {
               setError(trial.error);
               return;
             }
             setError("");
-            setPromoCode(trial.code);
             setPromoInput(trial.code);
           }}
         >

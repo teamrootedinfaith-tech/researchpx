@@ -33,6 +33,9 @@ export function SiteFooter() {
           <Link href="/blog/" className="hover:underline">
             Blog
           </Link>
+          <Link href="/partners/" className="hover:underline">
+            Partners
+          </Link>
           <Link href="/terms/" className="hover:underline">
             Terms
           </Link>

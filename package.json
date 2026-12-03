@@ -9,7 +9,7 @@
     "build": "node scripts/check-catalog.mjs && node scripts/prepare-db.mjs && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/stripe-webhook.test.mts src/lib/checkout-flow.test.mts src/lib/admin.test.mts src/lib/inquiry.test.mts src/lib/promo.test.mts src/lib/shipping-rate.test.mts",
+    "test": "node --experimental-strip-types --test src/lib/stripe-webhook.test.mts src/lib/checkout-flow.test.mts src/lib/admin.test.mts src/lib/inquiry.test.mts src/lib/promo.test.mts src/lib/shipping-rate.test.mts src/lib/partners.test.mts",
     "check": "node scripts/check-catalog.mjs"
   },
   "dependencies": {

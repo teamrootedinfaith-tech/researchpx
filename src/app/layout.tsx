@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/cart-provider";
 import { CartSheet } from "@/components/cart-sheet";
 import { AgeGate } from "@/components/age-gate";
 import { EligibilityDialog } from "@/components/eligibility-dialog";
+import { PartnerRef } from "@/components/partner-ref";
 import { PromoBanner } from "@/components/promo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <EligibilityDialog />
           <CartSheet />
         </CartProvider>
+        <PartnerRef />
         <Analytics />
       </body>
     </html>

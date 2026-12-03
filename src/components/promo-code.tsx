@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { useState, useSyncExternalStore } from "react";
 
 const KEY = "researchpx.promo";
+const RATE_KEY = "researchpx.promoRate";
 let promoCode = "";
+let promoRate: number | null = null;
 let hydrated = false;
 const listeners = new Set<() => void>();
 
@@ -16,7 +18,19 @@ function ensurePromo() {
   hydrated = true;
   const saved = localStorage.getItem(KEY) ?? "";
   const result = applyPromo(0, saved);
-  promoCode = result.ok ? result.code : "";
+  if (result.ok && result.code) {
+    promoCode = result.code;
+    promoRate = null;
+    return;
+  }
+  const rate = Number(localStorage.getItem(RATE_KEY));
+  if (saved && Number.isFinite(rate) && rate > 0 && rate < 1) {
+    promoCode = saved.trim().toUpperCase();
+    promoRate = rate;
+    return;
+  }
+  promoCode = "";
+  promoRate = null;
 }
 
 function subscribePromo(listener: () => void) {
@@ -33,37 +47,60 @@ function promoServerSnapshot() {
   return "";
 }
 
-export function setStoredPromo(next: string) {
+export function setStoredPromo(next: string, rate: number | null = null) {
   promoCode = next;
+  promoRate = rate;
   if (typeof window !== "undefined") {
     if (next) localStorage.setItem(KEY, next);
     else localStorage.removeItem(KEY);
+    if (rate != null) localStorage.setItem(RATE_KEY, String(rate));
+    else localStorage.removeItem(RATE_KEY);
   }
   listeners.forEach((listener) => listener());
 }
 
+function rateSnapshot() {
+  ensurePromo();
+  return promoRate;
+}
+
+export async function acceptPromo(input: string) {
+  const local = applyPromo(0, input);
+  if (local.ok && local.code) {
+    setStoredPromo(local.code, null);
+    return { ok: true as const, code: local.code };
+  }
+  if (!input.trim()) return { ok: false as const, error: "Enter a code." };
+  const response = await fetch(`/api/promo/?code=${encodeURIComponent(input.trim())}`);
+  const body = (await response.json().catch(() => null)) as { ok?: boolean; code?: string; rate?: number; error?: string } | null;
+  if (!response.ok || !body?.ok || !body.code || body.rate == null) {
+    return { ok: false as const, error: body?.error || "That promo code is not valid." };
+  }
+  setStoredPromo(body.code, body.rate);
+  return { ok: true as const, code: body.code };
+}
+
 export function usePromoCode() {
   const code = useSyncExternalStore(subscribePromo, promoSnapshot, promoServerSnapshot);
-  return { promoCode: code, setPromoCode: setStoredPromo };
+  const rate = useSyncExternalStore(subscribePromo, rateSnapshot, () => null);
+  return { promoCode: code, promoRate: rate, setPromoCode: setStoredPromo };
 }
 
 export function PromoApply() {
-  const { setPromoCode } = usePromoCode();
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
 
   return (
     <form
       className="mt-3 grid gap-1"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
-        const result = applyPromo(0, input);
+        const result = await acceptPromo(input);
         if (!result.ok) {
           setError(result.error);
           return;
         }
         setError("");
-        setPromoCode(result.code);
         setInput(result.code);
       }}
     >
@@ -79,8 +116,8 @@ export function PromoApply() {
 }
 
 export function PromoTotals({ subtotal }: { subtotal: number }) {
-  const { promoCode } = usePromoCode();
-  const result = applyPromo(subtotal, promoCode);
+  const { promoCode, promoRate } = usePromoCode();
+  const result = applyPromo(subtotal, promoCode, promoRate != null ? { [promoCode]: promoRate } : undefined);
   if (!result.ok || result.discount <= 0) return null;
   return (
     <>

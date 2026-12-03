@@ -38,6 +38,7 @@ model User {
   phoneCodes    PhoneCode[]
   subscriptions Subscription[]
   emailTokens   EmailToken[]
+  partner       Partner?
 }
 
 model EmailToken {
@@ -107,11 +108,91 @@ model Order {
   trackingNumber        String      @default("")
   shippedAt             DateTime?
   shippingEmailSentAt   DateTime?
+  partnerCode           String      @default("")
+  partnerId             String      @default("")
   createdAt             DateTime    @default(now())
   lines                OrderLine[]
 
   @@index([email])
   @@index([status, createdAt])
+  @@index([partnerId])
+}
+
+model ProductCost {
+  sku       String   @id
+  costCents Int?
+  updatedAt DateTime @updatedAt
+}
+
+model ShopSetting {
+  id                String   @id @default("default")
+  shippingCostCents Int?
+  updatedAt         DateTime @updatedAt
+}
+
+model Partner {
+  id              String         @id @default(cuid())
+  userId          String         @unique
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName     String
+  code            String         @unique
+  tiktok          String         @default("")
+  instagram       String         @default("")
+  referredByCode  String         @default("")
+  status          String         @default("active")
+  rateOverrideBps Int?
+  termsAcceptedAt DateTime?
+  payoutMethod    String         @default("")
+  payoutDetail    String         @default("")
+  vialReward      String         @default("none")
+  creditReward    String         @default("none")
+  createdAt       DateTime       @default(now())
+  clicks          PartnerClick[]
+  commissions     Commission[]
+  payouts         PartnerPayout[]
+}
+
+model PartnerClick {
+  id        String   @id @default(cuid())
+  partnerId String
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([partnerId, createdAt])
+}
+
+model Commission {
+  id          String    @id @default(cuid())
+  partnerId   String
+  partner     Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  orderId     String    @unique
+  orderNumber String
+  status      String
+  kind        String
+  rateBps     Int       @default(0)
+  amountCents Int
+  creditCents Int       @default(0)
+  note        String    @default("")
+  approveAt   DateTime?
+  approvedAt  DateTime?
+  paidAt      DateTime?
+  reversedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([partnerId, status])
+}
+
+model PartnerPayout {
+  id          String    @id @default(cuid())
+  partnerId   String
+  partner     Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  amountCents Int
+  method      String
+  status      String    @default("pending")
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([partnerId])
 }
 
 model InventoryItem {

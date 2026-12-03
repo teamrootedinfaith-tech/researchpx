@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { promoExtras, resolvePartnerForOrder } from "@/lib/partner-store";
 import { researchPurposes } from "@/lib/commerce";
 import { prisma } from "@/lib/db";
 import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
@@ -94,12 +96,14 @@ async function placeOrder(request: Request) {
     });
   }
   const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
+  const extraRates = await promoExtras(body.promoCode ?? "").catch(() => ({}));
   const quote = quoteCart({
     lines: body.lines ?? [],
     shippingMethod: body.shippingMethod ?? "coldpack",
     promoCode: body.promoCode ?? "",
     paymentMethod,
     membershipTier,
+    extraRates,
   });
   if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: 400 });
 
@@ -123,6 +127,13 @@ async function placeOrder(request: Request) {
 
   const number = createOrderNumber();
   const status = paymentMethod === "card" ? "pending_card" : paymentMethod === "bank" ? "pending_bank" : "pending_crypto";
+  const jar = await cookies();
+  const attributed = await resolvePartnerForOrder({
+    enteredCode: body.promoCode ?? "",
+    cookieCode: jar.get("rpx_partner")?.value ?? "",
+    buyerUserId: user?.id ?? null,
+    buyerEmail: body.email!.trim(),
+  }).catch(() => ({ partnerId: "", partnerCode: "" }));
   const order = await prisma.order.create({
     data: {
       number,
@@ -153,6 +164,8 @@ async function placeOrder(request: Request) {
       ruoAttestedAt: attestedAt,
       termsAcceptedAt: attestedAt,
       totalCents: cents(quote.total),
+      partnerCode: attributed.partnerCode,
+      partnerId: attributed.partnerId,
       lines: {
         create: quote.lines.map((line) => {
           const lot = lotForSku(line.sku);

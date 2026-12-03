@@ -1,0 +1,193 @@
+export const partnerDiscount = 0.1;
+export const processingRate = 0.03;
+export const percentRate = 0.2;
+export const lifetimeRate = 0.25;
+export const creditMultiplier = 2;
+export const cashMinimumCents = 5000;
+export const approvalDays = 14;
+export const cookieDays = 60;
+export const rewardsTeaser = "15+? Our rewards are dropping soon";
+
+const reserved = new Set(["LAB10", "2027"]);
+
+function roundMoney(amount: number) {
+  return Math.round(amount * 100) / 100;
+}
+
+export function normalizeCode(raw: string) {
+  return raw.trim().toUpperCase();
+}
+
+export function codeProblem(raw: string, taken = false) {
+  const code = normalizeCode(raw);
+  if (!/^[A-Z0-9]{4,16}$/.test(code)) return "Use 4 to 16 letters or numbers.";
+  if (reserved.has(code) || taken) return "That code is already in use.";
+  return "";
+}
+
+/** One code applies. A higher discount wins. Discounts are not added together. */
+export function bestDiscount(subtotal: number, offers: { code: string; rate: number }[]) {
+  let best = { code: "", rate: 0, discount: 0 };
+  for (const offer of offers) {
+    const discount = roundMoney(subtotal * offer.rate);
+    if (discount > best.discount) best = { code: normalizeCode(offer.code), rate: offer.rate, discount };
+  }
+  return best;
+}
+
+export function attributePartner(enteredCode: string, cookieCode: string, partnerCodes: Iterable<string>) {
+  const known = new Set([...partnerCodes].map((code) => normalizeCode(code)));
+  const entered = normalizeCode(enteredCode);
+  const cookie = normalizeCode(cookieCode);
+  if (entered && known.has(entered)) return entered;
+  if (cookie && known.has(cookie)) return cookie;
+  return "";
+}
+
+export type SelfReferralInput = {
+  partnerUserId: string;
+  partnerEmail: string;
+  buyerUserId?: string | null;
+  buyerEmail: string;
+  buyerOwnsCode?: boolean;
+};
+
+export function isSelfReferral(input: SelfReferralInput) {
+  if (input.buyerOwnsCode) return true;
+  if (input.buyerUserId && input.buyerUserId === input.partnerUserId) return true;
+  const partnerEmail = input.partnerEmail.trim().toLowerCase();
+  const buyerEmail = input.buyerEmail.trim().toLowerCase();
+  return Boolean(partnerEmail && buyerEmail && partnerEmail === buyerEmail);
+}
+
+export function orderProfitCents(input: { discountedSubtotalCents: number; productCostCents: number | null; shippingCostCents: number | null }) {
+  if (input.productCostCents == null) return { pending: true as const, reason: "missing_cost" as const, profitCents: 0 };
+  if (input.shippingCostCents == null) return { pending: true as const, reason: "missing_shipping_cost" as const, profitCents: 0 };
+  const processing = Math.round(input.discountedSubtotalCents * processingRate);
+  const raw = input.discountedSubtotalCents - input.productCostCents - input.shippingCostCents - processing;
+  return { pending: false as const, reason: "" as const, profitCents: Math.max(0, raw) };
+}
+
+export function percentForCustomers(qualifiedCustomers: number, overrideBps?: number | null) {
+  if (overrideBps != null) return overrideBps / 10000;
+  return qualifiedCustomers >= 15 ? lifetimeRate : percentRate;
+}
+
+export type CommissionDraft = {
+  kind: "profit" | "percent";
+  rate: number;
+  amountCents: number;
+  creditCents: number;
+  status: "pending_review" | "accruing";
+  note: string;
+};
+
+export function commissionForOrder(input: {
+  orderIndex: number;
+  qualifiedCustomers: number;
+  discountedSubtotalCents: number;
+  productCostCents: number | null;
+  shippingCostCents: number | null;
+  overrideBps?: number | null;
+  asCredit?: boolean;
+}): CommissionDraft {
+  const scale = input.asCredit ? creditMultiplier : 1;
+  if (input.orderIndex <= 3) {
+    const profit = orderProfitCents(input);
+    if (profit.pending) {
+      return { kind: "profit", rate: 0, amountCents: 0, creditCents: 0, status: "pending_review", note: profit.reason };
+    }
+    return {
+      kind: "profit",
+      rate: 0,
+      amountCents: profit.profitCents,
+      creditCents: profit.profitCents * scale,
+      status: "accruing",
+      note: "",
+    };
+  }
+  const rate = percentForCustomers(input.qualifiedCustomers, input.overrideBps);
+  const amount = Math.round(input.discountedSubtotalCents * rate);
+  if (input.productCostCents == null) {
+    return { kind: "percent", rate, amountCents: amount, creditCents: amount * scale, status: "pending_review", note: "missing_cost" };
+  }
+  return { kind: "percent", rate, amountCents: amount, creditCents: amount * scale, status: "accruing", note: "" };
+}
+
+export function approvalStatus(input: { status: string; shippedAt: Date | null; now: Date }) {
+  if (input.status === "reversed" || input.status === "paid" || input.status === "pending_review" || input.status === "approved") return input.status;
+  if (!input.shippedAt) return "accruing";
+  const due = input.shippedAt.getTime() + approvalDays * 24 * 60 * 60 * 1000;
+  return input.now.getTime() >= due ? "approved" : "accruing";
+}
+
+export function reverseFor(reason: "refund" | "self_referral") {
+  return { status: "reversed" as const, note: reason };
+}
+
+export function ladderProgress(customers: number) {
+  const next = customers < 5 ? { at: 5, label: "Free vial, fulfilled by admin" } : customers < 9 ? { at: 9, label: "$100 ResearchPX store credit" } : customers < 15 ? { at: 15, label: "25% for life" } : null;
+  return {
+    customers,
+    rate: percentForCustomers(customers),
+    vial: customers >= 5,
+    credit100: customers >= 9,
+    lifetime: customers >= 15,
+    teaser: rewardsTeaser,
+    next,
+    progress: next ? Math.min(1, customers / next.at) : 1,
+  };
+}
+
+export function captionsFor(code: string) {
+  const token = normalizeCode(code);
+  return [
+    `ResearchPX lists reference-grade compounds with the COA posted for the lot. Partner code ${token} takes 10% off the product subtotal. Research use only.`,
+    `The catalog includes PX 3-RT, GHK-Cu, and PX H20, each with its size and lot document. Code ${token}. I am a ResearchPX partner.`,
+    `I point labs to ResearchPX because the certificate names the compound and the lot. Code ${token} is 10% off products. Research use only. 21+.`,
+    `Restocking reference compounds is easier when the COA is already posted. My partner code is ${token}.`,
+    `No medical claims from me. These are research materials, not for human or veterinary use. If your lab orders, ${token} is my code.`,
+  ];
+}
+
+export function paidProductCents(input: { merchandiseCents: number; promoCents: number; paymentDiscountCents: number }) {
+  return Math.max(0, input.merchandiseCents - input.promoCents - input.paymentDiscountCents);
+}
+
+export type LedgerRow = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  kind: string;
+  amountCents: number;
+  creditCents: number;
+  note: string;
+  createdAt: string;
+};
+
+export type PartnerView = {
+  preview: boolean;
+  name: string;
+  code: string;
+  active: boolean;
+  suspended: boolean;
+  payableCents: number;
+  accruingCents: number;
+  paidCents: number;
+  customers: number;
+  clicks: number;
+  conversions: number;
+  range: "7" | "30" | "90" | "all";
+  ledger: LedgerRow[];
+  payoutMethod: string;
+  payoutDetail: string;
+  termsAccepted: boolean;
+  captions: string[];
+  link: string;
+  vialReward: string;
+  creditReward: string;
+};
+
+export function cleanHandle(raw: string) {
+  return raw.trim().replace(/^@/, "").replace(/[^\w.]/g, "").slice(0, 30);
+}

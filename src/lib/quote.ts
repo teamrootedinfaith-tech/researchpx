@@ -19,6 +19,7 @@ export function quoteCart(input: {
   promoCode: string;
   paymentMethod: PaymentChoice;
   membershipTier?: MembershipTier;
+  extraRates?: Record<string, number>;
 }) {
   const priced = [];
   for (const line of input.lines) {
@@ -76,7 +77,7 @@ export function quoteCart(input: {
   const subscribeSavings = winner === "subscribe" ? subscribeAmount : 0;
   const membershipSavings = winner === "membership" ? membershipAmount : 0;
   const charged = roundMoney(priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0));
-  const promoResult = applyPromo(charged, input.promoCode);
+  const promoResult = applyPromo(charged, input.promoCode, input.extraRates);
   if (!promoResult.ok) return { ok: false as const, error: promoResult.error };
   const promo = promoResult.discount;
   const afterPromo = roundMoney(charged - promo);
