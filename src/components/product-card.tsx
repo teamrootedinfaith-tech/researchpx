@@ -1,92 +1,50 @@
-"use client";
-
 import { BottleImage } from "@/components/bottle-image";
-import { useCart } from "@/components/cart-provider";
-import { money, moneyExact, vialCount } from "@/lib/catalog";
-import { sellableOptions } from "@/lib/packs";
+import { moneyExact, vialCount } from "@/lib/catalog";
 import type { Product } from "@/data/catalog";
 import Link from "next/link";
-import { useState } from "react";
 
 export function ProductCard({
   product,
   sku: preferredSku,
   priority = false,
-  compact = false,
   heading = "h2",
 }: {
   product: Product;
   sku?: string;
   priority?: boolean;
-  compact?: boolean;
   heading?: "h2" | "h3";
 }) {
-  const { requestAdd } = useCart();
-  const choices = sellableOptions(product);
-  const single = choices.find((item) => vialCount(item.pack) === 1 && item.price != null) ?? choices[0];
-  const pinned = choices.find((item) => item.sku === preferredSku);
-  const [sku, setSku] = useState((pinned ?? single).sku);
-  const option = choices.find((item) => item.sku === sku) ?? single;
+  const singles = product.options.filter((option) => vialCount(option.pack) === 1);
+  const sized = singles.length > 0 ? singles : product.options;
+  const priced = sized.filter((option) => option.price != null);
+  const lowest = priced.reduce<(typeof priced)[number] | undefined>((best, option) => {
+    if (!best || (option.price ?? 0) < (best.price ?? 0)) return option;
+    return best;
+  }, undefined);
+  const shown = sized.find((option) => option.sku === preferredSku) ?? lowest ?? sized[0];
+  const severalSizes = new Set(sized.map((option) => option.size)).size > 1;
   const Title = heading;
+  const price = lowest?.price ?? shown?.price ?? null;
+  const priceLabel = price == null ? "Price to be confirmed" : severalSizes ? `From ${moneyExact(price)}` : moneyExact(price);
 
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)]">
-      <Link
-        href={`/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}`}
-        className="relative block aspect-square bg-[#f4f7f5]"
-      >
+    <Link
+      href={`/products/${product.slug}/`}
+      className="group flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)] outline-none transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgb(20_52_47/0.12)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
+    >
+      <span className="relative block aspect-square bg-[#f4f7f5]">
         <BottleImage
-          src={option.image}
-          alt={`ResearchPX ${product.name}, ${option.size}`}
-          sizes="(max-width: 640px) 46vw, 320px"
+          src={shown.image}
+          alt={`ResearchPX ${product.name}, ${shown.size}`}
+          sizes="(max-width: 768px) 46vw, 280px"
           priority={priority}
-          className="absolute inset-0 h-full w-full object-contain object-center p-4"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
-      </Link>
-      <div className="flex flex-1 flex-col px-4 pt-4 pb-4">
-        <Title className="text-base leading-tight font-bold tracking-[-0.03em] break-words md:text-lg">
-          <Link href={preferredSku ? `/products/${product.slug}/?sku=${encodeURIComponent(option.sku)}` : `/products/${product.slug}/`} className="hover:underline">
-            {product.name}
-          </Link>
-        </Title>
-        {compact || choices.length === 1 ? (
-          <p className="mt-1 text-sm text-[#4d6558]">{compact ? single.size : option.size}</p>
-        ) : (
-          <label className="mt-2">
-            <span className="sr-only">{product.name} size</span>
-            <select
-              aria-label={`${product.name} size`}
-              value={option.sku}
-              onChange={(event) => setSku(event.target.value)}
-              className="h-11 w-full rounded-full border border-[#d5e0da] bg-white px-3 text-base"
-            >
-              {choices.map((item) => (
-                <option key={item.sku} value={item.sku}>
-                  {item.size} · {item.pack}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          {option.price == null ? (
-            <p className="text-sm font-medium">Price to be confirmed</p>
-          ) : (
-            <p className="text-xl leading-none font-bold tabular-nums">
-              {Number.isInteger(option.price) ? money(option.price) : moneyExact(option.price)}
-            </p>
-          )}
-          {option.price == null ? (
-            <Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} className="inline-flex size-11 items-center justify-center rounded-full bg-[#184a3c] text-lg font-bold text-white" aria-label={`Ask about ${product.name}`}>
-              ?
-            </Link>
-          ) : (
-            <button type="button" className="inline-flex size-11 items-center justify-center rounded-full bg-[#184a3c] text-2xl leading-none font-bold text-white" aria-label={`Add ${product.name} to cart`} onClick={() => requestAdd(compact ? single.sku : option.sku, 1)}>
-              +
-            </button>
-          )}
-        </div>
-      </div>
-    </article>
+      </span>
+      <span className="flex flex-col gap-1 px-3 py-3 max-md:items-center max-md:text-center md:px-4">
+        <Title className="text-base leading-tight font-semibold break-words">{product.name}</Title>
+        <p className="text-base leading-tight tabular-nums">{priceLabel}</p>
+      </span>
+    </Link>
   );
 }
