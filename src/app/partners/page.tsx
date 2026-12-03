@@ -36,16 +36,21 @@ const ladder = [
 export default function PartnersPage() {
   return (
     <div className="overflow-x-clip bg-white text-base text-[#14342f]">
-      <section id="partner-hero" className="relative flex min-h-[calc(60dvh+11.5rem)] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 pt-6 pb-40 md:min-h-[60dvh] md:py-6 lg:min-h-[60dvh] lg:py-6">
+      <section id="partner-hero" className="relative flex min-h-[calc(60dvh+1.5rem+186px)] flex-col justify-center overflow-hidden bg-[linear-gradient(180deg,#e6ebe6_0%,#f6f7f5_100%)] px-6 pt-6 pb-[186px] md:min-h-[60dvh] md:py-6 lg:min-h-[60dvh] lg:py-6">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
-          <div className="partner-vial absolute bottom-5 left-4 h-[100px] w-[41px] md:hidden">
-            <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
-          </div>
-          <div className="partner-vial partner-vial-late absolute bottom-9 left-[40%] h-[110px] w-[45px] md:hidden">
-            <Image src="/images/partners/vial-px1.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
-          </div>
-          <div className="partner-vial partner-vial-later absolute right-4 bottom-4 h-[88px] w-[36px] md:hidden">
-            <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
+          <div className="partner-fan absolute inset-x-0 bottom-8 md:hidden">
+            <div className="partner-fan-shadow" />
+            <div className="relative mx-auto h-[130px] w-[117px]">
+              <div className="partner-fan-bottle absolute bottom-0 left-0 z-0 h-[105px] w-[43px] origin-bottom -rotate-[8deg]">
+                <Image src="/images/partners/vial-px1.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
+              </div>
+              <div className="partner-fan-bottle absolute right-0 bottom-0 z-0 h-[105px] w-[43px] origin-bottom rotate-[8deg]">
+                <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
+              </div>
+              <div className="partner-fan-bottle absolute bottom-0 left-1/2 z-10 h-[130px] w-[53px] -translate-x-1/2">
+                <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
+              </div>
+            </div>
           </div>
           <div className="partner-vial absolute top-[46%] right-6 hidden h-[120px] w-[49px] md:block lg:hidden">
             <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
