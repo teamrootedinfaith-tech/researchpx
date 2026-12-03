@@ -13,12 +13,15 @@ export function FeaturedGrid() {
     .filter((item) => item !== undefined);
 
   return (
-    <div className="grid min-w-0 grid-cols-2 gap-3 md:flex md:snap-x md:snap-mandatory md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
-      {products.map((item, index) => (
-        <div key={item.product.slug} className="home-lift min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
-          <ProductCard product={item.product} sku={item.sku} priority={index === 0} heading="h3" />
-        </div>
-      ))}
+    <div className="grid min-w-0 grid-cols-2 gap-3 max-md:[&_select]:px-2 max-md:[&_select]:text-sm md:flex md:snap-x md:snap-mandatory md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
+      {products.map((item, index) => {
+        const featured = index === products.length - 1;
+        return (
+          <div key={item.product.slug} className={`home-lift min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none ${featured ? "col-span-2 lg:col-span-1" : ""}`}>
+            <ProductCard product={item.product} sku={item.sku} priority={index === 0 || featured} heading="h3" />
+          </div>
+        );
+      })}
     </div>
   );
 }

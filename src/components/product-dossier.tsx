@@ -218,8 +218,8 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                   <dt className="text-[#526559]">Form</dt>
                   <dd className="mt-1 font-medium">
                     {product.group === "Supplies"
-                      ? "Liquid diluent. The supplier lists 3 mL and 10 mL. No certificate was posted for this item."
-                      : "Lyophilized powder. The supplier states that its research compounds are delivered in that form."}
+                      ? "Liquid diluent in 3 mL and 10 mL. No certificate was posted for this item."
+                      : "Lyophilized powder."}
                   </dd>
                 </div>
                 <div className="border-t py-3">
@@ -227,13 +227,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                   <dd className="mt-1 font-medium">
                     {product.group === "Supplies"
                       ? "No storage temperature is published for the diluent."
-                      : "No numeric temperature is published. The supplier FAQ says most lyophilized compounds should be kept cool, dry, and away from direct light. Its shipping policy says lyophilized peptides remain stable at ambient temperatures throughout normal transport."}
-                  </dd>
-                </div>
-                <div className="border-t py-3">
-                  <dt className="text-[#526559]">Reconstitution</dt>
-                  <dd className="mt-1 font-medium">
-                    Not published. The supplier listings and these certificates do not give a solvent or a volume. PX H20 is a separate catalog item, not a mixing instruction.
+                      : "No numeric temperature is published. Kept cool, dry, and away from direct light."}
                   </dd>
                 </div>
                 <div className="border-t py-3">
