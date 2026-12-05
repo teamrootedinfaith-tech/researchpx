@@ -169,7 +169,14 @@ function Milestone({ level, figure, detail, icon, featured = false }: { level: s
       <div className={`min-w-0 flex-1 rounded-3xl border p-5 transition md:w-full md:flex-none ${featured ? "border-[#d7efe4] bg-[#1c2823] shadow-[0_0_0_1px_rgb(215_239_228/0.4),0_0_32px_rgb(125_190_160/0.28)]" : "border-white/10 bg-[#181c1a] hover:border-white/30"}`}>
         <LevelIcon name={icon} />
         {featured ? <p className="mt-4 text-xs font-semibold tracking-[0.16em] text-[#d7efe4] uppercase">Top tier</p> : null}
-        <p className={`font-bold tracking-tight text-balance ${featured ? "mt-2 text-[1.85rem] leading-[0.95] md:text-4xl" : "mt-4 text-3xl leading-none"}`}>{figure}</p>
+        {featured ? (
+          <p className="mt-2 font-bold tracking-tight">
+            <span className="block text-4xl leading-none">{figure.split(" ")[0]}</span>
+            <span className="mt-1 block text-lg leading-tight">{figure.split(" ").slice(1).join(" ")}</span>
+          </p>
+        ) : (
+          <p className="mt-4 text-3xl leading-none font-bold tracking-tight text-balance">{figure}</p>
+        )}
         <p className={`mt-3 text-sm font-semibold ${featured ? "text-[#d7efe4]" : "text-[#d5ddd8]"}`}>{detail}</p>
       </div>
     </li>
