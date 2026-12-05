@@ -190,29 +190,40 @@ export type PartnerView = {
 
 /**
  * Dollar estimate for the percent orders only.
- * Assumes one new buyer email per paid order, in order.
+ * Buyers are counted in order. Each buyer places ordersPerBuyer orders,
+ * or one order each when only paidOrders is passed.
  * The first three orders pay profit instead, and that profit is omitted
  * because it depends on recorded product and shipping costs.
+ * Once 15 buyers are counted, later percent orders use the 25% rate.
  */
-export function estimatePartnerEarnings(input: { paidOrders: number; averageDiscountedSubtotalCents: number }) {
-  const orders = Math.max(0, Math.floor(input.paidOrders));
+export function estimatePartnerEarnings(input: { paidOrders?: number; buyers?: number; ordersPerBuyer?: number; averageDiscountedSubtotalCents: number }) {
+  const perBuyer = Math.max(1, Math.floor(input.ordersPerBuyer ?? 1));
+  const buyers = Math.max(0, Math.floor(input.buyers ?? input.paidOrders ?? 0));
   const subtotal = Math.max(0, Math.round(input.averageDiscountedSubtotalCents));
   let customers = 0;
+  let orderIndex = 0;
   let percentCents = 0;
   let ordersAt20 = 0;
   let ordersAt25 = 0;
-  for (let index = 1; index <= orders; index += 1) {
+  let profitOrders = 0;
+  for (let buyer = 1; buyer <= buyers; buyer += 1) {
     customers += 1;
-    if (index <= 3) continue;
-    const rate = percentForCustomers(customers);
-    percentCents += Math.round(subtotal * rate);
-    if (rate >= lifetimeRate) ordersAt25 += 1;
-    else ordersAt20 += 1;
+    for (let order = 1; order <= perBuyer; order += 1) {
+      orderIndex += 1;
+      if (orderIndex <= 3) {
+        profitOrders += 1;
+        continue;
+      }
+      const rate = percentForCustomers(customers);
+      percentCents += Math.round(subtotal * rate);
+      if (rate >= lifetimeRate) ordersAt25 += 1;
+      else ordersAt20 += 1;
+    }
   }
   return {
-    paidOrders: orders,
+    paidOrders: orderIndex,
     distinctCustomers: customers,
-    profitOrders: Math.min(3, orders),
+    profitOrders,
     ordersAt20,
     ordersAt25,
     percentCents,

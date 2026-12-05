@@ -296,11 +296,41 @@
   filter: blur(2px);
 }
 
+@keyframes partner-level-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes partner-level-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.partner-level-fill-y {
+  transform-origin: top;
+  animation: partner-level-y 0.55s ease-out both;
+}
+
+.partner-level-fill-x {
+  transform-origin: left;
+  animation: partner-level-x 1.1s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .partner-vial,
   .partner-vial-late,
   .partner-vial-later,
-  .partner-fan {
+  .partner-fan,
+  .partner-level-fill-y,
+  .partner-level-fill-x {
     animation: none;
   }
 }

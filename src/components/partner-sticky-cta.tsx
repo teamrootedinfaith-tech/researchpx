@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const label = "Become a ResearchPX partner";
+const label = "Claim your partner code";
 
 export function PartnerStickyCta() {
   const [show, setShow] = useState(false);
@@ -11,28 +11,24 @@ export function PartnerStickyCta() {
   useEffect(() => {
     const hero = document.getElementById("partner-hero");
     const finalCta = document.getElementById("partner-final");
-    const signup = document.getElementById("partner-signup");
-    if (!hero) return;
-    let heroOn = true;
-    let finalOn = false;
-    let signupOn = false;
-    const update = () => setShow(!heroOn && !finalOn && !signupOn);
-    const watch = (node: Element | null, set: (value: boolean) => void) => {
-      if (!node) return undefined;
-      const observer = new IntersectionObserver(([entry]) => {
-        set(entry.isIntersecting);
-        update();
-      }, { threshold: 0.25 });
-      observer.observe(node);
-      return observer;
+    if (!hero || !finalCta) return;
+    const update = () => {
+      const heroBottom = hero.getBoundingClientRect().bottom;
+      const finalTop = finalCta.getBoundingClientRect().top;
+      setShow(heroBottom < 72 && finalTop > window.innerHeight * 0.78);
     };
-    const observers = [watch(hero, (value) => { heroOn = value; }), watch(finalCta, (value) => { finalOn = value; }), watch(signup, (value) => { signupOn = value; })];
-    return () => observers.forEach((observer) => observer?.disconnect());
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   if (!show) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101412]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#101412]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
       <Link href="/partners/apply/" className="flex h-[52px] w-full items-center justify-center rounded-full bg-[#f4f6f4] text-base font-bold text-[#101412]">
         {label}
       </Link>

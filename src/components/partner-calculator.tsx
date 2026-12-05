@@ -6,9 +6,15 @@ import { discountedProductSubtotal, estimatePartnerEarnings, medianPrice } from 
 import { useMemo, useState } from "react";
 
 const presets = [
-  { id: "friends", label: "A few friends", orders: 4 },
-  { id: "community", label: "A small community", orders: 10 },
-  { id: "audience", label: "An active audience", orders: 20 },
+  { id: "friends", label: "A few friends", buyers: 4, orders: 1 },
+  { id: "community", label: "A small community", buyers: 8, orders: 2 },
+  { id: "audience", label: "An active audience", buyers: 20, orders: 1 },
+] as const;
+
+const rewards = [
+  { id: "vial", at: 5, label: "Free vial" },
+  { id: "credit", at: 9, label: "$100 credit" },
+  { id: "lifetime", at: 15, label: "25% tier" },
 ] as const;
 
 export function PartnerCalculator() {
@@ -17,11 +23,13 @@ export function PartnerCalculator() {
       product.options.filter((option) => vialCount(option.pack) === 1 && option.price != null).map((option) => option.price as number),
     );
     const median = medianPrice(prices);
-    return { median, discounted: discountedProductSubtotal(median), count: prices.length };
+    return { discounted: discountedProductSubtotal(median) };
   }, []);
-  const [orders, setOrders] = useState(10);
+  const [buyers, setBuyers] = useState(8);
+  const [ordersEach, setOrdersEach] = useState(2);
   const estimate = estimatePartnerEarnings({
-    paidOrders: orders,
+    buyers,
+    ordersPerBuyer: ordersEach,
     averageDiscountedSubtotalCents: Math.round(basis.discounted * 100),
   });
 
@@ -36,27 +44,44 @@ export function PartnerCalculator() {
       `}</style>
       <p className="text-sm font-semibold tracking-[0.14em] text-[#d5ddd8] uppercase">Estimate</p>
       <h2 className="mt-2 text-3xl font-bold tracking-tight text-balance md:text-4xl">What if you were getting paid on the orders you are already influencing?</h2>
-      <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#d5ddd8]">This number is only the percent commission after the first 3 orders. It is an estimate, not a quote and not a promise.</p>
       <p className="mt-6 text-5xl font-bold tracking-tight tabular-nums">{moneyExact(estimate.percentCents / 100)}</p>
-      <p className="mt-2 text-sm text-[#d5ddd8]">{estimate.ordersAt20} orders at 20% · {estimate.ordersAt25} orders at 25%</p>
+      <p className="mt-2 text-base text-[#d5ddd8]">{estimate.ordersAt20} orders at 20% · {estimate.ordersAt25} orders at 25%</p>
+      <p className="mt-3 text-lg font-semibold">+ the profit on your first 3 orders</p>
+      <div className="mt-5 flex flex-wrap gap-2" aria-label="Rewards unlocked">
+        {rewards.map((reward) => {
+          const on = buyers >= reward.at;
+          return (
+            <span key={reward.id} className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-bold transition ${on ? "border-[#f4f6f4] bg-[#f4f6f4] text-[#101412]" : "border-white/25 text-[#d5ddd8]"}`}>
+              {on ? "Unlocked · " : ""}{reward.label}
+            </span>
+          );
+        })}
+      </div>
       <div className="mt-6 grid gap-2 sm:grid-cols-3">
-        {presets.map((preset) => (
-          <button key={preset.id} type="button" aria-pressed={orders === preset.orders} className={`h-12 rounded-full text-sm font-bold ${orders === preset.orders ? "bg-[#f4f6f4] text-[#101412]" : "bg-white/10 text-[#f4f6f4]"}`} onClick={() => setOrders(preset.orders)}>
-            {preset.label}
-          </button>
-        ))}
+        {presets.map((preset) => {
+          const on = buyers === preset.buyers && ordersEach === preset.orders;
+          return (
+            <button key={preset.id} type="button" aria-pressed={on} className={`h-12 rounded-full text-sm font-bold transition ${on ? "bg-[#f4f6f4] text-[#101412]" : "bg-white/10 text-[#f4f6f4] hover:bg-white/20"}`} onClick={() => { setBuyers(preset.buyers); setOrdersEach(preset.orders); }}>
+              {preset.label}
+            </button>
+          );
+        })}
       </div>
-      <label className="mt-6 grid gap-1 text-base font-semibold">
-        <span className="flex items-baseline justify-between gap-3">
-          <span>Referred paid orders</span>
-          <span className="tabular-nums">{orders}</span>
-        </span>
-        <input className="partner-slider w-full" type="range" min={1} max={40} value={orders} onChange={(event) => setOrders(Number(event.target.value))} />
-      </label>
-      <div className="mt-5 grid gap-3 text-sm leading-relaxed text-[#d5ddd8]">
-        <p>Assumptions, stated: one new buyer email per order, in that order. Each order’s product subtotal is the median listed 1-vial catalog price after the 10% partner discount: {moneyExact(basis.median)} becomes {moneyExact(basis.discounted)}. That median is taken from {basis.count} listed single-vial prices. Shipping is not part of this percent.</p>
-        <p>The first {estimate.profitOrders} orders are not in the dollar figure. Those pay the profit: discounted product subtotal, minus product cost, minus shipping cost, minus 3% processing, and never below $0. Until those costs are recorded for the order, that profit stays in review.</p>
-      </div>
+      <Slider label="Referred buyers" value={buyers} min={1} max={30} onChange={setBuyers} />
+      <Slider label="Orders per buyer" value={ordersEach} min={1} max={4} onChange={setOrdersEach} />
+      <p className="mt-5 text-sm leading-relaxed text-[#d5ddd8]">Based on an average order of {moneyExact(basis.discounted)} after the 10% discount. Estimates only.</p>
     </form>
+  );
+}
+
+function Slider({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
+  return (
+    <label className="mt-5 grid gap-1 text-base font-semibold">
+      <span className="flex items-baseline justify-between gap-3">
+        <span>{label}</span>
+        <span className="tabular-nums">{value}</span>
+      </span>
+      <input className="partner-slider w-full" type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+    </label>
   );
 }
