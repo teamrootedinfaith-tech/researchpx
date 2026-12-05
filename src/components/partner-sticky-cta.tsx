@@ -14,8 +14,12 @@ export function PartnerStickyCta() {
     if (!hero || !finalCta) return;
     const update = () => {
       const heroBottom = hero.getBoundingClientRect().bottom;
-      const finalTop = finalCta.getBoundingClientRect().top;
-      setShow(heroBottom < 72 && finalTop > window.innerHeight * 0.78);
+      const button = finalCta.querySelector("a") ?? finalCta;
+      const box = button.getBoundingClientRect();
+      const barTop = window.innerHeight - 120;
+      const overlapsBar = box.bottom > barTop && box.top < window.innerHeight;
+      const passed = box.bottom < 64;
+      setShow(heroBottom < 72 && !overlapsBar && !passed);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
