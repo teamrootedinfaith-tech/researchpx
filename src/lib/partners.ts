@@ -188,6 +188,51 @@ export type PartnerView = {
   creditReward: string;
 };
 
+/**
+ * Dollar estimate for the percent orders only.
+ * Assumes one new buyer email per paid order, in order.
+ * The first three orders pay profit instead, and that profit is omitted
+ * because it depends on recorded product and shipping costs.
+ */
+export function estimatePartnerEarnings(input: { paidOrders: number; averageDiscountedSubtotalCents: number }) {
+  const orders = Math.max(0, Math.floor(input.paidOrders));
+  const subtotal = Math.max(0, Math.round(input.averageDiscountedSubtotalCents));
+  let customers = 0;
+  let percentCents = 0;
+  let ordersAt20 = 0;
+  let ordersAt25 = 0;
+  for (let index = 1; index <= orders; index += 1) {
+    customers += 1;
+    if (index <= 3) continue;
+    const rate = percentForCustomers(customers);
+    percentCents += Math.round(subtotal * rate);
+    if (rate >= lifetimeRate) ordersAt25 += 1;
+    else ordersAt20 += 1;
+  }
+  return {
+    paidOrders: orders,
+    distinctCustomers: customers,
+    profitOrders: Math.min(3, orders),
+    ordersAt20,
+    ordersAt25,
+    percentCents,
+    averageDiscountedSubtotalCents: subtotal,
+  };
+}
+
+export function medianPrice(prices: number[]) {
+  const sorted = prices.filter((price) => Number.isFinite(price) && price > 0).sort((left, right) => left - right);
+  if (!sorted.length) return 0;
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2) return sorted[mid];
+  return roundMoney((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+export function discountedProductSubtotal(listPrice: number) {
+  const discount = roundMoney(listPrice * partnerDiscount);
+  return roundMoney(Math.max(0, listPrice - discount));
+}
+
 export function cleanHandle(raw: string) {
   return raw.trim().replace(/^@/, "").replace(/[^\w.]/g, "").slice(0, 30);
 }

@@ -7,7 +7,10 @@ import {
   attributePartner,
   bestDiscount,
   commissionForOrder,
+  discountedProductSubtotal,
+  estimatePartnerEarnings,
   isSelfReferral,
+  medianPrice,
   normalizeCode,
   orderProfitCents,
   reverseFor,
@@ -161,6 +164,26 @@ test("a partner code matches after trim and any letter case", () => {
   assert.equal(attributePartner("2027", "other1", ["OTHER1"]), "OTHER1");
   assert.equal(codeProblem("2027"), "That code is already in use.");
   assert.equal(codeProblem("lab10"), "That code is already in use.");
+});
+
+test("the public estimate uses 20 percent then 25 percent and omits the first three", () => {
+  const subtotalCents = 3060;
+  const one = estimatePartnerEarnings({ paidOrders: 4, averageDiscountedSubtotalCents: subtotalCents });
+  assert.equal(one.profitOrders, 3);
+  assert.equal(one.ordersAt20, 1);
+  assert.equal(one.ordersAt25, 0);
+  assert.equal(one.percentCents, 612);
+  const community = estimatePartnerEarnings({ paidOrders: 10, averageDiscountedSubtotalCents: subtotalCents });
+  assert.equal(community.ordersAt20, 7);
+  assert.equal(community.percentCents, 4284);
+  const audience = estimatePartnerEarnings({ paidOrders: 20, averageDiscountedSubtotalCents: subtotalCents });
+  assert.equal(audience.ordersAt20, 11);
+  assert.equal(audience.ordersAt25, 6);
+  assert.equal(audience.percentCents, 11 * 612 + 6 * 765);
+  assert.equal(estimatePartnerEarnings({ paidOrders: 2, averageDiscountedSubtotalCents: subtotalCents }).percentCents, 0);
+  assert.equal(discountedProductSubtotal(34), 30.6);
+  assert.equal(medianPrice([40, 10, 30]), 30);
+  assert.equal(medianPrice([10, 40]), 25);
 });
 
 function roundSum(left: number, right: number) {
