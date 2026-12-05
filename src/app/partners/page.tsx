@@ -53,14 +53,14 @@ export default function PartnersPage() {
             <div className="pointer-events-none absolute top-6 right-[12%] left-[12%] hidden h-px overflow-hidden md:block" aria-hidden="true">
               <div className="partner-level-fill-x h-full w-full bg-gradient-to-r from-white/55 to-white" />
             </div>
-            <ol className="grid gap-5 md:grid-cols-4 md:items-stretch md:gap-4">
+            <ol className="grid gap-5 md:grid-cols-4 md:items-start md:gap-4">
               <Milestone level="1" figure="Keep the profit" detail="First 3 orders" icon="profit" />
               <Milestone level="2" figure="Free vial" detail="5 referrals" icon="vial" />
               <Milestone level="3" figure="$100 credit" detail="9 referrals" icon="credit" />
               <Milestone level="4" figure="25% lifetime commission" detail="15+ referrals" icon="crown" featured />
             </ol>
           </div>
-          <details className="mt-8 rounded-2xl border border-white/10 bg-[#181c1a] px-5 py-2">
+          <details className="relative z-0 mt-12 rounded-2xl border border-white/10 bg-[#181c1a] px-5 py-2">
             <summary className="flex min-h-11 cursor-pointer items-center text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">How the rewards work</summary>
             <ul className="grid gap-2 pb-4 text-sm leading-relaxed text-[#d5ddd8]">
               <li>A referral is a different buyer with a counted paid order. Not yours, and not refunded.</li>
@@ -166,7 +166,7 @@ function Milestone({ level, figure, detail, icon, featured = false }: { level: s
         </span>
       ) : null}
       <span className={`relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full text-base font-bold ${featured ? "bg-[#f4f6f4] text-[#101412] shadow-[0_0_28px_rgb(244_246_244/0.45)]" : "border border-white/25 bg-[#101412] text-[#f4f6f4]"}`}>{level}</span>
-      <div className={`flex min-w-0 flex-1 flex-col rounded-3xl border p-5 transition md:w-full ${featured ? "border-[#d7efe4] bg-[#1c2823] shadow-[0_0_0_1px_rgb(215_239_228/0.4),0_0_48px_rgb(125_190_160/0.32)] md:min-h-full" : "border-white/10 bg-[#181c1a] hover:border-white/30 md:min-h-full"}`}>
+      <div className={`min-w-0 flex-1 rounded-3xl border p-5 transition md:w-full md:flex-none ${featured ? "border-[#d7efe4] bg-[#1c2823] shadow-[0_0_0_1px_rgb(215_239_228/0.4),0_0_32px_rgb(125_190_160/0.28)]" : "border-white/10 bg-[#181c1a] hover:border-white/30"}`}>
         <LevelIcon name={icon} />
         {featured ? <p className="mt-4 text-xs font-semibold tracking-[0.16em] text-[#d7efe4] uppercase">Top tier</p> : null}
         <p className={`font-bold tracking-tight text-balance ${featured ? "mt-2 text-[1.85rem] leading-[0.95] md:text-4xl" : "mt-4 text-3xl leading-none"}`}>{figure}</p>
