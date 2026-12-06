@@ -1,6 +1,7 @@
 import { CtaBand } from "@/components/cta-band";
 import { FeaturedGrid } from "@/components/featured-grid";
 import { HomeTesting } from "@/components/home-testing";
+import { HomeWhy } from "@/components/home-why";
 import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
 import { productImage } from "@/data/catalog";
@@ -90,6 +91,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeWhy />
 
       <HomeTesting />
 
