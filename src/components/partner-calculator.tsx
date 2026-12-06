@@ -34,24 +34,24 @@ export function PartnerCalculator() {
   });
 
   return (
-    <form className="rounded-3xl border border-white/10 bg-[#141816] p-5 text-[#f4f6f4] shadow-[0_24px_60px_rgb(0_0_0/0.28)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
+    <form className="rounded-3xl border border-[#e3ebe6] bg-white p-5 text-[#14342f] shadow-[0_10px_28px_rgb(20_52_47/0.05)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
       <style>{`
         input.partner-slider { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; }
-        input.partner-slider::-webkit-slider-runnable-track { height: 6px; background: #2a3330; border-radius: 999px; }
-        input.partner-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 999px; background: #f4f6f4; }
-        input.partner-slider::-moz-range-track { height: 6px; background: #2a3330; border-radius: 999px; }
-        input.partner-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #f4f6f4; }
+        input.partner-slider::-webkit-slider-runnable-track { height: 6px; background: #d5e0da; border-radius: 999px; }
+        input.partner-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 999px; background: #14342f; }
+        input.partner-slider::-moz-range-track { height: 6px; background: #d5e0da; border-radius: 999px; }
+        input.partner-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px; background: #14342f; }
       `}</style>
-      <p className="text-sm font-semibold tracking-[0.14em] text-[#d5ddd8] uppercase">Estimate</p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-balance md:text-4xl">What if you were getting paid on the orders you are already influencing?</h2>
-      <p className="mt-6 text-5xl font-bold tracking-tight tabular-nums">{moneyExact(estimate.percentCents / 100)}</p>
-      <p className="mt-2 text-base text-[#d5ddd8]">{estimate.ordersAt20} orders at 20% · {estimate.ordersAt25} orders at 25%</p>
-      <p className="mt-3 text-lg font-semibold">+ the profit on your first 3 orders</p>
+      <p className="text-sm font-semibold tracking-[0.14em] text-[#184a3c] uppercase">Estimate</p>
+      <h2 className="mt-2 text-3xl font-bold tracking-tight text-balance text-[#14342f] md:text-4xl">What if you were getting paid on the orders you are already influencing?</h2>
+      <p className="mt-6 text-5xl font-bold tracking-tight text-[#14342f] tabular-nums">{moneyExact(estimate.percentCents / 100)}</p>
+      <p className="mt-2 text-base text-[#3e574c]">{estimate.ordersAt20} orders at 20% · {estimate.ordersAt25} orders at 25%</p>
+      <p className="mt-3 text-lg font-semibold text-[#14342f]">+ the profit on your first 3 orders</p>
       <div className="mt-5 flex flex-wrap gap-2" aria-label="Rewards unlocked">
         {rewards.map((reward) => {
           const on = buyers >= reward.at;
           return (
-            <span key={reward.id} className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-bold transition ${on ? "border-[#f4f6f4] bg-[#f4f6f4] text-[#101412]" : "border-white/25 text-[#d5ddd8]"}`}>
+            <span key={reward.id} className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-bold transition ${on ? "border-[#14342f] bg-[#14342f] text-white" : "border-[#d5e0da] bg-white text-[#14342f]"}`}>
               {on ? "Unlocked · " : ""}{reward.label}
             </span>
           );
@@ -61,7 +61,7 @@ export function PartnerCalculator() {
         {presets.map((preset) => {
           const on = buyers === preset.buyers && ordersEach === preset.orders;
           return (
-            <button key={preset.id} type="button" aria-pressed={on} className={`h-12 rounded-full text-sm font-bold transition ${on ? "bg-[#f4f6f4] text-[#101412]" : "bg-white/10 text-[#f4f6f4] hover:bg-white/20"}`} onClick={() => { setBuyers(preset.buyers); setOrdersEach(preset.orders); }}>
+            <button key={preset.id} type="button" aria-pressed={on} className={`h-12 rounded-full text-sm font-bold transition ${on ? "bg-[#14342f] text-white" : "border border-[#d5e0da] bg-[#f6f7f5] text-[#14342f] hover:bg-[#e7f3ea]"}`} onClick={() => { setBuyers(preset.buyers); setOrdersEach(preset.orders); }}>
               {preset.label}
             </button>
           );
@@ -69,7 +69,7 @@ export function PartnerCalculator() {
       </div>
       <Slider label="Referred buyers" value={buyers} min={1} max={30} onChange={setBuyers} />
       <Slider label="Orders per buyer" value={ordersEach} min={1} max={4} onChange={setOrdersEach} />
-      <p className="mt-5 text-sm leading-relaxed text-[#d5ddd8]">Based on an average order of {moneyExact(basis.discounted)} after the 10% discount. Estimates only.</p>
+      <p className="mt-5 text-sm leading-relaxed text-[#3e574c]">Based on an average order of {moneyExact(basis.discounted)} after the 10% discount. Estimates only.</p>
     </form>
   );
 }
