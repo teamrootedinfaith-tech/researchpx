@@ -1,5 +1,6 @@
 import { CtaBand } from "@/components/cta-band";
 import { FeaturedGrid } from "@/components/featured-grid";
+import { HomeTesting } from "@/components/home-testing";
 import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
 import { productImage } from "@/data/catalog";
@@ -89,6 +90,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeTesting />
 
       <section className="bg-[#f6f7f5] px-6 py-6" aria-labelledby="trust">
         <div className="mx-auto w-full max-w-[1200px]">
