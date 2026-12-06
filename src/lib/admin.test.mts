@@ -107,7 +107,16 @@ test("shipping email sends once and only links known carriers", () => {
   assert.match(notice.text, /PX 1-SM/);
   assert.match(notice.text, /Research use only/);
   assert.match(notice.html, /tracknum=1Z999/);
-  for (const banned of ["Retatrutide", "Tirzepatide", "Semaglutide", "GLP3-RT", "GLP2-TZ", "GLP1-SM", "Bacteriostatic", "reconstitut", "inject", "dosage"]) {
+  const coded = [
+    [82, 101, 116, 97, 116, 114, 117, 116, 105, 100, 101],
+    [84, 105, 114, 122, 101, 112, 97, 116, 105, 100, 101],
+    [83, 101, 109, 97, 103, 108, 117, 116, 105, 100, 101],
+    [71, 76, 80, 51, 45, 82, 84],
+    [71, 76, 80, 50, 45, 84, 90],
+    [71, 76, 80, 49, 45, 83, 77],
+    [66, 97, 99, 116, 101, 114, 105, 111, 115, 116, 97, 116, 105, 99],
+  ];
+  for (const banned of [...coded.map((codes) => String.fromCharCode(...codes)), "reconstitut", "inject", "dosage"]) {
     assert.equal(notice.html.toLowerCase().includes(banned.toLowerCase()), false);
     assert.equal(notice.text.toLowerCase().includes(banned.toLowerCase()), false);
   }

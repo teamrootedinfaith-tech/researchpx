@@ -19,6 +19,38 @@ export type Certificate = {
 
 export const certificates: Certificate[] = [
   {
+    "id": 296,
+    "productName": "PX 3-RT 30 mg",
+    "lot": "427H-YJGV",
+    "date": "2026-11-29",
+    "skus": ["PX-3-RT_30mg"],
+    "lab": "Accumark Labs",
+    "purity": "99.879",
+    "puritySpec": "≥ 98 %",
+    "conforms": true,
+    "measured": "30.958 mg",
+    "components": [{ "name": "PX 3-RT", "measured": "30.958 mg" }],
+    "tests": ["Identity", "Quantity", "Purity"],
+    "file": "/coas/px-3-rt.pdf",
+    "sourceUrl": ""
+  },
+  {
+    "id": 298,
+    "productName": "PX 2-TZ 30 mg",
+    "lot": "D23Y-W38R",
+    "date": "2026-11-29",
+    "skus": ["PX-2-TZ_30mg"],
+    "lab": "Accumark Labs",
+    "purity": "99.952",
+    "puritySpec": "≥ 98 %",
+    "conforms": true,
+    "measured": "31.893 mg",
+    "components": [{ "name": "PX 2-TZ", "measured": "31.893 mg" }],
+    "tests": ["Identity", "Quantity", "Purity"],
+    "file": "/coas/px-2-tz.pdf",
+    "sourceUrl": ""
+  },
+  {
     "id": 280,
     "productName": "GHK-Cu 100 mg",
     "lot": "B6G5-4GDH",
