@@ -20,6 +20,7 @@ import { AuthDivider, GoogleButton } from "@/components/google-button";
 import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
 import { StreetAddressInput } from "@/components/street-address-input";
 import { phoneError } from "@/lib/phone";
+import { useTikTokCheckout } from "@/components/tiktok-pixel";
 import { isResearcherType, researcherTypes } from "@/lib/researcher";
 
 type Account = {
@@ -80,6 +81,7 @@ function readCheckoutDraft(): CheckoutDraft | null {
 
 export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
+  useTikTokCheckout();
   const { promoCode, promoRate } = usePromoCode();
   const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);

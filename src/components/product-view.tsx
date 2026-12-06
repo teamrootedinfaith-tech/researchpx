@@ -13,6 +13,7 @@ import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/cata
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
+import { trackViewContent } from "@/lib/tiktok";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -75,6 +76,10 @@ export function ProductView({ product }: { product: Product }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [option.sku]);
+
+  useEffect(() => {
+    trackViewContent({ slug: product.slug, name: product.name, price: option.price });
+  }, [option.price, option.sku, product.name, product.slug]);
 
   const lotFile = lotReports[0]?.file;
   const popularCount = countTiers.some((item) => vialCount(item.pack) === 2) ? 2 : 3;

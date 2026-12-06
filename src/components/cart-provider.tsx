@@ -2,6 +2,7 @@
 
 import { getOption } from "@/lib/catalog";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
+import { trackAddToCart } from "@/lib/tiktok";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 const BAG_KEY = "researchpx.bag";
@@ -88,6 +89,15 @@ function getCartServerSnapshot() {
   return serverCart;
 }
 
+function getCartHydrated() {
+  ensureCart();
+  return cartHydrated;
+}
+
+function getCartHydratedServer() {
+  return false;
+}
+
 function updateCart(next: CartSnapshot) {
   cartSnapshot = next;
   localStorage.setItem(BAG_KEY, JSON.stringify(next.bag));
@@ -139,6 +149,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const safeQuantity = Math.max(1, Math.min(99, quantity));
       add(sku, safeQuantity);
       setCartOpen(true);
+      const match = getOption(sku);
+      if (match) {
+        trackAddToCart({ slug: match.product.slug, name: match.product.name, quantity: safeQuantity, price: match.option.price });
+      }
     },
     [add],
   );
@@ -152,15 +166,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       : [...current, { sku, quantity: 1, cadence }];
     updateCart({ ...getCartSnapshot(), subs });
     setCartOpen(true);
+    const match = getOption(sku);
+    if (match && match.option.price != null) {
+      trackAddToCart({
+        slug: match.product.slug,
+        name: match.product.name,
+        quantity: 1,
+        price: subscribeUnitPrice(match.option.price),
+      });
+    }
   }, []);
 
   const confirmEligibility = useCallback(() => {
     updateCart({ ...getCartSnapshot(), eligible: true });
     setGateOpen(false);
     if (pending.current) {
-      add(pending.current.sku, pending.current.quantity);
+      const queued = pending.current;
+      add(queued.sku, queued.quantity);
       pending.current = null;
       setCartOpen(true);
+      const match = getOption(queued.sku);
+      if (match) {
+        trackAddToCart({ slug: match.product.slug, name: match.product.name, quantity: queued.quantity, price: match.option.price });
+      }
     }
   }, [add]);
 
@@ -241,4 +269,8 @@ export function useCart() {
   const value = useContext(CartContext);
   if (!value) throw new Error("useCart must be used within CartProvider");
   return value;
+}
+
+export function useCartHydrated() {
+  return useSyncExternalStore(subscribeCart, getCartHydrated, getCartHydratedServer);
 }
