@@ -1,5 +1,6 @@
 import { CtaBand } from "@/components/cta-band";
 import { FeaturedGrid } from "@/components/featured-grid";
+import { HomeClose } from "@/components/home-close";
 import { HomeTesting } from "@/components/home-testing";
 import { HomeWhy } from "@/components/home-why";
 import { SectionHeader } from "@/components/section-header";
@@ -111,6 +112,7 @@ export default function HomePage() {
         </div>
       </section>
       <CtaBand tone="white" title="Ready to pick a vial." sub="The catalog is live and ready to ship." href="/catalog/" label="Shop the catalog" />
+      <HomeClose />
     </div>
   );
 }

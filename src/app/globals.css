@@ -341,6 +341,27 @@
   animation-range: entry 0% cover 25%;
 }
 
+@keyframes home-banner-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.home-banner-vial {
+  animation: home-banner-float 7s ease-in-out infinite;
+}
+
+.home-highlight {
+  background: #b7e0c8;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.28em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .partner-vial,
   .partner-vial-late,
@@ -348,7 +369,8 @@
   .partner-fan,
   .partner-level-fill-y,
   .partner-level-fill-x,
-  .home-testing-in {
+  .home-testing-in,
+  .home-banner-vial {
     animation: none;
   }
 }
