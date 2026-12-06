@@ -62,11 +62,10 @@ export default function HomePage() {
         <div className="pointer-events-none absolute top-[8%] right-[-8%] h-[90%] w-[70%] bg-[radial-gradient(ellipse_at_center,#d8ded5_0%,rgb(216_222_213/0.35)_42%,transparent_70%)]" aria-hidden="true" />
         <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-3 px-6 py-6 md:grid-cols-[minmax(320px,0.9fr)_minmax(440px,1.1fr)] md:px-8 md:py-14">
           <div className="max-md:text-center">
-            <p className="text-[13px] font-medium tracking-[0.14em] text-[#4d6558]">Laboratory research only</p>
-            <h1 className="mt-2 text-[34px] leading-[1.05] font-bold tracking-tight text-balance text-[#14342f] md:text-[4.15rem] md:leading-[0.95]">
-              Research peptides. Ready to ship.
+            <h1 className="text-[34px] leading-[1.05] font-bold tracking-tight text-balance text-[#14342f] md:text-[4.15rem] md:leading-[0.95]">
+              Researched &amp; Verified. Ready to ship.
             </h1>
-            <p className="mt-2 text-base text-[#3e574c] md:mt-5 md:text-[1.15rem]">Independently tested. Packed and waiting to ship.</p>
+            <p className="mt-2 text-base leading-relaxed text-balance text-[#3e574c] md:mt-5 md:text-[1.15rem]">Research-grade compounds with a Certificate of Analysis for every product. 99%+ purity guaranteed through third-party 8x testing in US Labs.</p>
             <div className="mt-5 grid gap-3 md:mt-8 md:max-w-sm">
               <StoreButton href="/catalog/">Shop now</StoreButton>
               <StoreButton href="/documents/" variant="outline">View COAs</StoreButton>
@@ -84,7 +83,7 @@ export default function HomePage() {
 
       <section className="bg-white px-6 py-6" aria-labelledby="best-sellers">
         <div className="mx-auto w-full max-w-[1200px]">
-          <SectionHeader id="best-sellers" title="Start here." sub="A few vials from the catalog." href="/catalog/" linkLabel="See the catalog" />
+          <SectionHeader id="best-sellers" title="Featured Products" sub="Research compounds, third-party 8x tested" href="/catalog/" linkLabel="See the catalog" />
           <div className="mt-5">
             <FeaturedGrid />
           </div>
