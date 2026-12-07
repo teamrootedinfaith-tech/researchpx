@@ -2,6 +2,7 @@
 
 import { moneyExact } from "@/lib/catalog";
 import { h20CartUpsell } from "@/lib/offers";
+import { useStock } from "@/components/stock-provider";
 import { useState } from "react";
 
 export function CartH20Upsell({
@@ -14,6 +15,7 @@ export function CartH20Upsell({
   className?: string;
 }) {
   const offer = h20CartUpsell(skus);
+  const stock = useStock();
   const [sku, setSku] = useState("");
   if (!offer) return null;
   const chosen = offer.options.find((option) => option.sku === sku) ?? offer.options[0];
@@ -47,10 +49,11 @@ export function CartH20Upsell({
       </div>
       <button
         type="button"
-        className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold text-white hover:bg-[#14382f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#184a3c]"
+        className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold text-white hover:bg-[#14382f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#184a3c] disabled:opacity-60"
+        disabled={!stock.ready || stock.outOfStock(chosen.sku)}
         onClick={() => onAdd(chosen.sku)}
       >
-        Add
+        {stock.ready && stock.outOfStock(chosen.sku) ? "Out of stock" : "Add"}
       </button>
     </section>
   );

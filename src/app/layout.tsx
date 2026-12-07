@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { TikTokPixel } from "@/components/tiktok-pixel";
 import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
+import { StockProvider } from "@/components/stock-provider";
 import { CartSheet } from "@/components/cart-sheet";
 import { AgeGate } from "@/components/age-gate";
 import { EligibilityDialog } from "@/components/eligibility-dialog";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        <StockProvider>
         <CartProvider>
           <div className="sticky top-0 z-40 max-md:bg-white/95 max-md:pt-[max(0.5rem,env(safe-area-inset-top))]">
             <div className="hidden bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea] md:block">
@@ -81,6 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <EligibilityDialog />
           <CartSheet />
         </CartProvider>
+        </StockProvider>
         <PartnerRef />
         <Analytics />
         <TikTokPixel />

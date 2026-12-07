@@ -21,6 +21,8 @@ import { OrderConfirmation, type ConfirmationLine } from "@/components/order-con
 import { StreetAddressInput } from "@/components/street-address-input";
 import { phoneError } from "@/lib/phone";
 import { useTikTokCheckout } from "@/components/tiktok-pixel";
+import { useStock } from "@/components/stock-provider";
+import { stockLabel } from "@/lib/stock-label";
 import { isResearcherType, researcherTypes } from "@/lib/researcher";
 
 type Account = {
@@ -82,6 +84,7 @@ function readCheckoutDraft(): CheckoutDraft | null {
 export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const { bag, subscriptions, setQuantity, clear, subtotal } = useCart();
   useTikTokCheckout();
+  const stock = useStock();
   const { promoCode, promoRate } = usePromoCode();
   const [account, setAccount] = useState<Account | null | undefined>(null);
   const [stripeOn, setStripeOn] = useState(false);
@@ -191,6 +194,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
     [lines, membershipTier, paymentMethod, promoCode, promoRate, shippingMethod],
   );
   const freeExpress = quote.ok && quote.freeExpress;
+  const stockProblem = lines.length === 0 ? null : stock.ready ? stock.issue(lines.map((line) => ({ ...line, label: stockLabel(line.sku) }))) : "Checking availability…";
 
   const attested = ruo && terms;
   const needsProfile = Boolean(account && account.profileComplete === false);
@@ -473,12 +477,13 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
             />
           </div>
           {hasSubscription && <p className="mt-3 text-sm text-[#4d6558]">Recurring subscriptions require card payment via Stripe.</p>}
+          {stockProblem && <p className="mt-3 text-sm font-semibold text-[#8a3b32]">{stockProblem}</p>}
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <Button
             id="place-order"
             type="button"
             className="mt-4 hidden h-12 w-full lg:inline-flex"
-            disabled={busy || !quote.ok || !attested}
+            disabled={busy || !quote.ok || !attested || Boolean(stockProblem)}
             onClick={async () => {
               setError("");
               if (!attested) {
@@ -507,6 +512,10 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
                   setError("Choose a researcher type.");
                   return;
                 }
+              }
+              if (stockProblem) {
+                setError(stockProblem);
+                return;
               }
               setBusy(true);
               const response = await fetch("/api/orders/", {
@@ -551,7 +560,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
             <Button
               type="button"
               className="h-12 w-full"
-              disabled={busy || !quote.ok || !attested}
+              disabled={busy || !quote.ok || !attested || Boolean(stockProblem)}
               onClick={() => document.getElementById("place-order")?.click()}
             >
               {busy ? "Placing order…" : quote.ok && addressComplete ? `Place order · ${moneyExact(quote.total)}` : "Place order"}

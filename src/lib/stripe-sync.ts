@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type Stripe from "stripe";
 import { prisma } from "@/lib/db";
+import { decrementPaidStock } from "@/lib/stock-db";
 import { prepareOrderConfirmation } from "@/lib/send-order-confirmation";
 import {
   membershipEffect,
@@ -47,6 +48,8 @@ function writer(tx: Tx): StripeWriter {
     async markPaid(input) {
       const where = orderWhere(input);
       if (!where) return;
+      const orders = await tx.order.findMany({ where, include: { lines: true } });
+      const fresh = orders.filter((order) => order.status !== "paid");
       await tx.order.updateMany({
         where,
         data: {
@@ -55,6 +58,9 @@ function writer(tx: Tx): StripeWriter {
           ...(input.paymentIntentId ? { stripePaymentIntentId: input.paymentIntentId } : {}),
         },
       });
+      for (const order of fresh) {
+        await decrementPaidStock(tx, order.lines);
+      }
     },
     async markFailed(input) {
       const where = orderWhere(input);

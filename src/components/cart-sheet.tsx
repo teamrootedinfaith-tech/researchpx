@@ -1,6 +1,9 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
+import { useStock } from "@/components/stock-provider";
+import { stockLabel } from "@/lib/stock-label";
+import { unitsFor } from "@/lib/stock";
 import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartUpsells } from "@/components/cart-upsells";
@@ -42,7 +45,13 @@ function ShippingGoal({ subtotal, empty }: { subtotal: number; empty: boolean })
 }
 
 export function CartSheet() {
-  const { cartOpen, setCartOpen, bag, subscriptions, count, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription } = useCart();
+  const { cartOpen, setCartOpen, bag, subscriptions, count, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription, stockNotice } = useCart();
+  const stock = useStock();
+  const stockLines = [
+    ...Object.entries(bag).map(([sku, quantity]) => ({ sku, quantity, label: stockLabel(sku) })),
+    ...subscriptions.map((line) => ({ sku: line.sku, quantity: line.quantity, label: stockLabel(line.sku) })),
+  ];
+  const stockProblem = stock.ready ? stock.issue(stockLines) : "Checking availability…";
   const lines = Object.entries(bag);
   const empty = lines.length === 0 && subscriptions.length === 0;
   const upsellSkus = [...lines.map(([sku]) => sku), ...subscriptions.map((line) => line.sku)];
@@ -87,6 +96,7 @@ export function CartSheet() {
                         {option.size} · {option.pack}
                         {packSavings(product, option) ? ` · Save ${moneyExact(packSavings(product, option)! * quantity)}` : ""}
                       </p>
+                      {stock.ready && stock.outOfStock(sku) ? <p className="mt-1 text-sm font-semibold text-[#8a3b32]">Out of stock. Remove it to check out.</p> : null}
                       <div className="mt-2 flex items-center gap-2">
                         <button
                           type="button"
@@ -103,7 +113,7 @@ export function CartSheet() {
                           type="button"
                           className="size-11 rounded-md border disabled:opacity-40"
                           aria-label={`Increase ${product.name} quantity`}
-                          disabled={quantity >= 99}
+                          disabled={quantity >= 99 || (stock.ready && unitsFor(sku, quantity).units >= (stock.counts[unitsFor(sku, quantity).stockSku] ?? 0))}
                           onClick={() => setQuantity(sku, quantity + 1)}
                         >
                           +
@@ -154,7 +164,7 @@ export function CartSheet() {
           {!empty && <PromoTotals subtotal={subtotal} />}
           {!empty && <PromoApply />}
           <p className="mt-1 text-sm text-muted-foreground">{empty ? "Add a vial to start." : "Shipping is chosen at checkout."}</p>
-          {empty ? (
+          {empty || stockProblem ? (
             <Button className="mt-3 h-12 w-full" disabled>
               Checkout
             </Button>
@@ -163,6 +173,8 @@ export function CartSheet() {
               Checkout
             </Button>
           )}
+          {stockProblem && !empty ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockProblem}</p> : null}
+          {stockNotice ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
           <p className="mt-2 text-center text-xs text-muted-foreground">Discreet · COA on posted lots · Tracked</p>
         </div>
       </SheetContent>

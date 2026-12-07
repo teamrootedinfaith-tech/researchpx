@@ -1,8 +1,10 @@
 "use client";
 
 import { ProductCard } from "@/components/product-card";
+import { useCardSoldOut } from "@/components/stock-provider";
 import { catalog } from "@/data/catalog";
 import { bestSellers } from "@/lib/catalog";
+import type { Product } from "@/data/catalog";
 
 export function FeaturedGrid() {
   const products = bestSellers
@@ -18,10 +20,15 @@ export function FeaturedGrid() {
         const featured = index === products.length - 1;
         return (
           <div key={item.product.slug} className={`min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none ${featured ? "col-span-2 lg:col-span-1" : ""}`}>
-            <ProductCard product={item.product} sku={item.sku} priority={index === 0 || featured} heading="h3" sizes={featured ? "(max-width: 768px) 100vw, 320px" : undefined} />
+            <FeaturedCard product={item.product} sku={item.sku} priority={index === 0 || featured} wide={featured} />
           </div>
         );
       })}
     </div>
   );
+}
+
+function FeaturedCard({ product, sku, priority, wide }: { product: Product; sku: string; priority: boolean; wide: boolean }) {
+  const soldOut = useCardSoldOut(product, sku);
+  return <ProductCard product={product} sku={sku} priority={priority} heading="h3" soldOut={soldOut} sizes={wide ? "(max-width: 768px) 100vw, 320px" : undefined} />;
 }

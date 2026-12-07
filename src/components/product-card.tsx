@@ -9,12 +9,14 @@ export function ProductCard({
   priority = false,
   heading = "h2",
   sizes = "(max-width: 768px) 46vw, 280px",
+  soldOut = false,
 }: {
   product: Product;
   sku?: string;
   priority?: boolean;
   heading?: "h2" | "h3";
   sizes?: string;
+  soldOut?: boolean;
 }) {
   const singles = product.options.filter((option) => vialCount(option.pack) === 1);
   const sized = singles.length > 0 ? singles : product.options;
@@ -47,6 +49,7 @@ export function ProductCard({
       <span className="flex flex-col gap-1 px-3 py-3 max-md:items-center max-md:text-center md:px-4">
         <Title className="text-base leading-tight font-semibold break-words">{product.name}</Title>
         <p className="text-base leading-tight tabular-nums">{priceLabel}</p>
+        {soldOut ? <p className="text-sm font-semibold text-[#8a3b32]">Out of stock</p> : null}
       </span>
     </Link>
   );

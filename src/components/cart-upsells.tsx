@@ -2,6 +2,7 @@
 
 import { moneyExact } from "@/lib/catalog";
 import { drawerUpsells, type DrawerUpsell } from "@/lib/offers";
+import { useStock } from "@/components/stock-provider";
 
 export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: string) => void }) {
   const items = drawerUpsells(skus);
@@ -25,6 +26,8 @@ export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: stri
 }
 
 function UpsellCard({ item, onAdd }: { item: DrawerUpsell; onAdd: (sku: string) => void }) {
+  const stock = useStock();
+  const blocked = !stock.ready || stock.outOfStock(item.sku);
   return (
     <li className="w-[8.25rem] shrink-0 snap-start">
       <article className="flex h-full flex-col rounded-xl border border-[#e4ece7] bg-white p-1.5">
@@ -39,10 +42,11 @@ function UpsellCard({ item, onAdd }: { item: DrawerUpsell; onAdd: (sku: string) 
         <button
           type="button"
           className="mt-2 h-8 w-full rounded-md border border-[#184a3c]/25 bg-white text-xs font-semibold text-[#184a3c] hover:bg-[#f3f7f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#184a3c]"
-          aria-label={`Add ${item.name}`}
+          aria-label={blocked && stock.ready ? `${item.name} is out of stock` : `Add ${item.name}`}
+          disabled={blocked}
           onClick={() => onAdd(item.sku)}
         >
-          + Add
+          {blocked && stock.ready ? "Out of stock" : "+ Add"}
         </button>
       </article>
     </li>

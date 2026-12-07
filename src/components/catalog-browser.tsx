@@ -1,9 +1,11 @@
 "use client";
 
 import { ProductCard } from "@/components/product-card";
+import { useCardSoldOut } from "@/components/stock-provider";
 import { catalog, groups } from "@/data/catalog";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { bestSellers, filterCatalog, isListed, sortCatalog, type SortKey } from "@/lib/catalog";
+import type { Product } from "@/data/catalog";
 import { useMemo, useSyncExternalStore } from "react";
 
 const sorts: Array<{ id: SortKey; label: string }> = [
@@ -135,7 +137,7 @@ export function CatalogBrowser() {
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-[14px] lg:grid-cols-3">
           {results.map((product, index) => (
-            <ProductCard
+            <CatalogCard
               key={product.slug}
               product={product}
               sku={sort === "featured" ? bestSellers.find((item) => item.slug === product.slug)?.sku : undefined}
@@ -146,4 +148,9 @@ export function CatalogBrowser() {
       )}
     </div>
   );
+}
+
+function CatalogCard({ product, sku, priority }: { product: Product; sku?: string; priority: boolean }) {
+  const soldOut = useCardSoldOut(product, sku);
+  return <ProductCard product={product} sku={sku} priority={priority} soldOut={soldOut} />;
 }

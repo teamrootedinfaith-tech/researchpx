@@ -3,6 +3,9 @@
 import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
+import { useStock } from "@/components/stock-provider";
+import { stockLabel } from "@/lib/stock-label";
+import { unitsFor } from "@/lib/stock";
 import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
@@ -12,9 +15,15 @@ import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
 import Link from "next/link";
 
 export function CartPage() {
-  const { bag, subscriptions, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription, clear } = useCart();
+  const { bag, subscriptions, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription, clear, stockNotice } = useCart();
+  const stock = useStock();
   const lines = Object.entries(bag);
   const empty = lines.length === 0 && subscriptions.length === 0;
+  const stockLines = [
+    ...lines.map(([sku, quantity]) => ({ sku, quantity, label: stockLabel(sku) })),
+    ...subscriptions.map((line) => ({ sku: line.sku, quantity: line.quantity, label: stockLabel(line.sku) })),
+  ];
+  const stockProblem = empty ? null : stock.ready ? stock.issue(stockLines) : "Checking availability…";
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-6 md:px-10">
@@ -40,12 +49,13 @@ export function CartPage() {
                         ? ` · Save ${moneyExact(packSavings(match.product, match.option)! * quantity)}`
                         : ""}
                     </p>
+                    {stock.ready && stock.outOfStock(sku) ? <p className="mt-1 text-sm font-semibold text-[#8a3b32]">Out of stock. Remove it to check out.</p> : null}
                     <div className="mt-2 flex items-center gap-2">
                       <button type="button" className="size-11 rounded-md border text-lg" aria-label={`Decrease ${match.product.name}`} onClick={() => setQuantity(sku, quantity - 1)}>
                         −
                       </button>
                       <span className="tabular-nums">{quantity}</span>
-                      <button type="button" className="size-11 rounded-md border text-lg" aria-label={`Increase ${match.product.name}`} disabled={quantity >= 99} onClick={() => setQuantity(sku, quantity + 1)}>
+                      <button type="button" className="size-11 rounded-md border text-lg disabled:opacity-40" aria-label={`Increase ${match.product.name}`} disabled={quantity >= 99 || (stock.ready && unitsFor(sku, quantity).units >= (stock.counts[unitsFor(sku, quantity).stockSku] ?? 0))} onClick={() => setQuantity(sku, quantity + 1)}>
                         +
                       </button>
                       <button type="button" className="inline-flex min-h-11 items-center px-2 text-base underline" onClick={() => remove(sku)}>
@@ -107,7 +117,9 @@ export function CartPage() {
             heading="Recommended for you."
           />
           <div className="mt-6 grid gap-3">
-            <StoreButton href="/checkout/">Continue to checkout</StoreButton>
+            {stockProblem ? <StoreButton type="button" disabled>Continue to checkout</StoreButton> : <StoreButton href="/checkout/">Continue to checkout</StoreButton>}
+            {stockProblem ? <p className="text-sm font-semibold text-[#8a3b32]">{stockProblem}</p> : null}
+            {stockNotice ? <p className="text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
             <StoreButton type="button" variant="outline" onClick={clear}>Clear cart</StoreButton>
           </div>
         </>

@@ -3,6 +3,8 @@
 import { getOption } from "@/lib/catalog";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { trackAddToCart } from "@/lib/tiktok";
+import { useStock } from "@/components/stock-provider";
+import { stockLabel } from "@/lib/stock-label";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 const BAG_KEY = "researchpx.bag";
@@ -126,15 +128,50 @@ type CartContextValue = {
   clear: () => void;
   confirmEligibility: () => void;
   resetEligibility: () => void;
+  stockNotice: string;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function snapshotLines(snapshot: CartSnapshot) {
+  return [
+    ...Object.entries(snapshot.bag).map(([sku, quantity]) => ({ sku, quantity })),
+    ...snapshot.subs.map((line) => ({ sku: line.sku, quantity: line.quantity })),
+  ];
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const { bag, subs, eligible } = useSyncExternalStore(subscribeCart, getCartSnapshot, getCartServerSnapshot);
+  const stock = useStock();
   const [cartOpen, setCartOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [stockNotice, setStockNotice] = useState("");
   const pending = useRef<PendingAdd | null>(null);
+
+  const allow = useCallback(async (lines: { sku: string; quantity: number }[]) => {
+    const labeled = lines.map((line) => ({ ...line, label: stockLabel(line.sku) }));
+    if (stock.ready) {
+      const local = stock.issue(labeled);
+      if (local) {
+        setStockNotice(local);
+        setCartOpen(true);
+        return false;
+      }
+    }
+    const response = await fetch("/api/cart/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lines: labeled }),
+    });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setStockNotice(body?.error || "That item is out of stock.");
+      setCartOpen(true);
+      return false;
+    }
+    setStockNotice("");
+    return true;
+  }, [stock]);
 
   const add = useCallback((sku: string, quantity: number) => {
     const current = getCartSnapshot().bag;
@@ -147,35 +184,43 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const requestAdd = useCallback(
     (sku: string, quantity = 1) => {
       const safeQuantity = Math.max(1, Math.min(99, quantity));
-      add(sku, safeQuantity);
-      setCartOpen(true);
-      const match = getOption(sku);
-      if (match) {
-        trackAddToCart({ slug: match.product.slug, name: match.product.name, quantity: safeQuantity, price: match.option.price });
-      }
+      const current = getCartSnapshot();
+      const bag = { ...current.bag, [sku]: Math.min(99, (current.bag[sku] ?? 0) + safeQuantity) };
+      void allow(snapshotLines({ ...current, bag })).then((ok) => {
+        if (!ok) return;
+        add(sku, safeQuantity);
+        setCartOpen(true);
+        const match = getOption(sku);
+        if (match) {
+          trackAddToCart({ slug: match.product.slug, name: match.product.name, quantity: safeQuantity, price: match.option.price });
+        }
+      });
     },
-    [add],
+    [add, allow],
   );
 
   const requestSubscribe = useCallback((sku: string, cadence: Cadence) => {
     if (!canSubscribe(sku)) return;
-    const current = getCartSnapshot().subs;
-    const existing = current.find((line) => line.sku === sku && line.cadence === cadence);
-    const subs = existing
-      ? current.map((line) => (line.sku === sku && line.cadence === cadence ? { ...line, quantity: Math.min(99, line.quantity + 1) } : line))
-      : [...current, { sku, quantity: 1, cadence }];
-    updateCart({ ...getCartSnapshot(), subs });
-    setCartOpen(true);
-    const match = getOption(sku);
-    if (match && match.option.price != null) {
-      trackAddToCart({
-        slug: match.product.slug,
-        name: match.product.name,
-        quantity: 1,
-        price: subscribeUnitPrice(match.option.price),
-      });
-    }
-  }, []);
+    const current = getCartSnapshot();
+    const existing = current.subs.find((line) => line.sku === sku && line.cadence === cadence);
+    const nextSubs = existing
+      ? current.subs.map((line) => (line.sku === sku && line.cadence === cadence ? { ...line, quantity: Math.min(99, line.quantity + 1) } : line))
+      : [...current.subs, { sku, quantity: 1, cadence }];
+    void allow(snapshotLines({ ...current, subs: nextSubs })).then((ok) => {
+      if (!ok) return;
+      updateCart({ ...getCartSnapshot(), subs: nextSubs });
+      setCartOpen(true);
+      const match = getOption(sku);
+      if (match && match.option.price != null) {
+        trackAddToCart({
+          slug: match.product.slug,
+          name: match.product.name,
+          quantity: 1,
+          price: subscribeUnitPrice(match.option.price),
+        });
+      }
+    });
+  }, [allow]);
 
   const confirmEligibility = useCallback(() => {
     updateCart({ ...getCartSnapshot(), eligible: true });
@@ -197,11 +242,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setQuantity = useCallback((sku: string, quantity: number) => {
-    const next = { ...getCartSnapshot().bag };
+    const current = getCartSnapshot();
+    const next = { ...current.bag };
     if (quantity <= 0) delete next[sku];
     else next[sku] = Math.min(99, quantity);
-    updateCart({ ...getCartSnapshot(), bag: next });
-  }, []);
+    const increasing = quantity > (current.bag[sku] ?? 0);
+    const commit = () => updateCart({ ...getCartSnapshot(), bag: next });
+    if (!increasing) {
+      commit();
+      return;
+    }
+    void allow(snapshotLines({ ...current, bag: next })).then((ok) => {
+      if (ok) commit();
+    });
+  }, [allow]);
 
   const remove = useCallback((sku: string) => {
     const next = { ...getCartSnapshot().bag };
@@ -210,10 +264,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSubscriptionQuantity = useCallback((sku: string, cadence: Cadence, quantity: number) => {
-    const current = getCartSnapshot().subs.filter((line) => !(line.sku === sku && line.cadence === cadence));
-    const subs = quantity <= 0 ? current : [...current, { sku, quantity: Math.min(99, quantity), cadence }];
-    updateCart({ ...getCartSnapshot(), subs });
-  }, []);
+    const current = getCartSnapshot();
+    const kept = current.subs.filter((line) => !(line.sku === sku && line.cadence === cadence));
+    const nextSubs = quantity <= 0 ? kept : [...kept, { sku, quantity: Math.min(99, quantity), cadence }];
+    const previous = current.subs.find((line) => line.sku === sku && line.cadence === cadence)?.quantity ?? 0;
+    const commit = () => updateCart({ ...getCartSnapshot(), subs: nextSubs });
+    if (quantity <= previous) {
+      commit();
+      return;
+    }
+    void allow(snapshotLines({ ...current, subs: nextSubs })).then((ok) => {
+      if (ok) commit();
+    });
+  }, [allow]);
 
   const removeSubscription = useCallback((sku: string, cadence: Cadence) => {
     updateCart({
@@ -251,8 +314,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       clear,
       confirmEligibility,
       resetEligibility,
+      stockNotice,
     }),
-    [bag, cartOpen, clear, confirmEligibility, count, eligible, gateOpen, remove, removeSubscription, requestAdd, requestSubscribe, resetEligibility, setQuantity, setSubscriptionQuantity, subs, subtotal],
+    [bag, cartOpen, clear, confirmEligibility, count, eligible, gateOpen, remove, removeSubscription, requestAdd, requestSubscribe, resetEligibility, setQuantity, setSubscriptionQuantity, stockNotice, subs, subtotal],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

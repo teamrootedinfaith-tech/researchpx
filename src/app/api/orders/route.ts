@@ -16,6 +16,8 @@ import path from "node:path";
 import { createOrderNumber } from "@/lib/order-number";
 import { prepareOrderConfirmation } from "@/lib/send-order-confirmation";
 import { withDb } from "@/lib/db-error";
+import { stockErrorFor } from "@/lib/stock-db";
+import { stockLabel } from "@/lib/stock-label";
 
 async function listOrders() {
   const user = await getCurrentUser();
@@ -106,6 +108,8 @@ async function placeOrder(request: Request) {
     extraRates,
   });
   if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: 400 });
+  const unavailable = await stockErrorFor(quote.lines.map((line) => ({ sku: line.sku, quantity: line.quantity, label: stockLabel(line.sku) })));
+  if (unavailable) return NextResponse.json({ error: unavailable }, { status: 409 });
 
   const subscriptionLines = quote.lines.filter((line) => line.cadence);
   if (subscriptionLines.length && !user) {

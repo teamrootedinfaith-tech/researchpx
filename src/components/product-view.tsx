@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
+import { useCardSoldOut, useStock } from "@/components/stock-provider";
 import { ProductCard } from "@/components/product-card";
 import { ProductDossier } from "@/components/product-dossier";
 import { Button } from "@/components/ui/button";
@@ -14,11 +15,13 @@ import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { trackViewContent } from "@/lib/tiktok";
+import { stockLabel } from "@/lib/stock-label";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export function ProductView({ product }: { product: Product }) {
-  const { requestAdd, requestSubscribe } = useCart();
+  const { requestAdd, requestSubscribe, stockNotice } = useCart();
+  const stock = useStock();
   const search = useSyncExternalStore(subscribeToLocation, locationSearch, locationSearchServer);
   const requested = new URLSearchParams(search).get("sku");
   const options = sellableOptions(product);
@@ -148,15 +151,17 @@ export function ProductView({ product }: { product: Product }) {
               {sizes.map((size) => {
                 const match = options.find((item) => item.size === size && vialCount(item.pack) === 1);
                 const current = option.size === size;
+                const unavailable = Boolean(match && stock.outOfStock(match.sku));
                 return (
                   <button
                     key={size}
                     type="button"
                     aria-pressed={current}
                     onClick={() => match && choose(match.sku)}
-                    className={`h-11 rounded-[6px] border px-4 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
+                    className={`min-h-11 rounded-[6px] border px-4 py-1 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
                   >
                     {size}
+                    {unavailable ? <span className="mt-0.5 block text-[11px] font-semibold text-[#8a3b32]">Out of stock</span> : null}
                   </button>
                 );
               })}
@@ -226,14 +231,13 @@ export function ProductView({ product }: { product: Product }) {
                 Ask for price
               </Button>
             ) : (
-              <Button
-                type="button"
-                className="h-12 w-full rounded-full bg-[#184a3c] text-base font-bold"
+              <BuyButton
+                sku={option.sku}
+                label={subscribe && canSubscribe(option.sku) ? `Subscribe · ${moneyExact(subscribeUnitPrice(option.price))}` : `Add to cart · ${moneyExact(option.price)}`}
                 onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
-              >
-                {subscribe && canSubscribe(option.sku) ? `Subscribe · ${moneyExact(subscribeUnitPrice(option.price))}` : `Add to cart · ${moneyExact(option.price)}`}
-              </Button>
+              />
             )}
+            {stockNotice ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
           </div>
           {box && box.price != null && vialPhoto && (
             <div className="mt-3 min-w-0 rounded-xl border border-[#d8ded5] bg-[#f6f7f5] p-3">
@@ -256,13 +260,7 @@ export function ProductView({ product }: { product: Product }) {
                 </div>
               </div>
               <p className="mt-2 text-sm leading-snug text-[#3e574c]">Same lot, one shipment, lower handling—case pricing passed directly to your lab.</p>
-              <Button
-                type="button"
-                className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
-                onClick={() => requestAdd(box.sku, 1)}
-              >
-                Add box of 10
-              </Button>
+              <BuyButton sku={box.sku} label="Add box of 10" className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(box.sku, 1)} />
             </div>
           )}
           <ul className="mt-4 grid grid-cols-1 gap-2 text-center text-sm font-semibold leading-tight text-[#14342f] md:grid-cols-3">
@@ -300,7 +298,7 @@ export function ProductView({ product }: { product: Product }) {
           <div className="mt-5 grid min-w-0 grid-cols-2 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
             {related.map((item) => (
               <div key={item.slug} className="min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
-                <ProductCard product={item} heading="h3" />
+                <RelatedCard product={item} />
               </div>
             ))}
           </div>
@@ -358,13 +356,12 @@ export function ProductView({ product }: { product: Product }) {
               Ask for price
             </Button>
           ) : (
-            <Button
-              type="button"
+            <BuyButton
+              sku={option.sku}
+              label={subscribe && canSubscribe(option.sku) ? "Subscribe" : "Add to cart"}
               className="h-12 flex-1"
               onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
-            >
-              {subscribe && canSubscribe(option.sku) ? "Subscribe" : "Add to cart"}
-            </Button>
+            />
           )}
         </div>
       </div>
@@ -416,16 +413,26 @@ function DiluentCard({ productName, diluent }: { productName: string; diluent: P
           );
         })}
       </div>
-      <Button
-        type="button"
-        className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold"
-        onClick={() => requestAdd(chosen.sku, 1)}
-      >
-        Add to cart · {moneyExact(chosen.price)}
-      </Button>
+      <BuyButton sku={chosen.sku} label={`Add to cart · ${moneyExact(chosen.price)}`} className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(chosen.sku, 1)} />
       <Link href={`/products/${diluent.slug}/`} className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
         View details
       </Link>
     </aside>
   );
+}
+
+function BuyButton({ sku, label, onClick, className = "h-12 w-full rounded-full bg-[#184a3c] text-base font-bold" }: { sku: string; label: string; onClick: () => void; className?: string }) {
+  const stock = useStock();
+  const problem = stock.ready ? stock.issue([{ sku, quantity: 1, label: stockLabel(sku) }]) : null;
+  const text = !stock.ready ? label : stock.outOfStock(sku) ? "Out of stock" : problem ? problem : label;
+  return (
+    <Button type="button" className={className} disabled={!stock.ready || problem != null} onClick={onClick}>
+      {text}
+    </Button>
+  );
+}
+
+function RelatedCard({ product }: { product: Product }) {
+  const soldOut = useCardSoldOut(product);
+  return <ProductCard product={product} heading="h3" soldOut={soldOut} />;
 }
