@@ -37,10 +37,8 @@ export function ProductView({ product }: { product: Product }) {
     options[0];
   const sizes = [...new Set(options.map((item) => item.size))];
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
-  const [showSticky, setShowSticky] = useState(false);
   const [subscribe, setSubscribe] = useState(false);
   const [cadence] = useState<Cadence>("month");
-  const atcRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
   const count = vialCount(option.pack);
   const lotReports = certificatesForSku(option.sku).length
@@ -73,14 +71,6 @@ export function ProductView({ product }: { product: Product }) {
   }
 
   useEffect(() => {
-    const node = atcRef.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setShowSticky(!entry.isIntersecting), { threshold: 0.15 });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [option.sku]);
-
-  useEffect(() => {
     trackViewContent({ slug: product.slug, name: product.name, price: option.price });
   }, [option.price, option.sku, product.name, product.slug]);
 
@@ -89,7 +79,7 @@ export function ProductView({ product }: { product: Product }) {
   const slides = [option.image];
 
   return (
-    <article className="bg-white pb-28 text-[#14342f] md:pb-16">
+    <article className="bg-white pb-8 text-[#14342f] md:pb-16">
       <div className="mx-auto grid w-full max-w-[1100px] items-start gap-4 px-4 pt-3 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4 lg:px-8 lg:pt-8">
         <nav aria-label="Breadcrumb" className="order-1 flex flex-wrap items-center gap-2 text-sm text-[#4d6558] lg:order-none lg:col-start-2 lg:row-start-1">
           <Link href="/catalog/" className="underline underline-offset-4">Catalog</Link>
@@ -225,7 +215,7 @@ export function ProductView({ product }: { product: Product }) {
             </label>
           )}
 
-          <div ref={atcRef} className="mt-4">
+          <div className="mt-4">
             {option.price == null ? (
               <Button className="h-12 w-full rounded-full text-base" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
                 Ask for price
@@ -329,43 +319,6 @@ export function ProductView({ product }: { product: Product }) {
 
       {diluent && <DiluentCard productName={product.name} diluent={diluent} />}
       </div>
-
-      {showSticky && (
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(16,40,32,0.08)] md:hidden">
-        <div className="mx-auto flex max-w-[1260px] items-center gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-xs text-[#4d6558]">
-              {option.size} · {option.pack}
-            </p>
-            <p className="font-semibold tabular-nums">
-              {option.price == null ? "Price to be confirmed" : moneyExact(subscribe && canSubscribe(option.sku) ? subscribeUnitPrice(option.price) : option.price)}
-            </p>
-          </div>
-          {option.price == null ? (
-            <Button
-              className="h-11 flex-1"
-              nativeButton={false}
-              render={
-                <Link
-                  href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(
-                    `${product.name} · ${option.size}`,
-                  )}#inquiry`}
-                />
-              }
-            >
-              Ask for price
-            </Button>
-          ) : (
-            <BuyButton
-              sku={option.sku}
-              label={subscribe && canSubscribe(option.sku) ? "Subscribe" : "Add to cart"}
-              className="h-12 flex-1"
-              onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
-            />
-          )}
-        </div>
-      </div>
-      )}
     </article>
   );
 }
