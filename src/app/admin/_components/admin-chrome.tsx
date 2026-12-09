@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/sales/", label: "Sales", icon: ChartLine },
   { href: "/admin/inventory/", label: "Inventory", icon: Boxes },
   { href: "/admin/partners/", label: "Partners", icon: Handshake },
+  { href: "/admin/affiliates/", label: "Affiliates", icon: Handshake },
   { href: "/admin/costs/", label: "Costs", icon: Boxes },
 ];
 
@@ -75,6 +76,7 @@ export function AdminCrumb() {
     sales: "Sales",
     inventory: "Inventory",
     partners: "Partners",
+    affiliates: "Affiliates",
     costs: "Costs",
   };
   const title = labels[section] ?? "Admin";

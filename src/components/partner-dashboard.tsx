@@ -65,7 +65,10 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
             <p className="text-sm text-[#4d6558]">{view.name}</p>
             <h1 className="text-[34px] leading-none font-bold tracking-tight md:text-5xl">Partner desk</h1>
           </div>
-          <p className="rounded-full bg-[#e7f3ea] px-3 py-2 text-sm font-semibold">{view.suspended ? "Suspended" : view.active ? "Code active" : "Code paused"}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/affiliate/" className="inline-flex h-10 items-center rounded-full bg-white px-4 text-sm font-semibold">Sales report</Link>
+            <p className="rounded-full bg-[#e7f3ea] px-3 py-2 text-sm font-semibold">{view.suspended ? "Suspended" : view.active ? "Code active" : "Code paused"}</p>
+          </div>
         </div>
         <div className="relative mt-5 hidden md:block">
           <nav aria-label="Partner sections" className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]">

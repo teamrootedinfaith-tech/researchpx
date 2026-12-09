@@ -141,15 +141,40 @@ model Partner {
   referredByCode  String         @default("")
   status          String         @default("active")
   rateOverrideBps Int?
+  salesRateBps    Int?
   termsAcceptedAt DateTime?
   payoutMethod    String         @default("")
   payoutDetail    String         @default("")
   vialReward      String         @default("none")
   creditReward    String         @default("none")
   createdAt       DateTime       @default(now())
-  clicks          PartnerClick[]
-  commissions     Commission[]
-  payouts         PartnerPayout[]
+  clicks            PartnerClick[]
+  commissions       Commission[]
+  payouts           PartnerPayout[]
+  codes             PartnerCode[]
+  affiliatePayouts  AffiliatePayout[]
+}
+
+model PartnerCode {
+  id        String   @id @default(cuid())
+  partnerId String
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  code      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([partnerId])
+}
+
+model AffiliatePayout {
+  id          String   @id @default(cuid())
+  partnerId   String
+  partner     Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  amountCents Int
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([partnerId])
 }
 
 model PartnerClick {

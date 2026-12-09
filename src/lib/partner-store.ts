@@ -2,7 +2,6 @@ import { promoCodes } from "@/lib/commerce";
 import { prisma } from "@/lib/db";
 import {
   approvalStatus,
-  attributePartner,
   captionsFor,
   cleanHandle,
   codeProblem,
@@ -27,24 +26,37 @@ function since(range: RangeKey) {
   return new Date(Date.now() - ranges[range] * 24 * 60 * 60 * 1000);
 }
 
+export async function findActiveCode(raw: string) {
+  const code = normalizeCode(raw);
+  if (!code) return null;
+  const direct = await prisma.partner.findFirst({
+    where: { code: { equals: code, mode: "insensitive" }, status: "active" },
+    include: { user: { select: { email: true } } },
+  });
+  if (direct) return { partner: direct, code: normalizeCode(direct.code) };
+  const extra = await prisma.partnerCode.findFirst({
+    where: { code: { equals: code, mode: "insensitive" }, active: true, partner: { status: "active" } },
+    include: { partner: { include: { user: { select: { email: true } } } } },
+  });
+  if (!extra) return null;
+  return { partner: extra.partner, code: normalizeCode(extra.code) };
+}
+
 export async function promoExtras(rawCode: string) {
   const code = normalizeCode(rawCode);
   if (!code || code in promoCodes) return {};
-  const partner = await prisma.partner.findUnique({ where: { code } });
-  if (!partner || partner.status !== "active") return {};
-  return { [code]: partnerDiscount };
+  const match = await findActiveCode(code);
+  if (!match) return {};
+  return { [match.code]: partnerDiscount };
 }
 
 export async function resolvePartnerForOrder(input: { enteredCode: string; cookieCode: string; buyerUserId: string | null; buyerEmail: string }) {
-  const wanted = [normalizeCode(input.enteredCode), normalizeCode(input.cookieCode)].filter(Boolean);
-  if (!wanted.length) return { partnerId: "", partnerCode: "" };
-  const rows = await prisma.partner.findMany({
-    where: { code: { in: wanted }, status: "active" },
-    include: { user: { select: { email: true } } },
-  });
-  const code = attributePartner(input.enteredCode, input.cookieCode, rows.map((row) => row.code));
-  const partner = rows.find((row) => row.code === code);
-  if (!partner) return { partnerId: "", partnerCode: "" };
+  const entered = await findActiveCode(input.enteredCode);
+  const cookie = entered ? null : await findActiveCode(input.cookieCode);
+  const match = entered ?? cookie;
+  if (!match) return { partnerId: "", partnerCode: "" };
+  const partner = match.partner;
+  const code = match.code;
   const self = isSelfReferral({
     partnerUserId: partner.userId,
     partnerEmail: partner.user.email ?? "",
@@ -53,24 +65,23 @@ export async function resolvePartnerForOrder(input: { enteredCode: string; cooki
     buyerOwnsCode: input.buyerUserId === partner.userId,
   });
   if (self) return { partnerId: "", partnerCode: "" };
-  return { partnerId: partner.id, partnerCode: partner.code };
+  return { partnerId: partner.id, partnerCode: code };
 }
 
 export async function recordClick(rawCode: string) {
-  const code = normalizeCode(rawCode);
-  if (!code) return "";
-  const partner = await prisma.partner.findUnique({ where: { code } });
-  if (!partner || partner.status !== "active") return "";
-  await prisma.partnerClick.create({ data: { partnerId: partner.id } });
-  return code;
+  const match = await findActiveCode(rawCode);
+  if (!match) return "";
+  await prisma.partnerClick.create({ data: { partnerId: match.partner.id } });
+  return match.code;
 }
 
 export async function codeAvailability(raw: string) {
   const problem = codeProblem(raw);
   if (problem) return { available: false as const, code: "", error: problem };
   const code = normalizeCode(raw);
-  const existing = await prisma.partner.findUnique({ where: { code } });
-  if (existing) return { available: false as const, code: "", error: "That code is already in use." };
+  const existing = await prisma.partner.findFirst({ where: { code: { equals: code, mode: "insensitive" } } });
+  const extra = existing ? null : await prisma.partnerCode.findFirst({ where: { code: { equals: code, mode: "insensitive" } } });
+  if (existing || extra) return { available: false as const, code: "", error: "That code is already in use." };
   return { available: true as const, code, error: "" };
 }
 
