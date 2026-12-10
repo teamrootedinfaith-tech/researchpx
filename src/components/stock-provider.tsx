@@ -8,6 +8,7 @@ import { isOutOfStock, stockIssue, unitsFor, type StockLine } from "@/lib/stock"
 type StockValue = {
   ready: boolean;
   counts: Record<string, number>;
+  compareAt: (sku: string) => number | null;
   outOfStock: (sku: string) => boolean;
   issue: (lines: StockLine[]) => string | null;
 };
@@ -16,13 +17,16 @@ const StockContext = createContext<StockValue | null>(null);
 
 export function StockProvider({ children }: { children: React.ReactNode }) {
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [compare, setCompare] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/stock/")
       .then((response) => (response.ok ? response.json() : null))
-      .then((body: { counts?: Record<string, number> } | null) => {
-        if (!cancelled && body?.counts) setCounts(body.counts);
+      .then((body: { counts?: Record<string, number>; compareAt?: Record<string, number> } | null) => {
+        if (cancelled || !body?.counts) return;
+        setCounts(body.counts);
+        setCompare(body.compareAt ?? {});
       })
       .catch(() => undefined);
     return () => {
@@ -36,10 +40,11 @@ export function StockProvider({ children }: { children: React.ReactNode }) {
     return {
       ready,
       counts: known,
+      compareAt: (sku) => compare[unitsFor(sku, 1).stockSku] ?? compare[sku] ?? null,
       outOfStock: (sku) => ready && isOutOfStock(known[unitsFor(sku, 1).stockSku]),
       issue: (lines) => (ready ? stockIssue(lines, known) : null),
     };
-  }, [counts]);
+  }, [counts, compare]);
 
   return <StockContext.Provider value={value}>{children}</StockContext.Provider>;
 }

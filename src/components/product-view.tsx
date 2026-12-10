@@ -16,6 +16,7 @@ import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { trackViewContent } from "@/lib/tiktok";
 import { stockLabel } from "@/lib/stock-label";
+import { ComparePrice } from "@/components/compare-price";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -77,9 +78,16 @@ export function ProductView({ product }: { product: Product }) {
   const lotFile = lotReports[0]?.file;
   const popularCount = countTiers.some((item) => vialCount(item.pack) === 2) ? 2 : 3;
   const slides = [option.image];
+  const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
+  function shownCompare(sku: string, price: number | null) {
+    const saved = stock.compareAt(sku);
+    if (saved != null) return saved;
+    if (compareDemo && price != null) return Math.round((price * 100) / 0.75);
+    return null;
+  }
 
   return (
-    <article className="bg-white pb-8 text-[#14342f] md:pb-16">
+    <article className="pdp-page bg-[#0a0a0a] pb-8 text-white md:pb-16">
       <div className="mx-auto grid w-full max-w-[1100px] items-start gap-4 px-4 pt-3 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4 lg:px-8 lg:pt-8">
         <nav aria-label="Breadcrumb" className="order-1 flex flex-wrap items-center gap-2 text-sm text-[#4d6558] lg:order-none lg:col-start-2 lg:row-start-1">
           <Link href="/catalog/" className="underline underline-offset-4">Catalog</Link>
@@ -91,7 +99,7 @@ export function ProductView({ product }: { product: Product }) {
           <div ref={galleryRef} className="flex snap-x snap-mandatory contain-paint gap-3 overflow-x-auto" aria-label={`${product.name} photos`}>
             {slides.map((src, index) => (
               <div key={index} className="w-full shrink-0 snap-center">
-                <div className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-[#f6f7f5]">
+                <div className="gal-frame relative aspect-square w-full overflow-hidden rounded-[22px] border border-white/12 bg-[#141414]">
                   <BottleImage
                     src={src}
                     alt={index === 0 ? (comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : `${product.name}, ${option.size}`) : ""}
@@ -101,6 +109,11 @@ export function ProductView({ product }: { product: Product }) {
                   />
                 </div>
               </div>
+            ))}
+          </div>
+          <div className="gal-dots mt-2 flex justify-center gap-2" aria-hidden="true">
+            {slides.map((_, index) => (
+              <i key={index} className={`size-2 rounded-full ${index === 0 ? "bg-[#2bf28a]" : "bg-white/30"}`} />
             ))}
           </div>
           {slides.length > 1 && (
@@ -122,15 +135,16 @@ export function ProductView({ product }: { product: Product }) {
           )}
         </div>
 
-        <header className="order-3 lg:order-none lg:col-start-2 lg:row-start-2">
-          <h1 className="text-[2.4rem] leading-[0.92] font-[750] tracking-[-0.06em] text-balance sm:text-5xl">{product.name}</h1>
-          <p className="mt-2 text-4xl font-semibold tabular-nums">
-            {option.price == null ? "Price to be confirmed" : moneyExact(option.price)}
-            {option.price != null && count > 1 && (
-              <span className="ml-2 text-base font-normal text-[#4d6558]">{moneyExact(option.price / count)} / vial</span>
+        <header className="order-3 text-left lg:order-none lg:col-start-2 lg:row-start-2">
+          <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#2bf28a] uppercase">{product.group}</p>
+          <h1 className="mt-1 text-[3.25rem] leading-[0.9] font-black uppercase sm:text-6xl">{product.name}</h1>
+          <p className="mt-2 font-mono text-xs font-bold tracking-[0.12em] text-[#a3a8a5] uppercase">8x tested · 99%+ · COA</p>
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-4xl font-semibold tabular-nums">
+            {option.price == null ? "Price to be confirmed" : <ComparePrice price={option.price} compareCents={shownCompare(option.sku, option.price)} />}
+            {option.price != null && (
+              <span className="text-base font-normal text-[#a3a8a5]">{option.size} · {moneyExact(option.price / Math.max(count, 1))} / vial</span>
             )}
           </p>
-          <p className="mt-1 text-sm text-[#4d6558]">{option.size}</p>
         </header>
 
         <div className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
@@ -182,7 +196,7 @@ export function ProductView({ product }: { product: Product }) {
                         <PackVisual src={vialPhoto} alt="" count={vials} />
                       </span>
                       <span className="mt-2 block text-sm">{item.pack}</span>
-                      <span className="mt-1 block font-semibold tabular-nums">{moneyExact(item.price ?? 0)}</span>
+                      <span className="mt-1 block font-semibold tabular-nums">{item.price != null ? <ComparePrice price={item.price} compareCents={shownCompare(item.sku, item.price)} /> : moneyExact(0)}</span>
                       {quote && quote.saved > 0 ? (
                         <>
                           <span className="block text-xs text-[#4d6558] line-through">{moneyExact(quote.compare)}</span>
@@ -215,7 +229,11 @@ export function ProductView({ product }: { product: Product }) {
             </label>
           )}
 
-          <div className="mt-4">
+          <p className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[#2bf28a] px-3 py-2 text-sm font-extrabold text-[#2bf28a]">
+            <span>25% OFF <span className="font-semibold text-[#a3a8a5]">your entire order</span></span>
+            <span className="font-mono text-xs tracking-[0.12em]">CODE “2027”</span>
+          </p>
+          <div className="mt-2">
             {option.price == null ? (
               <Button className="h-12 w-full rounded-full text-base" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
                 Ask for price
@@ -229,6 +247,19 @@ export function ProductView({ product }: { product: Product }) {
             )}
             {stockNotice ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
           </div>
+          <ul className="clean-list mt-3 border-y border-white/12 text-[15px] font-semibold text-[#e6e8e7]">
+            {[
+              ["99%+", "purity"],
+              ["8x", "tested"],
+              ["COA", "for every product"],
+              ["Ships within 24 hours", ""],
+            ].map(([strong, rest]) => (
+              <li key={strong} className="flex min-h-12 items-center gap-3 border-t border-white/12 px-1 first:border-t-0">
+                <span className="text-[#2bf28a]" aria-hidden="true">✓</span>
+                <span>{rest ? <><b className="font-extrabold text-white">{strong}</b> {rest}</> : <b className="font-extrabold text-white">{strong}</b>}</span>
+              </li>
+            ))}
+          </ul>
           {box && box.price != null && vialPhoto && (
             <div className="mt-3 min-w-0 rounded-xl border border-[#d8ded5] bg-[#f6f7f5] p-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -241,7 +272,7 @@ export function ProductView({ product }: { product: Product }) {
                   <p className="mt-0.5 text-sm text-[#4d6558]">10 vials · {moneyExact(box.price / 10)} / vial</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-xl font-semibold tabular-nums">{moneyExact(box.price)}</p>
+                  <p className="text-xl font-semibold tabular-nums"><ComparePrice price={box.price} compareCents={shownCompare(box.sku, box.price)} /></p>
                   {tierQuote(box) && tierQuote(box)!.saved > 0 && (
                     <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                       Save {tierQuote(box)!.percent}%
@@ -253,7 +284,7 @@ export function ProductView({ product }: { product: Product }) {
               <BuyButton sku={box.sku} label="Add box of 10" className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(box.sku, 1)} />
             </div>
           )}
-          <ul className="mt-4 grid grid-cols-1 gap-2 text-center text-sm font-semibold leading-tight text-[#14342f] md:grid-cols-3">
+          <ul className="desk-proof mt-4 grid-cols-1 gap-2 text-center text-sm font-semibold leading-tight md:grid-cols-3">
             <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M7 3.5h7.5L19 8v12.5H7zM14 3.5V8h5M9 13.5l1.8 1.8L15 11" /></svg>
               Third-party COA
@@ -281,21 +312,9 @@ export function ProductView({ product }: { product: Product }) {
       </div>
 
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
-      {related.length > 0 && (
-        <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
-          <h2 id="related" className="text-2xl font-bold tracking-tight max-md:text-center">Also in the catalog.</h2>
-          <p className="mt-2 text-base text-[#3e574c] max-md:text-center">Other vials you can add to this order.</p>
-          <div className="mt-5 grid min-w-0 grid-cols-2 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
-            {related.map((item) => (
-              <div key={item.slug} className="min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
-                <RelatedCard product={item} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <ProductDossier product={product} option={option} />
 
-      <details className="group mt-8 border-y border-[#d8ded5]">
+      <details className="group mt-8 border-y border-white/12">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
           Specs
           <span aria-hidden="true" className="text-[#48745e] group-open:hidden">+</span>
@@ -315,7 +334,19 @@ export function ProductView({ product }: { product: Product }) {
         </dl>
       </details>
 
-      <ProductDossier product={product} option={option} />
+      {related.length > 0 && (
+        <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
+          <h2 id="related" className="text-2xl font-bold tracking-tight">Also in the catalog.</h2>
+          <p className="mt-2 text-base text-[#a3a8a5]">Other vials you can add to this order.</p>
+          <div className="mt-5 grid min-w-0 grid-cols-2 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+            {related.map((item) => (
+              <div key={item.slug} className="min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
+                <RelatedCard product={item} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {diluent && <DiluentCard productName={product.name} diluent={diluent} />}
       </div>
@@ -387,5 +418,7 @@ function BuyButton({ sku, label, onClick, className = "h-12 w-full rounded-full 
 
 function RelatedCard({ product }: { product: Product }) {
   const soldOut = useCardSoldOut(product);
-  return <ProductCard product={product} heading="h3" soldOut={soldOut} />;
+  const stock = useStock();
+  const priced = product.options.find((option) => option.price != null);
+  return <ProductCard product={product} heading="h3" soldOut={soldOut} compareCents={priced ? stock.compareAt(priced.sku) : null} />;
 }

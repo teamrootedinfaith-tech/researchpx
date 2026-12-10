@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { TikTokPixel } from "@/components/tiktok-pixel";
-import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { CartProvider } from "@/components/cart-provider";
 import { StockProvider } from "@/components/stock-provider";
 import { CartSheet } from "@/components/cart-sheet";
@@ -13,16 +13,27 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/config";
 import "./globals.css";
+import "./dark.css";
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm",
+const archivo = localFont({
+  src: "../fonts/Archivo.ttf",
+  variable: "--font-archivo",
+  display: "swap",
+  weight: "100 900",
 });
 
-const plex = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex",
+const inter = localFont({
+  src: "../fonts/Inter.ttf",
+  variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
+});
+
+const jetbrains = localFont({
+  src: "../fonts/JetBrainsMono.ttf",
+  variable: "--font-jetbrains",
+  display: "swap",
+  weight: "100 800",
 });
 
 export const viewport: Viewport = {
@@ -61,19 +72,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${plex.variable} h-full font-sans antialiased`}>
-      <body className="flex min-h-full flex-col bg-white font-sans text-[#14342f]">
+    <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable} h-full font-sans antialiased`}>
+      <body className="store flex min-h-full flex-col bg-[#0a0a0a] font-sans text-white">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <StockProvider>
         <CartProvider>
-          <div className="sticky top-0 z-40 max-md:bg-white/95 max-md:pt-[max(0.5rem,env(safe-area-inset-top))]">
-            <div className="hidden bg-[#122e29] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 text-center text-[13px] leading-snug text-[#e7f3ea] md:block">
-              <p>Research‑Grade Peptides · Trusted Nationwide</p>
-            </div>
-            <SiteHeader />
+          <div className="sticky top-0 z-40 bg-[#0a0a0a]">
             <PromoBanner />
+            <SiteHeader />
           </div>
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}

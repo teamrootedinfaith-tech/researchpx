@@ -224,6 +224,7 @@ model InventoryItem {
   sku               String   @id
   onHand            Int      @default(0)
   lowStockThreshold Int      @default(5)
+  compareAtCents    Int?
   updatedAt         DateTime @updatedAt
 }
 

@@ -56,7 +56,7 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
   const href = (next: string, range = view.range) => `${base}?tab=${next}&range=${range}`;
   return (
     <div className="overflow-x-clip bg-[#f6f7f5] text-base text-[#14342f]">
-      <div className="mx-auto w-full max-w-[1100px] px-4 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-10">
+      <div className="mx-auto w-full max-w-[1100px] px-4 py-6 md:pb-10">
         {view.preview ? (
           <p className="mb-4 rounded-2xl border border-[#d5e0da] bg-white px-4 py-3 text-sm">Sample preview. These amounts are not a live balance.</p>
         ) : null}
@@ -70,7 +70,7 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
             <p className="rounded-full bg-[#e7f3ea] px-3 py-2 text-sm font-semibold">{view.suspended ? "Suspended" : view.active ? "Code active" : "Code paused"}</p>
           </div>
         </div>
-        <div className="relative mt-5 hidden md:block">
+        <div className="relative mt-5">
           <nav aria-label="Partner sections" className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]">
             {tabs.map((item) => {
               const on = item.id === "payouts" ? moneyTab(tab) : tab === item.id;
@@ -90,18 +90,6 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
           {moneyTab(tab) ? <Money view={view} /> : null}
         </div>
       </div>
-      <nav aria-label="Partner sections" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#d5e0da] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        {tabs.map((item) => {
-          const on = item.id === "payouts" ? moneyTab(tab) : tab === item.id;
-          const Icon = item.icon;
-          return (
-            <Link key={item.id} href={href(item.id)} className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-[#14342f]" : "text-[#4d6558]"}`} aria-current={on ? "page" : undefined}>
-              <Icon className="size-5" aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
     </div>
   );
 }

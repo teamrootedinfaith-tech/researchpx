@@ -3,7 +3,7 @@ import { noticeText } from "@/app/admin/format";
 function tone(notice: string | undefined) {
   if (notice === "sent" || notice === "stock") return "border-[#b7e4c7] bg-[#e7f6ee] text-[#146c43]";
   if (notice === "already" || notice === "unconfigured" || notice === "saved") return "border-[#f0ddb0] bg-[#fff4df] text-[#8a5a12]";
-  if (notice === "missing" || notice === "invalid") return "border-[#f3c1c1] bg-[#fdecec] text-[#9b2c2c]";
+  if (notice === "missing" || notice === "invalid" || notice === "compare") return "border-[#f3c1c1] bg-[#fdecec] text-[#9b2c2c]";
   return "";
 }
 

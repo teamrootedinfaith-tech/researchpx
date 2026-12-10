@@ -22,6 +22,6 @@ export async function saveInventoryAction(formData: FormData) {
   const sku = String(formData.get("sku") || "");
   const onHand = Number(formData.get("onHand"));
   const threshold = Number(formData.get("threshold"));
-  const saved = await saveAdminInventory(sku, onHand, threshold);
-  redirect(`/admin/inventory/?notice=${saved.ok ? "stock" : "invalid"}`);
+  const saved = await saveAdminInventory(sku, onHand, threshold, String(formData.get("compareAt") ?? ""));
+  redirect(`/admin/inventory/?notice=${saved.ok ? "stock" : saved.error === "compare" ? "compare" : "invalid"}`);
 }

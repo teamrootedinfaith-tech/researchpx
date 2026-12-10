@@ -112,12 +112,12 @@ export function AgeGate() {
       <div className="flex min-w-0 flex-col justify-between px-5 py-6 text-white sm:px-10 sm:py-10 lg:overflow-y-auto lg:px-14 lg:py-12">
         <div className="mx-auto w-full max-w-[34rem]">
           <p className="text-[1.35rem] font-[750] tracking-[-0.05em]">
-            Research<span className="text-[#438362]">PX</span>
+            Research<span className="text-[#2bf28a]">PX</span>
           </p>
           <h2 id={titleId} className="mt-8 text-[2.65rem] leading-[0.9] font-[750] tracking-[-0.055em] text-balance sm:mt-12 sm:text-6xl lg:text-[4.4rem]">
             Researcher
             <br />
-            verification<span className="text-[#438362]">.</span>
+            verification<span className="text-[#2bf28a]">.</span>
           </h2>
           <p className="mt-4 max-w-[36rem] text-sm leading-relaxed text-[#c5d0cb] sm:mt-6 sm:text-[0.95rem]">
             ResearchPX supplies research compounds strictly for in-vitro laboratory research — not for human or veterinary consumption. By entering you confirm you are at least 21 and agree to our{" "}
@@ -145,7 +145,7 @@ export function AgeGate() {
           </div>
           <button
             type="button"
-            className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-base font-semibold text-[#0b1614] transition hover:bg-[#f3f6f4] disabled:cursor-not-allowed disabled:bg-white/35 disabled:text-[#0b1614]/45 sm:mt-6 sm:w-auto sm:min-w-56"
+            className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] transition hover:bg-[#5df6a6] disabled:cursor-not-allowed disabled:bg-[#2bf28a]/35 disabled:text-[#031a0e]/45 sm:mt-6 sm:w-auto sm:min-w-56"
             disabled={!ready}
             onClick={() => {
               if (!ready) return;
@@ -191,14 +191,14 @@ function CheckCard({
 }) {
   return (
     <label
-      className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-snug text-[#d5dfdb] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#438362] sm:px-4 sm:py-3.5 ${
-        checked ? "border-[#438362] bg-[#438362]/12" : "border-[#ffffff14] hover:border-[#43836240] hover:bg-white/[0.03]"
+      className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-snug text-[#d5dfdb] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#2bf28a] sm:px-4 sm:py-3.5 ${
+        checked ? "border-[#2bf28a] bg-[#2bf28a]/12" : "border-[#ffffff14] hover:border-[#2bf28a40] hover:bg-white/[0.03]"
       }`}
     >
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="sr-only" />
       <span
         aria-hidden="true"
-        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border ${checked ? "border-[#438362] bg-[#438362]" : "border-white/35 bg-transparent"}`}
+        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border ${checked ? "border-[#2bf28a] bg-[#2bf28a] text-[#031a0e]" : "border-white/35 bg-transparent"}`}
       >
         {checked && (
           <svg viewBox="0 0 16 16" className="size-3.5 text-white">

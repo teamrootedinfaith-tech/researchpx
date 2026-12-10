@@ -1,7 +1,7 @@
 "use client";
 
 import { ProductCard } from "@/components/product-card";
-import { useCardSoldOut } from "@/components/stock-provider";
+import { useCardSoldOut, useStock } from "@/components/stock-provider";
 import { catalog } from "@/data/catalog";
 import { bestSellers } from "@/lib/catalog";
 import type { Product } from "@/data/catalog";
@@ -30,5 +30,6 @@ export function FeaturedGrid() {
 
 function FeaturedCard({ product, sku, priority, wide }: { product: Product; sku: string; priority: boolean; wide: boolean }) {
   const soldOut = useCardSoldOut(product, sku);
-  return <ProductCard product={product} sku={sku} priority={priority} heading="h3" soldOut={soldOut} sizes={wide ? "(max-width: 768px) 100vw, 320px" : undefined} />;
+  const stock = useStock();
+  return <ProductCard product={product} sku={sku} priority={priority} heading="h3" soldOut={soldOut} compareCents={stock.compareAt(sku)} sizes={wide ? "(max-width: 768px) 100vw, 320px" : undefined} />;
 }

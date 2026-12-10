@@ -14,7 +14,7 @@ const links = [
 ];
 
 function IconButton({ label, href, onClick, children }: { label: string; href?: string; onClick?: () => void; children: ReactNode }) {
-  const className = "relative inline-flex size-11 items-center justify-center rounded-full text-[#14342f] hover:bg-[#e7f3ea]";
+  const className = "relative inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10";
   if (href) {
     return (
       <Link href={href} aria-label={label} className={className}>
@@ -34,14 +34,14 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-b bg-white/95 backdrop-blur">
-      <div className="mx-auto grid w-full max-w-[1380px] grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2 md:px-8">
-        <Link href="/" className="text-[26px] leading-none font-bold tracking-[-0.06em]">
-          Research<span className="text-[#438362]">PX</span>
+    <header className="border-b border-white/12 bg-[#0a0a0a]">
+      <div className="mx-auto grid h-[76px] w-full max-w-[1320px] grid-cols-[auto_1fr_auto] items-center gap-2 px-4 md:px-10">
+        <Link href="/" className="text-[27px] leading-none font-black tracking-[-0.03em]">
+          Research<span className="text-[#2bf28a]">PX</span>
         </Link>
         <nav aria-label="Primary" className="hidden items-center justify-center gap-6 md:flex">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="text-sm font-semibold text-[#14342f] hover:text-[#184a3c]">
+            <Link key={link.href} href={link.href} className="text-[15px] font-semibold text-[#d7dad8] hover:text-white">
               {link.label}
             </Link>
           ))}
@@ -63,7 +63,7 @@ export function SiteHeader() {
             <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
               <path d="M6 7h15l-1.6 8.2a2 2 0 0 1-2 1.6H9.2a2 2 0 0 1-2-1.6L5.2 4.8H3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-[#184a3c] px-1 text-[10px] leading-4 font-bold text-white">
+            <span className="absolute top-1 right-1 grid min-h-[22px] min-w-[22px] place-items-center rounded-full bg-[#2bf28a] px-1 text-[12px] leading-4 font-extrabold text-[#031a0e]">
               {count}
             </span>
           </IconButton>

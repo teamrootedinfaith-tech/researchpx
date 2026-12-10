@@ -9,6 +9,7 @@ import { unitsFor } from "@/lib/stock";
 import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
+import { ComparePrice } from "@/components/compare-price";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { shippingHint } from "@/lib/offers";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
@@ -63,7 +64,7 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums">{moneyExact((match.option.price ?? 0) * quantity)}</p>
+                  <p className="font-medium tabular-nums"><ComparePrice price={(match.option.price ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
                 </li>
               );
             })}

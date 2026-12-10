@@ -1,7 +1,7 @@
 "use client";
 
 import { ProductCard } from "@/components/product-card";
-import { useCardSoldOut } from "@/components/stock-provider";
+import { useCardSoldOut, useStock } from "@/components/stock-provider";
 import { catalog, groups } from "@/data/catalog";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { bestSellers, filterCatalog, isListed, sortCatalog, type SortKey } from "@/lib/catalog";
@@ -152,5 +152,7 @@ export function CatalogBrowser() {
 
 function CatalogCard({ product, sku, priority }: { product: Product; sku?: string; priority: boolean }) {
   const soldOut = useCardSoldOut(product, sku);
-  return <ProductCard product={product} sku={sku} priority={priority} soldOut={soldOut} />;
+  const stock = useStock();
+  const priced = product.options.find((option) => option.price != null && (!sku || option.sku === sku)) ?? product.options.find((option) => option.price != null);
+  return <ProductCard product={product} sku={sku} priority={priority} soldOut={soldOut} compareCents={priced ? stock.compareAt(priced.sku) : null} />;
 }

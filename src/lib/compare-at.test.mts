@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { compareSavings, parseCompareAt } from "./compare-at.ts";
+
+test("savings percent comes from the two prices", () => {
+  const save = compareSavings(75, 10000);
+  assert.equal(save?.percent, 25);
+  assert.equal(save?.compareCents, 10000);
+  assert.equal(compareSavings(75, 7500), null);
+  assert.equal(compareSavings(75, null), null);
+});
+
+test("compare-at must be blank or greater than the price", () => {
+  assert.deepEqual(parseCompareAt(34, ""), { ok: true, cents: null });
+  assert.deepEqual(parseCompareAt(34, "  "), { ok: true, cents: null });
+  assert.equal(parseCompareAt(34, "34").ok, false);
+  assert.equal(parseCompareAt(34, "20").ok, false);
+  assert.equal(parseCompareAt(34, "0").ok, false);
+  assert.equal(parseCompareAt(34, "abc").ok, false);
+  assert.deepEqual(parseCompareAt(34, "40"), { ok: true, cents: 4000 });
+});

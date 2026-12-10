@@ -20,5 +20,6 @@ export function noticeText(notice: string | undefined) {
   if (notice === "missing") return "Enter a carrier and a tracking number.";
   if (notice === "stock") return "Count saved.";
   if (notice === "invalid") return "That count could not be saved.";
+  if (notice === "compare") return "Compare-at must be blank or greater than the price.";
   return "";
 }

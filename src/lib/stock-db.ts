@@ -16,6 +16,15 @@ export function pricedSkus() {
   return catalog.flatMap((product) => product.options.filter((option) => option.price != null).map((option) => option.sku));
 }
 
+export async function loadCompareAt() {
+  const rows = await prisma.inventoryItem.findMany({ select: { sku: true, compareAtCents: true } });
+  const compareAt: Record<string, number> = {};
+  for (const row of rows) {
+    if (row.compareAtCents != null) compareAt[row.sku] = row.compareAtCents;
+  }
+  return compareAt;
+}
+
 export async function loadOnHand() {
   const rows = await prisma.inventoryItem.findMany({ select: { sku: true, onHand: true } });
   const counts: Record<string, number> = {};

@@ -300,7 +300,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   }
 
   return (
-    <div className="mx-auto grid w-full min-w-0 max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-6 pb-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:pb-8">
+    <div className="mx-auto grid w-full min-w-0 max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10">
       <div className="grid min-w-0 max-w-full gap-5">
         <div>
           <p className="text-sm text-[#4d6558]">
@@ -556,20 +556,10 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
             {busy ? "Placing order…" : quote.ok && addressComplete ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
           </Button>
           <p className="mt-3 text-center text-xs text-[#4d6558]">Discreet · COA on posted lots · Tracked</p>
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-            <Button
-              type="button"
-              className="h-12 w-full"
-              disabled={busy || !quote.ok || !attested || Boolean(stockProblem)}
-              onClick={() => document.getElementById("place-order")?.click()}
-            >
-              {busy ? "Placing order…" : quote.ok && addressComplete ? `Place order · ${moneyExact(quote.total)}` : "Place order"}
-            </Button>
-          </div>
         </section>
       </div>
 
-      <aside className="h-fit min-w-0 max-w-full rounded-xl border bg-white p-5 lg:sticky lg:top-4">
+      <aside className="h-fit min-w-0 max-w-full rounded-xl border bg-white p-5">
         <h2 className="text-sm font-semibold tracking-[0.12em]">ORDER SUMMARY</h2>
         {!quote.ok ? (
           <p className="mt-4 text-sm text-[#4d6558]">{quote.error}</p>

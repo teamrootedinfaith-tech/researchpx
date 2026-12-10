@@ -3,6 +3,8 @@ import { catalog } from "@/data/catalog";
 import { requireAdmin } from "@/lib/admin";
 import { buildCustomerRows, normalizeEmail } from "@/lib/admin-customers";
 import { inventoryRows, sellableSkuSet, type InventorySource } from "@/lib/admin-inventory";
+import { parseCompareAt } from "@/lib/compare-at";
+import { getOption } from "@/lib/catalog";
 import { adminPageSize, type OrderStatusFilter } from "@/lib/admin-http";
 import { summarizePaidSales, type SalesRange } from "@/lib/admin-sales";
 import { prisma } from "@/lib/db";
@@ -118,14 +120,21 @@ export async function listAdminInventory() {
   return inventoryRows(catalogSources(), saved, lotForSku);
 }
 
-export async function saveAdminInventory(sku: string, onHand: number, threshold: number) {
+export async function saveAdminInventory(sku: string, onHand: number, threshold: number, compareRaw?: string) {
   await onlyAdmin();
-  if (!sellableSkuSet(catalogSources()).has(sku)) return { ok: false as const };
-  if (!Number.isInteger(onHand) || onHand < 0 || !Number.isInteger(threshold) || threshold < 0) return { ok: false as const };
+  if (!sellableSkuSet(catalogSources()).has(sku)) return { ok: false as const, error: "invalid" as const };
+  if (!Number.isInteger(onHand) || onHand < 0 || !Number.isInteger(threshold) || threshold < 0) return { ok: false as const, error: "invalid" as const };
+  const price = getOption(sku)?.option.price ?? null;
+  const compare = compareRaw == null ? null : parseCompareAt(price, compareRaw);
+  if (compare && !compare.ok) return { ok: false as const, error: "compare" as const };
   await prisma.inventoryItem.upsert({
     where: { sku },
-    create: { sku, onHand, lowStockThreshold: threshold },
-    update: { onHand, lowStockThreshold: threshold },
+    create: { sku, onHand, lowStockThreshold: threshold, compareAtCents: compare?.ok ? compare.cents : null },
+    update: {
+      onHand,
+      lowStockThreshold: threshold,
+      ...(compare?.ok ? { compareAtCents: compare.cents } : {}),
+    },
   });
   return { ok: true as const };
 }

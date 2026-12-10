@@ -9,6 +9,7 @@ import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartUpsells } from "@/components/cart-upsells";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ComparePrice } from "@/components/compare-price";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
@@ -123,7 +124,7 @@ export function CartSheet() {
                         </button>
                       </div>
                     </div>
-                    <p className="font-medium tabular-nums">{moneyExact((option.price ?? 0) * quantity)}</p>
+                    <p className="font-medium tabular-nums"><ComparePrice price={(option.price ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
                   </li>
                 );
               })}

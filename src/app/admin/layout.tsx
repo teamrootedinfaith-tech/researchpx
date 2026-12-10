@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const email = admin.email?.trim() || "";
   const name = admin.name?.trim() || "";
   return (
-    <div className="fixed inset-0 z-[70] flex overflow-hidden bg-[#f6f8f7] text-[#14342f]">
+    <div className="admin-root fixed inset-0 z-[70] flex overflow-hidden bg-[#f6f8f7] text-[#14342f]">
       <aside className="hidden h-full w-60 shrink-0 flex-col bg-[#0f2622] text-[#c9dbd2] lg:flex">
         <div className="flex items-center gap-2 px-4 py-5">
           <p className="text-lg font-semibold tracking-tight text-white">

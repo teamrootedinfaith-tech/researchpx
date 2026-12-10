@@ -8,6 +8,7 @@ export type InventorySaved = {
   sku: string;
   onHand: number;
   lowStockThreshold: number;
+  compareAtCents?: number | null;
 };
 
 export type InventoryLot = { lot: string; coaPath: string };
@@ -40,6 +41,8 @@ export function inventoryRows(products: InventorySource[], saved: InventorySaved
         coaOnFile: Boolean(lot.coaPath),
         onHand,
         threshold,
+        price: option.price,
+        compareAtCents: item?.compareAtCents ?? null,
         low: isLowStock(onHand, threshold),
       });
     }
