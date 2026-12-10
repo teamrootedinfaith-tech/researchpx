@@ -3,12 +3,17 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Product } from "@/data/catalog";
 import { vialCount } from "@/lib/catalog";
+import { effectivePrice, dollarOverrides } from "@/lib/price";
 import { isOutOfStock, stockIssue, unitsFor, type StockLine } from "@/lib/stock";
 
 type StockValue = {
   ready: boolean;
   counts: Record<string, number>;
   compareAt: (sku: string) => number | null;
+  prices: Record<string, number>;
+  compareMap: Record<string, number>;
+  priceOf: (sku: string, codePrice: number | null) => number | null;
+  dollars: Record<string, number>;
   outOfStock: (sku: string) => boolean;
   issue: (lines: StockLine[]) => string | null;
 };
@@ -18,15 +23,17 @@ const StockContext = createContext<StockValue | null>(null);
 export function StockProvider({ children }: { children: React.ReactNode }) {
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
   const [compare, setCompare] = useState<Record<string, number>>({});
+  const [prices, setPrices] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/stock/")
       .then((response) => (response.ok ? response.json() : null))
-      .then((body: { counts?: Record<string, number>; compareAt?: Record<string, number> } | null) => {
+      .then((body: { counts?: Record<string, number>; compareAt?: Record<string, number>; prices?: Record<string, number> } | null) => {
         if (cancelled || !body?.counts) return;
         setCounts(body.counts);
         setCompare(body.compareAt ?? {});
+        setPrices(body.prices ?? {});
       })
       .catch(() => undefined);
     return () => {
@@ -40,11 +47,15 @@ export function StockProvider({ children }: { children: React.ReactNode }) {
     return {
       ready,
       counts: known,
-      compareAt: (sku) => compare[unitsFor(sku, 1).stockSku] ?? compare[sku] ?? null,
+      compareAt: (sku) => compare[sku] ?? compare[unitsFor(sku, 1).stockSku] ?? null,
+      prices,
+      compareMap: compare,
+      priceOf: (sku, codePrice) => effectivePrice(codePrice, prices[sku] ?? null),
+      dollars: dollarOverrides(prices),
       outOfStock: (sku) => ready && isOutOfStock(known[unitsFor(sku, 1).stockSku]),
       issue: (lines) => (ready ? stockIssue(lines, known) : null),
     };
-  }, [counts, compare]);
+  }, [counts, compare, prices]);
 
   return <StockContext.Provider value={value}>{children}</StockContext.Provider>;
 }

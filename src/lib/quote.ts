@@ -10,6 +10,7 @@ import {
 } from "@/lib/commerce";
 import { memberDiscountEligible, membershipRate, pointsMultiplier, type MembershipTier } from "@/lib/membership";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
+import { quotedListPrice } from "@/lib/price";
 
 export type PaymentChoice = "card" | "bank" | "crypto";
 
@@ -20,6 +21,8 @@ export function quoteCart(input: {
   paymentMethod: PaymentChoice;
   membershipTier?: MembershipTier;
   extraRates?: Record<string, number>;
+  /** Dollars by SKU, loaded on the server from InventoryItem.priceCents. Client amounts are ignored. */
+  prices?: Record<string, number>;
 }) {
   const priced = [];
   for (const line of input.lines) {
@@ -37,7 +40,8 @@ export function quoteCart(input: {
     if (cadence && !canSubscribe(line.sku)) {
       return { ok: false as const, error: `${match.product.name} ${match.option.size} is not available on Subscribe & Save.` };
     }
-    const listPrice = match.option.price;
+    const listPrice = quotedListPrice(match.option.price, input.prices?.[line.sku]);
+    if (listPrice == null) return { ok: false as const, error: `${line.sku} does not have a confirmed price.` };
     priced.push({
       sku: line.sku,
       name: match.product.name,

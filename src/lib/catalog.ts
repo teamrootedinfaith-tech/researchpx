@@ -106,7 +106,7 @@ export function sortCatalog(products: Product[], sort: SortKey) {
   return next;
 }
 
-export function packSavings(product: Product, option: Option) {
+export function packSavings(product: Product, option: Option, priceFor: (sku: string, price: number) => number = (_sku, price) => price) {
   if (option.price == null) return null;
   const vials = vialCount(option.pack);
   if (vials <= 1) return null;
@@ -114,7 +114,7 @@ export function packSavings(product: Product, option: Option) {
     (item) => item.size === option.size && vialCount(item.pack) === 1 && item.price != null,
   );
   if (!single || single.price == null) return null;
-  const saved = single.price * vials - option.price;
+  const saved = priceFor(single.sku, single.price) * vials - priceFor(option.sku, option.price);
   return saved > 0.009 ? saved : null;
 }
 

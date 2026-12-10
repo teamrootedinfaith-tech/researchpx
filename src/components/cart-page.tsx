@@ -46,8 +46,8 @@ export function CartPage() {
                     </Link>
                     <p className="text-sm text-muted-foreground">
                       {match.option.size} · {match.option.pack}
-                      {packSavings(match.product, match.option)
-                        ? ` · Save ${moneyExact(packSavings(match.product, match.option)! * quantity)}`
+                      {packSavings(match.product, match.option, (id, code) => stock.priceOf(id, code) ?? code)
+                        ? ` · Save ${moneyExact(packSavings(match.product, match.option, (id, code) => stock.priceOf(id, code) ?? code)! * quantity)}`
                         : ""}
                     </p>
                     {stock.ready && stock.outOfStock(sku) ? <p className="mt-1 text-sm font-semibold text-[#8a3b32]">Out of stock. Remove it to check out.</p> : null}
@@ -64,14 +64,14 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums"><ComparePrice price={(match.option.price ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
+                  <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, match.option.price) ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
                 </li>
               );
             })}
             {subscriptions.map((line) => {
               const match = getOption(line.sku);
               if (!match) return null;
-              const price = subscribeUnitPrice(match.option.price ?? 0);
+              const price = subscribeUnitPrice(stock.priceOf(line.sku, match.option.price) ?? 0);
               return (
                 <li key={`${line.sku}-${line.cadence}`} className="flex gap-4 py-4">
                   <img src={match.option.image} alt="" width={1080} height={1080} className="aspect-square size-20 shrink-0 bg-[#f6f7f5] object-contain object-center" />

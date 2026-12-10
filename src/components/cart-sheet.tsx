@@ -95,7 +95,7 @@ export function CartSheet() {
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {option.size} · {option.pack}
-                        {packSavings(product, option) ? ` · Save ${moneyExact(packSavings(product, option)! * quantity)}` : ""}
+                        {packSavings(product, option, (id, code) => stock.priceOf(id, code) ?? code) ? ` · Save ${moneyExact(packSavings(product, option, (id, code) => stock.priceOf(id, code) ?? code)! * quantity)}` : ""}
                       </p>
                       {stock.ready && stock.outOfStock(sku) ? <p className="mt-1 text-sm font-semibold text-[#8a3b32]">Out of stock. Remove it to check out.</p> : null}
                       <div className="mt-2 flex items-center gap-2">
@@ -124,14 +124,14 @@ export function CartSheet() {
                         </button>
                       </div>
                     </div>
-                    <p className="font-medium tabular-nums"><ComparePrice price={(option.price ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
+                    <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, option.price) ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
                   </li>
                 );
               })}
               {subscriptions.map((line) => {
                 const match = getOption(line.sku);
                 if (!match) return null;
-                const price = subscribeUnitPrice(match.option.price ?? 0);
+                const price = subscribeUnitPrice(stock.priceOf(line.sku, match.option.price) ?? 0);
                 return (
                   <li key={`${line.sku}-${line.cadence}`} className="flex gap-3 py-4">
                     <img src={match.option.image} alt="" width={1080} height={1080} className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center" />

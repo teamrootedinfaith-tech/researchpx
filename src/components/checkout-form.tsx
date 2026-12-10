@@ -190,8 +190,9 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
         paymentMethod,
         membershipTier,
         extraRates: promoRate != null ? { [promoCode]: promoRate } : undefined,
+        prices: stock.dollars,
       }),
-    [lines, membershipTier, paymentMethod, promoCode, promoRate, shippingMethod],
+    [lines, membershipTier, paymentMethod, promoCode, promoRate, shippingMethod, stock.dollars],
   );
   const freeExpress = quote.ok && quote.freeExpress;
   const stockProblem = lines.length === 0 ? null : stock.ready ? stock.issue(lines.map((line) => ({ ...line, label: stockLabel(line.sku) }))) : "Checking availability…";

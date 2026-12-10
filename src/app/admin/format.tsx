@@ -18,8 +18,9 @@ export function noticeText(notice: string | undefined) {
   if (notice === "already") return "Shipment saved. Shipping email was already sent.";
   if (notice === "unconfigured" || notice === "saved") return "Shipment saved. Shipping email was not sent.";
   if (notice === "missing") return "Enter a carrier and a tracking number.";
-  if (notice === "stock") return "Count saved.";
+  if (notice === "stock") return "Inventory saved.";
   if (notice === "invalid") return "That count could not be saved.";
   if (notice === "compare") return "Compare-at must be blank or greater than the price.";
+  if (notice === "price") return "Price must be a positive number.";
   return "";
 }

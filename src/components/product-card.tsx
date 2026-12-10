@@ -1,6 +1,7 @@
 import { BottleImage } from "@/components/bottle-image";
 import { ComparePrice } from "@/components/compare-price";
 import { moneyExact, vialCount } from "@/lib/catalog";
+import { effectivePrice } from "@/lib/price";
 import type { Product } from "@/data/catalog";
 import Link from "next/link";
 
@@ -11,7 +12,8 @@ export function ProductCard({
   heading = "h2",
   sizes = "(max-width: 768px) 46vw, 280px",
   soldOut = false,
-  compareCents = null,
+  priceCents = {},
+  compareAt = {},
 }: {
   product: Product;
   sku?: string;
@@ -19,19 +21,23 @@ export function ProductCard({
   heading?: "h2" | "h3";
   sizes?: string;
   soldOut?: boolean;
-  compareCents?: number | null;
+  priceCents?: Record<string, number>;
+  compareAt?: Record<string, number>;
 }) {
   const singles = product.options.filter((option) => vialCount(option.pack) === 1);
   const sized = singles.length > 0 ? singles : product.options;
+  const amount = (option: (typeof sized)[number]) => effectivePrice(option.price, priceCents[option.sku] ?? null);
   const priced = sized.filter((option) => option.price != null);
   const lowest = priced.reduce<(typeof priced)[number] | undefined>((best, option) => {
-    if (!best || (option.price ?? 0) < (best.price ?? 0)) return option;
+    if (!best || (amount(option) ?? 0) < (amount(best) ?? 0)) return option;
     return best;
   }, undefined);
   const shown = sized.find((option) => option.sku === preferredSku) ?? lowest ?? sized[0];
+  const pricedShown = lowest ?? shown;
   const severalSizes = new Set(sized.map((option) => option.size)).size > 1;
   const Title = heading;
-  const price = lowest?.price ?? shown?.price ?? null;
+  const price = pricedShown ? amount(pricedShown) : null;
+  const compareCents = pricedShown ? compareAt[pricedShown.sku] ?? null : null;
   const priceLabel = price == null ? "Price to be confirmed" : severalSizes ? `From ${moneyExact(price)}` : moneyExact(price);
 
   return (

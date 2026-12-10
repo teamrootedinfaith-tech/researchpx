@@ -1,16 +1,8 @@
+import { CoaReportCard, coaChecks } from "@/components/coa-report-card";
 import { FeaturedGrid } from "@/components/featured-grid";
 import Link from "next/link";
 
-const checks = [
-  ["01", "Purity", "Share of the sample that is the target compound, by HPLC."],
-  ["02", "Identity", "Confirms the compound matches the label."],
-  ["03", "Net Content", "Measured milligrams vs the labeled amount."],
-  ["04", "Heavy Metals", "Screen for lead, arsenic, cadmium and mercury."],
-  ["05", "Sterility", "Screen for microbial contamination."],
-  ["06", "Endotoxin", "Screen for bacterial endotoxins."],
-  ["07", "Fentanyl Screen", "Screen for fentanyl contamination."],
-  ["08", "Conformity Review", "Independent check that the product matches its spec and COA."],
-] as const;
+const checks = coaChecks;
 
 const ticker = [
   "99%+ Purity Guaranteed",
@@ -131,7 +123,35 @@ export default function HomePage() {
 
       <section className="border-b border-white/12 px-5 py-16 md:px-10 md:py-20">
         <div className="mx-auto w-full max-w-[1320px]">
-          <ul className="grid overflow-hidden rounded-[22px] border border-white/20 md:grid-cols-3 lg:grid-cols-6">
+          <ul className="overflow-hidden rounded-[22px] border border-white/20 bg-[#141414] md:hidden">
+            {[
+              ["99%+", "Purity Guaranteed", "Through third-party testing."],
+              ["8x", "Third-Party Tested", "Eight critical quality checks."],
+            ].map(([figure, title, body]) => (
+              <li key={title} className="flex items-start gap-3 border-b border-white/12 px-4 py-3.5">
+                <b className="w-[4.6rem] shrink-0 text-[1.65rem] leading-none font-black text-[#2bf28a]">{figure}</b>
+                <span className="min-w-0">
+                  <span className="block text-[15px] leading-tight font-extrabold">{title}</span>
+                  <span className="text-sm leading-snug text-[#a3a8a5]">{body}</span>
+                </span>
+              </li>
+            ))}
+            {[
+              ["COA for every product", "Open the results yourself."],
+              ["100% US Verified", "Independent US labs."],
+              ["Ships within 24 hours", "Tracked, with Expedited and Next-Day options."],
+              ["Discreet packaging", "Packed for that order and sealed."],
+            ].map(([title, body]) => (
+              <li key={title} className="flex items-start gap-3 border-b border-white/12 px-4 py-3.5 last:border-b-0">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-[#2bf28a] text-sm font-black text-[#031a0e]" aria-hidden="true">✓</span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] leading-tight font-extrabold">{title}</span>
+                  <span className="text-sm leading-snug text-[#a3a8a5]">{body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <ul className="hidden overflow-hidden rounded-[22px] border border-white/20 md:grid md:grid-cols-3 lg:grid-cols-6">
             {[
               ["8x", "Third-Party Tested", "Eight critical quality checks."],
               ["99%+", "Purity Guaranteed", "Through third-party testing."],
@@ -191,34 +211,7 @@ export default function HomePage() {
               <ShopLink href="/catalog/" tone="line" wide>Shop the catalog</ShopLink>
             </div>
           </div>
-          <div className="light-sheet relative rotate-[1.4deg] rounded-[10px] bg-[#f3f5f1] px-6 py-7 text-[#0a0a0a] shadow-[0_40px_90px_-20px_rgba(0,0,0,.9)] md:px-9">
-            <p className="absolute -top-7 right-2 rotate-[9deg] rounded-lg border-[3px] border-[#2bf28a] bg-[#0a0a0a] px-3 py-2 text-center text-lg leading-none font-black text-[#2bf28a] uppercase">
-              COA<br />Verified
-            </p>
-            <div className="flex items-start justify-between gap-4 border-b-[3px] border-[#0a0a0a] pb-4">
-              <div>
-                <b className="text-2xl leading-none font-black uppercase">Certificate of Analysis</b>
-                <span className="mt-2 block font-mono text-[11px] tracking-[0.12em] text-[#5a605c] uppercase">Report card · eight checks · layout shown for illustration</span>
-              </div>
-              <p className="font-black">Research<span className="text-[#14342f]">PX</span></p>
-            </div>
-            <ol>
-              {checks.map(([n, title, line]) => (
-                <li key={n} className="grid grid-cols-[34px_1fr_26px] items-center gap-3 border-b border-black/15 py-2.5">
-                  <span className="font-mono text-[13px] font-extrabold text-[#14342f]">{n}</span>
-                  <span>
-                    <span className="block text-[17px] leading-tight font-extrabold">{title}</span>
-                    <span className="mt-0.5 block text-[12.5px] leading-snug text-[#4d534f]">{line}</span>
-                  </span>
-                  <span className="grid size-[26px] place-items-center rounded-full bg-[#2bf28a] text-[#031a0e]" aria-hidden="true">✓</span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 flex flex-wrap justify-between gap-2 font-mono text-[10.5px] tracking-[0.1em] text-[#5a605c] uppercase">
-              <span>Match the lot number on your vial</span>
-              <span>See each product&apos;s COA for its results</span>
-            </p>
-          </div>
+          <CoaReportCard />
         </div>
       </section>
 

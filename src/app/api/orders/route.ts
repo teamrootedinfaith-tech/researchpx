@@ -16,7 +16,8 @@ import path from "node:path";
 import { createOrderNumber } from "@/lib/order-number";
 import { prepareOrderConfirmation } from "@/lib/send-order-confirmation";
 import { withDb } from "@/lib/db-error";
-import { stockErrorFor } from "@/lib/stock-db";
+import { loadPriceOverrides, stockErrorFor } from "@/lib/stock-db";
+import { dollarOverrides } from "@/lib/price";
 import { stockLabel } from "@/lib/stock-label";
 
 async function listOrders() {
@@ -99,6 +100,7 @@ async function placeOrder(request: Request) {
   }
   const membershipTier = isMembershipTier(user?.membershipTier) ? user.membershipTier : "none";
   const extraRates = await promoExtras(body.promoCode ?? "").catch(() => ({}));
+  const prices = dollarOverrides(await loadPriceOverrides());
   const quote = quoteCart({
     lines: body.lines ?? [],
     shippingMethod: body.shippingMethod ?? "coldpack",
@@ -106,6 +108,7 @@ async function placeOrder(request: Request) {
     paymentMethod,
     membershipTier,
     extraRates,
+    prices,
   });
   if (!quote.ok) return NextResponse.json({ error: quote.error }, { status: 400 });
   const unavailable = await stockErrorFor(quote.lines.map((line) => ({ sku: line.sku, quantity: line.quantity, label: stockLabel(line.sku) })));

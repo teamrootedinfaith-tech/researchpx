@@ -4,7 +4,9 @@ import { requireAdmin } from "@/lib/admin";
 import { buildCustomerRows, normalizeEmail } from "@/lib/admin-customers";
 import { inventoryRows, sellableSkuSet, type InventorySource } from "@/lib/admin-inventory";
 import { parseCompareAt } from "@/lib/compare-at";
+import { effectivePrice, overrideToStore, parseSellingPrice } from "@/lib/price";
 import { getOption } from "@/lib/catalog";
+import { revalidatePath } from "next/cache";
 import { adminPageSize, type OrderStatusFilter } from "@/lib/admin-http";
 import { summarizePaidSales, type SalesRange } from "@/lib/admin-sales";
 import { prisma } from "@/lib/db";
@@ -120,22 +122,35 @@ export async function listAdminInventory() {
   return inventoryRows(catalogSources(), saved, lotForSku);
 }
 
-export async function saveAdminInventory(sku: string, onHand: number, threshold: number, compareRaw?: string) {
+export async function saveAdminInventory(sku: string, onHand: number, threshold: number, compareRaw?: string, priceRaw?: string) {
   await onlyAdmin();
   if (!sellableSkuSet(catalogSources()).has(sku)) return { ok: false as const, error: "invalid" as const };
   if (!Number.isInteger(onHand) || onHand < 0 || !Number.isInteger(threshold) || threshold < 0) return { ok: false as const, error: "invalid" as const };
-  const price = getOption(sku)?.option.price ?? null;
-  const compare = compareRaw == null ? null : parseCompareAt(price, compareRaw);
+  const codePrice = getOption(sku)?.option.price ?? null;
+  const parsedPrice = priceRaw == null ? null : parseSellingPrice(priceRaw);
+  if (parsedPrice && !parsedPrice.ok) return { ok: false as const, error: "price" as const };
+  const storedPrice = parsedPrice?.ok ? overrideToStore(codePrice, parsedPrice.cents) : undefined;
+  const existing = storedPrice === undefined ? await prisma.inventoryItem.findUnique({ where: { sku }, select: { priceCents: true } }) : null;
+  const selling = effectivePrice(codePrice, storedPrice !== undefined ? storedPrice : existing?.priceCents);
+  const compare = compareRaw == null ? null : parseCompareAt(selling, compareRaw);
   if (compare && !compare.ok) return { ok: false as const, error: "compare" as const };
   await prisma.inventoryItem.upsert({
     where: { sku },
-    create: { sku, onHand, lowStockThreshold: threshold, compareAtCents: compare?.ok ? compare.cents : null },
+    create: {
+      sku,
+      onHand,
+      lowStockThreshold: threshold,
+      compareAtCents: compare?.ok ? compare.cents : null,
+      priceCents: storedPrice === undefined ? null : storedPrice,
+    },
     update: {
       onHand,
       lowStockThreshold: threshold,
+      ...(storedPrice !== undefined ? { priceCents: storedPrice } : {}),
       ...(compare?.ok ? { compareAtCents: compare.cents } : {}),
     },
   });
+  revalidatePath("/", "layout");
   return { ok: true as const };
 }
 

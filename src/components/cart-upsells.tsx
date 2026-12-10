@@ -10,7 +10,7 @@ export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: stri
 
   return (
     <section className="mt-1 mb-4 min-w-0 max-w-full" aria-labelledby="frequently-added" data-testid="cart-upsells">
-      <h2 id="frequently-added" className="px-4 text-[0.68rem] font-medium tracking-[0.14em] text-[#5d7368] uppercase">
+      <h2 id="frequently-added" className="px-4 text-[0.68rem] font-medium tracking-[0.14em] text-[#c5ccc8] uppercase">
         Frequently added
       </h2>
       <ul
@@ -36,9 +36,9 @@ function UpsellCard({ item, onAdd }: { item: DrawerUpsell; onAdd: (sku: string) 
         </div>
         <p className="mt-1.5 line-clamp-2 min-h-[28px] text-[12px] leading-4 font-medium text-[#14342f]">
           {item.name}
-          <span className="font-normal text-[#5d7368]"> · {item.size}</span>
+          <span className="font-normal text-[#c5ccc8]"> · {item.size}</span>
         </p>
-        <p className="mt-1 text-[13px] leading-4 font-medium tabular-nums">{moneyExact(item.price)}</p>
+        <p className="mt-1 text-[13px] leading-4 font-medium tabular-nums">{moneyExact(stock.priceOf(item.sku, item.price) ?? item.price)}</p>
         <button
           type="button"
           className="mt-2 h-8 w-full rounded-md border border-[#184a3c]/25 bg-white text-xs font-semibold text-[#184a3c] hover:bg-[#f3f7f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#184a3c]"

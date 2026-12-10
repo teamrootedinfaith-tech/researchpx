@@ -290,8 +290,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const count = Object.values(bag).reduce((total, quantity) => total + quantity, 0) + subs.reduce((total, line) => total + line.quantity, 0);
-  const subtotal = subtotalFromBag(bag) + subs.reduce((total, line) => {
-    const price = getOption(line.sku)?.option.price;
+  const subtotal = subtotalFromBag(bag, stock.priceOf) + subs.reduce((total, line) => {
+    const code = getOption(line.sku)?.option.price ?? null;
+    const price = stock.priceOf(line.sku, code);
     return total + (price == null ? 0 : subscribeUnitPrice(price) * line.quantity);
   }, 0);
   const value = useMemo<CartContextValue>(
@@ -322,10 +323,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
-function subtotalFromBag(bag: Bag) {
+function subtotalFromBag(bag: Bag, priceOf: (sku: string, codePrice: number | null) => number | null) {
   return Object.entries(bag).reduce((total, [sku, quantity]) => {
     const match = getOption(sku);
-    return total + (match && match.option.price != null ? match.option.price * quantity : 0);
+    const price = priceOf(sku, match?.option.price ?? null);
+    return total + (price == null ? 0 : price * quantity);
   }, 0);
 }
 

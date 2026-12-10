@@ -11,7 +11,7 @@ function GoogleMark() {
 
 export function GoogleButton({ next, enabled, onClick, className: extra = "" }: { next: string; enabled: boolean; onClick?: () => void; className?: string }) {
   const href = `/api/auth/google/?next=${encodeURIComponent(next)}`;
-  const className = `flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f] ${extra}`;
+  const className = `google-auth flex min-h-12 w-full items-center justify-center gap-3 rounded-[4px] border border-[#747775] bg-white px-3 font-[Arial,Helvetica,sans-serif] text-sm font-medium text-[#1f1f1f] ${extra}`;
 
   if (!enabled) {
     return (
@@ -32,7 +32,7 @@ export function GoogleButton({ next, enabled, onClick, className: extra = "" }: 
 
 export function AuthDivider({ label }: { label: string }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-sm text-[#5d7368]">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-sm text-[#c5ccc8]">
       <span className="h-px bg-[#d7e0db]" />
       <span className="shrink-0">{label}</span>
       <span className="h-px bg-[#d7e0db]" />

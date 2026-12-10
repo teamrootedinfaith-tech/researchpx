@@ -225,6 +225,7 @@ model InventoryItem {
   onHand            Int      @default(0)
   lowStockThreshold Int      @default(5)
   compareAtCents    Int?
+  priceCents        Int?
   updatedAt         DateTime @updatedAt
 }
 

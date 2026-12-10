@@ -80,21 +80,21 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
   return (
     <AccountProvider user={user}>
       <div className="fixed inset-0 z-[70] flex overflow-hidden bg-[#f6f8f7] text-[#14342f]">
-        <aside className="hidden h-full w-60 shrink-0 flex-col bg-[#0f2622] text-[#c9dbd2] lg:flex">
+        <aside className="hidden h-full w-60 shrink-0 flex-col bg-[#111111] text-[#f4f5f4] lg:flex">
           <div className="flex items-center gap-2 px-4 py-5">
             <p className="text-lg font-semibold tracking-tight text-white">
-              Research<span className="text-[#5fd39b]">PX</span>
+              Research<span className="text-[#2bf28a]">PX</span>
             </p>
-            <span className="rounded-full bg-[#1d3d36] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#c9dbd2]">Account</span>
+            <span className="rounded-full bg-[#1a1a1a] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#d7dad8]">Account</span>
           </div>
-          <p className="px-4 pb-2 text-[11px] tracking-[0.14em] text-[#9fb7ac]">YOUR ACCOUNT</p>
+          <p className="px-4 pb-2 text-[11px] tracking-[0.14em] text-[#d7dad8]">YOUR ACCOUNT</p>
           <AccountNav variant="sidebar" />
           <div className="mt-auto border-t border-[#1d3d36] p-3">
-            <Link href="/" className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-[#c9dbd2] hover:bg-[#1d3d36]">
+            <Link href="/" className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-[#f4f5f4] hover:bg-[#1a1a1a]">
               <Store className="size-4" />
               View store
             </Link>
-            <SignOutButton className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-[#c9dbd2] hover:bg-[#1d3d36]" />
+            <SignOutButton className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-[#f4f5f4] hover:bg-[#1a1a1a]" />
           </div>
         </aside>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -108,12 +108,12 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
               </Link>
             </div>
           </header>
-          <header className="flex shrink-0 flex-col bg-[#0f2622] text-white lg:hidden">
+          <header className="flex shrink-0 flex-col bg-[#111111] text-white lg:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <p className="text-lg font-semibold tracking-tight">
-                Research<span className="text-[#5fd39b]">PX</span>
+                Research<span className="text-[#2bf28a]">PX</span>
               </p>
-              <span className="rounded-full bg-[#1d3d36] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#c9dbd2]">Account</span>
+              <span className="rounded-full bg-[#1a1a1a] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#d7dad8]">Account</span>
               <div className="ml-auto flex items-center gap-2">
                 <CartChip light />
                 <Link href="/account/profile/" className="flex size-8 items-center justify-center rounded-full bg-[#184a3c] text-xs" aria-label={accountLabel(user)}>
@@ -149,7 +149,7 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
           const on = active(pathname, link.href);
           const count = counts[link.href] ?? 0;
           return (
-            <Link key={link.href} href={link.href} className={`flex h-10 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 text-sm ${on ? "border-[#5fd39b] font-semibold text-white" : "border-transparent text-[#9fb7ac]"}`}>
+            <Link key={link.href} href={link.href} className={`flex h-10 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 text-sm ${on ? "border-[#2bf28a] font-semibold text-[#2bf28a]" : "border-transparent text-[#f4f5f4]"}`}>
               {link.label}
               {count > 0 && <span className="text-xs tabular-nums">{count}</span>}
             </Link>
@@ -168,7 +168,7 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
           <Link
             key={link.href}
             href={link.href}
-            className={`flex h-10 items-center gap-2 rounded-lg border-l-[3px] px-3 text-sm ${on ? "border-[#5fd39b] bg-[#1d3d36] text-white" : "border-transparent text-[#c9dbd2] hover:bg-[#17332e]"}`}
+            className={`flex h-10 items-center gap-2 rounded-lg border-l-[3px] px-3 text-sm ${on ? "border-[#2bf28a] bg-[#1a1a1a] font-semibold text-white" : "border-transparent text-[#f4f5f4] hover:bg-[#1a1a1a]"}`}
           >
             <Icon className="size-4" />
             {link.label}

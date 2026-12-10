@@ -17,12 +17,14 @@ import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocatio
 import { trackViewContent } from "@/lib/tiktok";
 import { stockLabel } from "@/lib/stock-label";
 import { ComparePrice } from "@/components/compare-price";
+import { CoaReportCard } from "@/components/coa-report-card";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export function ProductView({ product }: { product: Product }) {
   const { requestAdd, requestSubscribe, stockNotice } = useCart();
   const stock = useStock();
+  const listed = (sku: string, code: number | null) => stock.priceOf(sku, code);
   const search = useSyncExternalStore(subscribeToLocation, locationSearch, locationSearchServer);
   const requested = new URLSearchParams(search).get("sku");
   const options = sellableOptions(product);
@@ -58,9 +60,12 @@ export function ProductView({ product }: { product: Product }) {
 
   function tierQuote(item: (typeof tiers)[number]) {
     if (singleTier?.price == null || item.price == null) return null;
+    const singlePrice = listed(singleTier.sku, singleTier.price);
+    const itemPrice = listed(item.sku, item.price);
+    if (singlePrice == null || itemPrice == null) return null;
     const vials = vialCount(item.pack);
-    const compare = singleTier.price * vials;
-    const saved = compare - item.price;
+    const compare = singlePrice * vials;
+    const saved = compare - itemPrice;
     if (saved <= 0.009) return { compare, saved: 0, percent: 0 };
     return { compare, saved, percent: Math.round((saved / compare) * 100) };
   }
@@ -72,10 +77,9 @@ export function ProductView({ product }: { product: Product }) {
   }
 
   useEffect(() => {
-    trackViewContent({ slug: product.slug, name: product.name, price: option.price });
+    trackViewContent({ slug: product.slug, name: product.name, price: listed(option.sku, option.price) });
   }, [option.price, option.sku, product.name, product.slug]);
 
-  const lotFile = lotReports[0]?.file;
   const popularCount = countTiers.some((item) => vialCount(item.pack) === 2) ? 2 : 3;
   const slides = [option.image];
   const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
@@ -140,9 +144,9 @@ export function ProductView({ product }: { product: Product }) {
           <h1 className="mt-1 text-[3.25rem] leading-[0.9] font-black uppercase sm:text-6xl">{product.name}</h1>
           <p className="mt-2 font-mono text-xs font-bold tracking-[0.12em] text-[#a3a8a5] uppercase">8x tested · 99%+ · COA</p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-4xl font-semibold tabular-nums">
-            {option.price == null ? "Price to be confirmed" : <ComparePrice price={option.price} compareCents={shownCompare(option.sku, option.price)} />}
+            {option.price == null ? "Price to be confirmed" : <ComparePrice price={listed(option.sku, option.price) ?? option.price} compareCents={shownCompare(option.sku, listed(option.sku, option.price))} />}
             {option.price != null && (
-              <span className="text-base font-normal text-[#a3a8a5]">{option.size} · {moneyExact(option.price / Math.max(count, 1))} / vial</span>
+              <span className="text-base font-normal text-[#a3a8a5]">{option.size} · {moneyExact((listed(option.sku, option.price) ?? option.price) / Math.max(count, 1))} / vial</span>
             )}
           </p>
         </header>
@@ -196,15 +200,15 @@ export function ProductView({ product }: { product: Product }) {
                         <PackVisual src={vialPhoto} alt="" count={vials} />
                       </span>
                       <span className="mt-2 block text-sm">{item.pack}</span>
-                      <span className="mt-1 block font-semibold tabular-nums">{item.price != null ? <ComparePrice price={item.price} compareCents={shownCompare(item.sku, item.price)} /> : moneyExact(0)}</span>
+                      <span className="mt-1 block font-semibold tabular-nums">{item.price != null ? <ComparePrice price={listed(item.sku, item.price) ?? item.price} compareCents={shownCompare(item.sku, listed(item.sku, item.price))} /> : moneyExact(0)}</span>
                       {quote && quote.saved > 0 ? (
                         <>
                           <span className="block text-xs text-[#4d6558] line-through">{moneyExact(quote.compare)}</span>
-                          <span className="block text-xs text-[#4d6558]">{moneyExact((item.price ?? 0) / vials)} / vial</span>
+                          <span className="block text-xs text-[#4d6558]">{moneyExact((listed(item.sku, item.price) ?? 0) / vials)} / vial</span>
                           <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-2 py-0.5 text-xs font-semibold text-white">Save {quote.percent}%</span>
                         </>
                       ) : (
-                        <span className="block text-xs text-[#4d6558]">{moneyExact(item.price ?? 0)} / vial</span>
+                        <span className="block text-xs text-[#4d6558]">{moneyExact(listed(item.sku, item.price) ?? 0)} / vial</span>
                       )}
                     </button>
                   );
@@ -225,7 +229,7 @@ export function ProductView({ product }: { product: Product }) {
                 <span className="block text-sm font-bold">Subscribe & Save {Math.round(subscribeDiscount * 100)}%</span>
                 <span className="block text-xs text-[#4d6558]">{cadenceLabel(cadence)}</span>
               </span>
-              <span className="shrink-0 text-sm font-bold tabular-nums">{moneyExact(subscribeUnitPrice(option.price))}</span>
+              <span className="shrink-0 text-sm font-bold tabular-nums">{moneyExact(subscribeUnitPrice(listed(option.sku, option.price) ?? option.price))}</span>
             </label>
           )}
 
@@ -241,7 +245,7 @@ export function ProductView({ product }: { product: Product }) {
             ) : (
               <BuyButton
                 sku={option.sku}
-                label={subscribe && canSubscribe(option.sku) ? `Subscribe · ${moneyExact(subscribeUnitPrice(option.price))}` : `Add to cart · ${moneyExact(option.price)}`}
+                label={subscribe && canSubscribe(option.sku) ? `Subscribe · ${moneyExact(subscribeUnitPrice(listed(option.sku, option.price) ?? option.price))}` : `Add to cart · ${moneyExact(listed(option.sku, option.price) ?? option.price)}`}
                 onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
               />
             )}
@@ -269,10 +273,10 @@ export function ProductView({ product }: { product: Product }) {
                     Box of 10
                     <span className="rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] tracking-wide text-white">CASE PRICE</span>
                   </p>
-                  <p className="mt-0.5 text-sm text-[#4d6558]">10 vials · {moneyExact(box.price / 10)} / vial</p>
+                  <p className="mt-0.5 text-sm text-[#4d6558]">10 vials · {moneyExact((listed(box.sku, box.price) ?? box.price) / 10)} / vial</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-xl font-semibold tabular-nums"><ComparePrice price={box.price} compareCents={shownCompare(box.sku, box.price)} /></p>
+                  <p className="text-xl font-semibold tabular-nums"><ComparePrice price={listed(box.sku, box.price) ?? box.price} compareCents={shownCompare(box.sku, listed(box.sku, box.price))} /></p>
                   {tierQuote(box) && tierQuote(box)!.saved > 0 && (
                     <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                       Save {tierQuote(box)!.percent}%
@@ -298,20 +302,20 @@ export function ProductView({ product }: { product: Product }) {
               For Research Use Only
             </li>
           </ul>
-          {lotFile ? (
-            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-              <a href={lotFile} className="inline-flex min-h-11 items-center underline underline-offset-4">
-                COA for this lot{lotReports.length === 1 ? ` · ${lotReports[0].lot}` : ""}
-              </a>
-              <Link href={`/documents/?q=${encodeURIComponent(lotReports[0]?.lot ?? product.name)}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
-                COA library
-              </Link>
-            </p>
-          ) : null}
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
+      <section className="mt-8" aria-label="Certificate of Analysis illustration">
+        <CoaReportCard />
+        {lotReports.length > 0 ? (
+          <a href={lotReports.length === 1 ? lotReports[0].file : `/documents/?q=${encodeURIComponent(lotReports[0]?.lot ?? product.name)}`} className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] md:w-auto">
+            Open the COA for this size
+          </a>
+        ) : (
+          <p className="mt-4 rounded-xl border border-dashed border-white/25 px-4 py-3 text-sm font-semibold">COA: not on file</p>
+        )}
+      </section>
       <ProductDossier product={product} option={option} />
 
       <details className="group mt-8 border-y border-white/12">
@@ -356,6 +360,7 @@ export function ProductView({ product }: { product: Product }) {
 
 function DiluentCard({ productName, diluent }: { productName: string; diluent: Product }) {
   const { requestAdd } = useCart();
+  const stock = useStock();
   const sizes = diluent.options.filter((item) => item.price != null && vialCount(item.pack) === 1);
   const [sku, setSku] = useState(sizes[0]?.sku ?? "");
   const chosen = sizes.find((item) => item.sku === sku) ?? sizes[0];
@@ -392,12 +397,12 @@ function DiluentCard({ productName, diluent }: { productName: string; diluent: P
               onClick={() => setSku(item.sku)}
               className={`h-11 rounded-[6px] border px-3 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
             >
-              {item.size} · {moneyExact(item.price ?? 0)}
+              {item.size} · {moneyExact(stock.priceOf(item.sku, item.price) ?? 0)}
             </button>
           );
         })}
       </div>
-      <BuyButton sku={chosen.sku} label={`Add to cart · ${moneyExact(chosen.price)}`} className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(chosen.sku, 1)} />
+      <BuyButton sku={chosen.sku} label={`Add to cart · ${moneyExact(stock.priceOf(chosen.sku, chosen.price) ?? chosen.price)}`} className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(chosen.sku, 1)} />
       <Link href={`/products/${diluent.slug}/`} className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">
         View details
       </Link>
@@ -419,6 +424,5 @@ function BuyButton({ sku, label, onClick, className = "h-12 w-full rounded-full 
 function RelatedCard({ product }: { product: Product }) {
   const soldOut = useCardSoldOut(product);
   const stock = useStock();
-  const priced = product.options.find((option) => option.price != null);
-  return <ProductCard product={product} heading="h3" soldOut={soldOut} compareCents={priced ? stock.compareAt(priced.sku) : null} />;
+  return <ProductCard product={product} heading="h3" soldOut={soldOut} priceCents={stock.prices} compareAt={stock.compareMap} />;
 }

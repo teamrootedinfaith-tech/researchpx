@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { moneyExact, packSavings, vialCount } from "@/lib/catalog";
 import { cartOffers, shippingHint, type CartOffer } from "@/lib/offers";
+import { useStock } from "@/components/stock-provider";
 import { useEffect, useRef, useState } from "react";
 
 export function CartOffers({
@@ -110,8 +111,11 @@ function OfferCard({
   onSwitch?: (sku: string, replaceSku: string) => void;
 }) {
   const [sku, setSku] = useState(offer.options[0].sku);
+  const stock = useStock();
   const option = offer.options.find((item) => item.sku === sku) ?? offer.options[0];
-  const saved = packSavings(offer.product, option);
+  const priceFor = (id: string, code: number) => stock.priceOf(id, code) ?? code;
+  const saved = packSavings(offer.product, option, priceFor);
+  const shown = priceFor(option.sku, option.price ?? 0);
   const vials = vialCount(option.pack);
 
   return (
@@ -120,11 +124,11 @@ function OfferCard({
       <p className="mt-2 text-[0.68rem] font-medium tracking-[0.14em] text-[#1a5c3a] uppercase">{offer.reason}</p>
       <p className="font-medium leading-tight">{offer.product.name}</p>
       <p className="mt-1 text-sm tabular-nums">
-        {option.size} · {option.pack} · {moneyExact(option.price ?? 0)}
+        {option.size} · {option.pack} · {moneyExact(shown)}
       </p>
       {saved ? (
         <p className="mt-1 text-xs text-[#1f6b45]">
-          Save {moneyExact(saved)} · {moneyExact((option.price ?? 0) / vials)} per vial
+          Save {moneyExact(saved)} · {moneyExact(shown / vials)} per vial
         </p>
       ) : (
         <p className="mt-1 text-xs leading-snug text-[#4d6558]">{offer.detail}</p>
@@ -139,7 +143,7 @@ function OfferCard({
           >
             {offer.options.map((item) => (
               <option key={item.sku} value={item.sku}>
-                {item.size} · {item.pack} · {moneyExact(item.price ?? 0)}
+                {item.size} · {item.pack} · {moneyExact(priceFor(item.sku, item.price ?? 0))}
               </option>
             ))}
           </select>

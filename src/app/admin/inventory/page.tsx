@@ -51,6 +51,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
               <th className="px-3 py-2 font-medium">COA</th>
               <th className="px-3 py-2 font-medium">On hand</th>
               <th className="px-3 py-2 font-medium">Low at</th>
+              <th className="px-3 py-2 font-medium">Price</th>
               <th className="px-3 py-2 font-medium">Compare at</th>
             </tr>
           </thead>
@@ -69,7 +70,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                 <td className="px-3 py-3">{row.pack}</td>
                 <td className="px-3 py-3 font-mono">{row.lot || "—"}</td>
                 <td className="px-3 py-3">{row.coaOnFile ? "On file" : "Missing"}</td>
-                <td className="px-3 py-3" colSpan={3}>
+                <td className="px-3 py-3" colSpan={4}>
                   <form action={saveInventoryAction} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="sku" value={row.sku} />
                     <label className="grid gap-1 text-[11px] uppercase tracking-wide text-[#4d6558]">
@@ -79,6 +80,10 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                     <label className="grid gap-1 text-[11px] uppercase tracking-wide text-[#4d6558]">
                       Low at
                       <input name="threshold" type="number" min={0} step={1} defaultValue={row.threshold} aria-label={`${row.sku} low stock`} className="h-9 w-20 rounded border border-[#e3e8e5] bg-white px-2 text-sm normal-case" />
+                    </label>
+                    <label className="grid gap-1 text-[11px] uppercase tracking-wide text-[#4d6558]">
+                      Price
+                      <input name="price" type="number" min={0.01} step="0.01" required defaultValue={(row.priceCents != null ? row.priceCents / 100 : row.price) == null ? "" : ((row.priceCents != null ? row.priceCents / 100 : row.price) as number).toFixed(2)} aria-label={`${row.sku} price`} className="h-9 w-24 rounded border border-[#e3e8e5] bg-white px-2 text-sm normal-case" />
                     </label>
                     <label className="grid gap-1 text-[11px] uppercase tracking-wide text-[#4d6558]">
                       Compare at

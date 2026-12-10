@@ -42,7 +42,7 @@ export function CartH20Upsell({
               onClick={() => setSku(option.sku)}
               className={`h-11 rounded-[6px] border px-3 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
             >
-              {option.size} · {moneyExact(option.price)}
+              {option.size} · {moneyExact(stock.priceOf(option.sku, option.price) ?? option.price)}
             </button>
           );
         })}

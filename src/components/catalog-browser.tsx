@@ -153,6 +153,5 @@ export function CatalogBrowser() {
 function CatalogCard({ product, sku, priority }: { product: Product; sku?: string; priority: boolean }) {
   const soldOut = useCardSoldOut(product, sku);
   const stock = useStock();
-  const priced = product.options.find((option) => option.price != null && (!sku || option.sku === sku)) ?? product.options.find((option) => option.price != null);
-  return <ProductCard product={product} sku={sku} priority={priority} soldOut={soldOut} compareCents={priced ? stock.compareAt(priced.sku) : null} />;
+  return <ProductCard product={product} sku={sku} priority={priority} soldOut={soldOut} priceCents={stock.prices} compareAt={stock.compareMap} />;
 }

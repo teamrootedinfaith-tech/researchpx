@@ -31,5 +31,5 @@ export function FeaturedGrid() {
 function FeaturedCard({ product, sku, priority, wide }: { product: Product; sku: string; priority: boolean; wide: boolean }) {
   const soldOut = useCardSoldOut(product, sku);
   const stock = useStock();
-  return <ProductCard product={product} sku={sku} priority={priority} heading="h3" soldOut={soldOut} compareCents={stock.compareAt(sku)} sizes={wide ? "(max-width: 768px) 100vw, 320px" : undefined} />;
+  return <ProductCard product={product} sku={sku} priority={priority} heading="h3" soldOut={soldOut} priceCents={stock.prices} compareAt={stock.compareMap} sizes={wide ? "(max-width: 768px) 100vw, 320px" : undefined} />;
 }
