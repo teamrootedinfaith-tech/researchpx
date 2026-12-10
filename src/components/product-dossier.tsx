@@ -1,7 +1,7 @@
 "use client";
 
 import type { Product } from "@/data/catalog";
-import { certificatesForSku } from "@/data/certificates";
+import { certificatesForSku, coaTestedLabel } from "@/data/certificates";
 import { baseSku } from "@/lib/packs";
 import { citationHref, factsFor, type Citation } from "@/data/facts";
 import { componentNote, composition, materialForm, moneyExact } from "@/lib/catalog";
@@ -249,7 +249,9 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               {
                 q: "Is a certificate of analysis available?",
                 a: lotReports.length
-                  ? "Yes, for this size. The COA section links the laboratory PDF and repeats the lot, date, and tests printed on it."
+                  ? lotReports[0].testedSize
+                    ? `Yes. ${coaTestedLabel(lotReports[0])}. The same PDF is shown for every vial size of this product.`
+                    : "Yes, for this size. The COA section links the laboratory PDF and repeats the lot, date, and tests printed on it."
                   : "Not for this size. A certificate for a different size is not treated as a match.",
               },
               {

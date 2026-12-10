@@ -1,4 +1,4 @@
-import type { Certificate } from "@/data/certificates";
+import { coaTestedLabel, type Certificate } from "@/data/certificates";
 
 export function CertificateCard({ certificate }: { certificate: Certificate }) {
   const purity = certificate.purity ? `${certificate.purity}%` : "Not printed";
@@ -13,6 +13,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
     <article className="rounded-2xl border bg-white p-5 md:p-6">
       <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Certificate on file</p>
       <h3 className="mt-2 text-xl">{certificate.productName}</h3>
+      {certificate.testedSize ? <p className="mt-2 text-sm font-semibold">{coaTestedLabel(certificate)}</p> : null}
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-[#526559]">Lot</dt>

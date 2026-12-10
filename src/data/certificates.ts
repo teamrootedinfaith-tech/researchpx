@@ -15,6 +15,8 @@ export type Certificate = {
   tests: string[];
   file: string;
   sourceUrl: string;
+  /** Printed sample size when this PDF is shown on other catalog sizes. */
+  testedSize?: string;
 };
 
 export const certificates: Certificate[] = [
@@ -23,7 +25,8 @@ export const certificates: Certificate[] = [
     "productName": "PX 3-RT 30 mg",
     "lot": "427H-YJGV",
     "date": "2026-11-29",
-    "skus": ["PX-3-RT_30mg"],
+    "skus": ["PX-3-RT_10mg", "PX-3-RT_30mg"],
+    "testedSize": "30 mg",
     "lab": "Accumark Labs",
     "purity": "99.879",
     "puritySpec": "≥ 98 %",
@@ -39,7 +42,8 @@ export const certificates: Certificate[] = [
     "productName": "PX 2-TZ 30 mg",
     "lot": "D23Y-W38R",
     "date": "2026-11-29",
-    "skus": ["PX-2-TZ_30mg"],
+    "skus": ["PX-2-TZ_10mg", "PX-2-TZ_30mg"],
+    "testedSize": "30 mg",
     "lab": "Accumark Labs",
     "purity": "99.952",
     "puritySpec": "≥ 98 %",
@@ -1111,6 +1115,14 @@ export const certificates: Certificate[] = [
 
 export function certificatesForSku(sku: string) {
   return certificates.filter((item) => item.skus.includes(sku)).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Lab, tested size, and the published date printed on the PDF. */
+export function coaTestedLabel(certificate: Certificate) {
+  if (!certificate.testedSize) return "";
+  const [year, month, day] = certificate.date.split("-");
+  if (!year || !month || !day) return "";
+  return `${certificate.lab}, ${certificate.testedSize} lot, tested ${Number(month)}/${Number(day)}/${year}`;
 }
 
 export function productHasCertificate(skus: string[]) {
