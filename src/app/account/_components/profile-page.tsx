@@ -8,15 +8,15 @@ export function ProfileScreen() {
   const { user } = useAccount();
   const name = accountLabel(user);
   return (
-    <section className="mx-auto grid max-w-xl gap-4">
+    <section className="mx-auto grid min-w-0 max-w-xl gap-4">
       {!user.emailVerified && <VerifyBanner user={user} />}
       {user.emailVerified && (
       <>
       <div className="flex items-center gap-3">
         <span className="flex size-14 items-center justify-center rounded-full bg-[#184a3c] text-xl text-white">{name.charAt(0).toUpperCase()}</span>
         <div>
-          <h1 className="text-[22px] font-semibold">{name}</h1>
-          <p className="text-sm text-[#4d6558]">{user.email || "—"}</p>
+          <h1 className="text-[22px] font-semibold break-words">{name}</h1>
+          <p className="text-sm break-all text-[#4d6558]">{user.email || "—"}</p>
         </div>
       </div>
       <section className={`${cardClass} p-4 text-sm`}>

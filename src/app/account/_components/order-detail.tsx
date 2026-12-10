@@ -49,7 +49,7 @@ export function OrderDetail() {
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="grid gap-4">
-          <div className={`${cardClass} overflow-x-auto`}>
+          <div className={`${cardClass} max-w-full overflow-x-auto`}>
             <h2 className="px-4 pt-4 font-semibold">Items</h2>
             <table className="mt-2 w-full min-w-[720px] text-left text-sm">
               <thead className="text-[12px] uppercase tracking-wide text-[#4d6558]">

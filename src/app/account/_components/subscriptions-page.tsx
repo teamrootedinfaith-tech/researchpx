@@ -12,7 +12,7 @@ export function SubscriptionsScreen() {
   if (!user.emailVerified) return <VerifyBanner user={user} />;
   const active = subscriptions.filter((item) => item.status !== "cancelled");
   return (
-    <section className="grid gap-4">
+    <section className="grid min-w-0 gap-4">
       <div>
         <h1 className="text-[22px] font-semibold">Subscriptions</h1>
         <p className="text-sm text-[#4d6558]">

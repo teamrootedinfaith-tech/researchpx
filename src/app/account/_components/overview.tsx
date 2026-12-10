@@ -37,8 +37,8 @@ export function Overview() {
   if (!user.emailVerified) {
     return (
       <section>
-        <h1 className="text-[28px] font-semibold">{accountLabel(user)}</h1>
-        <p className="mt-1 text-sm text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
+        <h1 className="text-[28px] font-semibold break-words">{accountLabel(user)}</h1>
+        <p className="mt-1 text-sm break-words text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
         <div className="mt-4">
           <VerifyBanner user={user} />
         </div>
@@ -54,12 +54,12 @@ export function Overview() {
     return [{ sku, quantity, name: match.product.name, size: match.option.size, pack: match.option.pack, price: match.option.price, image: match.option.image }];
   });
   return (
-    <section className="grid gap-4">
-      <div>
-        <h1 className="text-[28px] font-semibold">{welcomeTitle(user)}</h1>
-        <p className="mt-1 text-sm text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
+    <section className="grid min-w-0 gap-4">
+      <div className="min-w-0">
+        <h1 className="text-[28px] font-semibold break-words">{welcomeTitle(user)}</h1>
+        <p className="mt-1 text-sm break-words text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Plan" value={planTitle(tier, cycle)} detail={planPrice(tier, cycle)} />
         <Kpi label="Points" value={String(points)} detail={pointsHint(points, tier)} />
         <Kpi label="Subscriptions" value={String(active.length)} detail={active.length === 0 ? "None yet" : managed?.nextDeliveryAt ? `Next delivery ${placedStamp(managed.nextDeliveryAt)}` : "None yet"} />
@@ -227,14 +227,14 @@ export function Overview() {
           )}
         </div>
       ) : (
-        <section className={`${cardClass} overflow-hidden`}>
+        <section className={`${cardClass} max-w-full overflow-hidden`}>
           <div className="flex items-center justify-between px-4 pt-4">
             <h2 className="text-lg font-semibold">Latest orders</h2>
             <Link href="/account/orders/" className="text-sm text-[#184a3c] underline-offset-2 hover:underline">
               View all
             </Link>
           </div>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 min-w-0 max-w-full overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="text-[12px] uppercase tracking-wide text-[#4d6558]">
                 <tr className="border-b border-[#e3e8e5]">
@@ -286,8 +286,8 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail: s
   return (
     <div className={`${cardClass} p-4`}>
       <p className="text-sm text-[#4d6558]">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
-      <p className="text-sm text-[#4d6558]">{detail}</p>
+      <p className="mt-1 text-2xl font-semibold break-words">{value}</p>
+      <p className="text-sm break-words text-[#4d6558]">{detail}</p>
     </div>
   );
 }

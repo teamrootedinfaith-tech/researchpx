@@ -16,7 +16,7 @@ export function MembershipScreen() {
   const currentName = tier === "none" ? "No plan" : tier === "member" ? "Member" : `${tier === "vip" ? "VIP" : "Founder"} ${cycle === "annual" ? "Annual" : "Monthly"}`;
   const currentPrice = tier === "vip" || tier === "founder" ? (cycle === "annual" ? `${moneyExact(membershipPrices[tier].annual)} a year` : `${moneyExact(membershipPrices[tier].monthly)} a month`) : tier === "member" ? "Free" : "Choose a plan to earn points";
   return (
-    <section className="grid gap-4">
+    <section className="grid min-w-0 gap-4">
       <div>
         <h1 className="text-[22px] font-semibold">Membership</h1>
         <p className="text-sm text-[#4d6558]">Your plan and points. Cancel anytime.</p>
@@ -152,7 +152,7 @@ function PaidPlan({
       <p className="mt-2 text-sm text-[#4d6558]">
         Annual {moneyExact(savings.annual)} · saves {moneyExact(savings.saved)} vs a year of monthly.
       </p>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex min-w-0 flex-wrap gap-2">
         {(["monthly", "annual"] as const).map((item) => (
           <button key={item} type="button" className={`h-9 rounded-full px-3 text-sm ${selected === item ? "bg-[#184a3c] text-white" : "border border-[#e3e8e5]"}`} onClick={() => onSelect(item)}>
             {item === "monthly" ? "Monthly" : "Annual"} · {moneyExact(item === "monthly" ? membershipPrices[tier].monthly : membershipPrices[tier].annual)}

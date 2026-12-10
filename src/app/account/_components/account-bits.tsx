@@ -7,7 +7,7 @@ import { pointsMultiplier } from "@/lib/membership";
 import { Check, Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
-export const cardClass = "rounded-xl border border-[#e3e8e5] bg-white shadow-sm";
+export const cardClass = "min-w-0 max-w-full rounded-xl border border-[#e3e8e5] bg-white shadow-sm";
 
 const railSkus = ["ghk1", "bpc", "PX-3-RT_10mg", "PX-2-TZ_10mg", "PX-1-SM_10mg", "PX-H20_10mL"];
 
@@ -73,16 +73,16 @@ export function ProductRail() {
   });
   return (
     <section className={`${cardClass} p-4`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Add to your next order</h2>
-          <p className="text-sm text-[#4d6558]">Adds to your bag. Checkout stays on the store.</p>
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold break-words">Add to your next order</h2>
+          <p className="text-sm break-words text-[#4d6558]">Adds to your bag. Checkout stays on the store.</p>
         </div>
         <Link href="/catalog/" className="shrink-0 text-sm text-[#184a3c] underline-offset-2 hover:underline">
           See the catalog
         </Link>
       </div>
-      <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+      <div className="mt-4 flex w-full min-w-0 gap-3 overflow-x-auto overscroll-x-contain pb-1">
         {cards.map((item) => {
           const added = (bag[item.sku] ?? 0) > 0;
           return (

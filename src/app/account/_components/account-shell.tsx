@@ -79,7 +79,7 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
 
   return (
     <AccountProvider user={user}>
-      <div className="fixed inset-0 z-[70] flex overflow-hidden bg-[#f6f8f7] text-[#14342f]">
+      <div className="fixed inset-0 z-[70] flex max-w-full overflow-hidden bg-[#f6f8f7] text-[#14342f]">
         <aside className="hidden h-full w-60 shrink-0 flex-col bg-[#111111] text-[#f4f5f4] lg:flex">
           <div className="flex items-center gap-2 px-4 py-5">
             <p className="text-lg font-semibold tracking-tight text-white">
@@ -108,7 +108,7 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
               </Link>
             </div>
           </header>
-          <header className="flex shrink-0 flex-col bg-[#111111] text-white lg:hidden">
+          <header className="flex min-w-0 shrink-0 flex-col overflow-hidden bg-[#111111] text-white lg:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <p className="text-lg font-semibold tracking-tight">
                 Research<span className="text-[#2bf28a]">PX</span>
@@ -123,8 +123,8 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
             </div>
             <AccountNav variant="tabs" />
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-6xl px-4 py-6">
+          <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+            <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6">
               {children}
               <p className="mt-8 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
             </div>
@@ -144,7 +144,7 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
   };
   if (variant === "tabs") {
     return (
-      <nav aria-label="Account" className="flex gap-4 overflow-x-auto px-4 pb-2">
+      <nav aria-label="Account" className="flex w-full min-w-0 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2">
         {links.map((link) => {
           const on = active(pathname, link.href);
           const count = counts[link.href] ?? 0;

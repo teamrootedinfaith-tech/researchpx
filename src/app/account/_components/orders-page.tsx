@@ -12,7 +12,7 @@ export function OrdersScreen() {
   const { requestAdd } = useCart();
   if (!user.emailVerified) return <VerifyBanner user={user} />;
   return (
-    <section>
+    <section className="min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold">Orders</h1>
@@ -29,7 +29,7 @@ export function OrdersScreen() {
           <EmptyOrders />
         </div>
       ) : (
-        <div className={`${cardClass} mt-4 overflow-x-auto`}>
+        <div className={`${cardClass} mt-4 max-w-full overflow-x-auto`}>
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="text-[12px] uppercase tracking-wide text-[#4d6558]">
               <tr className="border-b border-[#e3e8e5]">
