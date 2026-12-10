@@ -7,7 +7,7 @@ import { ProductDossier } from "@/components/product-dossier";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
-import { certificatesForSku, coaTestedLabel } from "@/data/certificates";
+import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
 import { KitThumb, PackVisual } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
@@ -309,12 +309,9 @@ export function ProductView({ product }: { product: Product }) {
       <section className="mt-8" aria-label="Certificate of Analysis illustration">
         <CoaReportCard />
         {lotReports.length > 0 ? (
-          <div className="mt-4">
-            <a href={lotReports.length === 1 ? lotReports[0].file : `/documents/?q=${encodeURIComponent(lotReports[0]?.lot ?? product.name)}`} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] md:w-auto">
-              {lotReports[0]?.testedSize ? "Open the COA" : "Open the COA for this size"}
-            </a>
-            {lotReports[0]?.testedSize ? <p className="mt-2 text-sm font-semibold text-[#d7dad8]">{coaTestedLabel(lotReports[0])}</p> : null}
-          </div>
+          <a href={lotReports.length === 1 ? lotReports[0].file : `/documents/?q=${encodeURIComponent(lotReports[0]?.lot ?? product.name)}`} className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] md:w-auto">
+            {lotReports.length === 1 && (lotReports[0].file === "/coas/px-3-rt.pdf" || lotReports[0].file === "/coas/px-2-tz.pdf") ? "Open the COA" : "Open the COA for this size"}
+          </a>
         ) : (
           <p className="mt-4 rounded-xl border border-dashed border-white/25 px-4 py-3 text-sm font-semibold">COA: not on file</p>
         )}
@@ -331,7 +328,7 @@ export function ProductView({ product }: { product: Product }) {
           {[
             ["Form", materialForm(product)],
             ["Size", option.size],
-            ["COA lot", lotReports.length === 1 ? (lotReports[0].testedSize ? coaTestedLabel(lotReports[0]) : lotReports[0].lot) : lotReports.length > 1 ? "Lots on file" : "Not posted"],
+            ["COA lot", lotReports.length === 1 ? lotReports[0].lot : lotReports.length > 1 ? "Lots on file" : "Not posted"],
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="font-mono text-[0.68rem] tracking-[0.14em] text-[#48745e] uppercase">{label}</dt>

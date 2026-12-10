@@ -5,7 +5,7 @@ import { CtaBand } from "@/components/cta-band";
 import { SectionHeader } from "@/components/section-header";
 import { Suspense } from "react";
 import { catalog } from "@/data/catalog";
-import { certificates, certificatesForSku, coaTestedLabel } from "@/data/certificates";
+import { certificates, certificatesForSku } from "@/data/certificates";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -73,7 +73,7 @@ export default function DocumentsPage() {
                     {product.name}
                   </Link>
                   <p className="text-[#4d6558]">{option.size} · {option.pack}</p>
-                  <p className="mt-2 break-words">{latest ? (latest.testedSize ? coaTestedLabel(latest) : `Lot ${latest.lot}`) : "Not on file"}</p>
+                  <p className="mt-2 break-words">{latest ? `Lot ${latest.lot}` : "Not on file"}</p>
                   {reports.length > 1 ? <p className="text-sm text-[#4d6558]">{reports.length} certificates</p> : null}
                   <p className="text-sm">{latest?.purity ? `${latest.purity}%` : "—"}</p>
                 </li>
@@ -108,7 +108,7 @@ export default function DocumentsPage() {
                       <td className="px-4 py-3">
                         {latest ? (
                           <a className="underline underline-offset-4" href={latest.file}>
-                            {latest.testedSize ? coaTestedLabel(latest) : `Lot ${latest.lot}`}
+                            Lot {latest.lot}
                           </a>
                         ) : (
                           "Not on file"
