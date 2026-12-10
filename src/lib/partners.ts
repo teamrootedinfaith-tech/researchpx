@@ -114,6 +114,77 @@ export function commissionForOrder(input: {
   return { kind: "percent", rate, amountCents: amount, creditCents: amount * scale, status: "accruing", note: "" };
 }
 
+export type CountedOrder = {
+  id: string;
+  status: string;
+  email: string;
+  userId: string | null;
+  merchandiseCents: number;
+  promoCents: number;
+  paymentDiscountCents: number;
+  productCostCents: number | null;
+};
+
+export type LadderRow = {
+  reversed: boolean;
+  note: string;
+  draft: CommissionDraft | null;
+  /** Null when profit cannot be calculated. Otherwise the same cents the partner desk stores. */
+  displayCents: number | null;
+  tooltip: string;
+};
+
+const missingProfitTip = "Product cost or shipping cost is not on file, so profit on this order cannot be calculated.";
+
+/** Same order index, buyer count, and commissionForOrder call the partner desk uses. */
+export function commissionDraftsForOrders(input: {
+  orders: CountedOrder[];
+  partnerUserId: string;
+  partnerEmail: string;
+  shippingCostCents: number | null;
+  overrideBps?: number | null;
+  asCredit?: boolean;
+}) {
+  const rows = new Map<string, LadderRow>();
+  let referred = 0;
+  const customers = new Set<string>();
+  for (const order of input.orders) {
+    const self = isSelfReferral({
+      partnerUserId: input.partnerUserId,
+      partnerEmail: input.partnerEmail,
+      buyerUserId: order.userId,
+      buyerEmail: order.email,
+      buyerOwnsCode: order.userId === input.partnerUserId,
+    });
+    const refunded = order.status === "refunded" || order.status === "cancelled" || order.status === "canceled";
+    if (self || refunded) {
+      rows.set(order.id, { reversed: true, note: self ? "self_referral" : "refund", draft: null, displayCents: null, tooltip: "" });
+      continue;
+    }
+    if (order.status !== "paid") continue;
+    referred += 1;
+    customers.add(order.email.trim().toLowerCase());
+    const draft = commissionForOrder({
+      orderIndex: referred,
+      qualifiedCustomers: customers.size,
+      discountedSubtotalCents: paidProductCents(order),
+      productCostCents: order.productCostCents,
+      shippingCostCents: input.shippingCostCents,
+      overrideBps: input.overrideBps,
+      asCredit: input.asCredit,
+    });
+    const missingProfit = draft.kind === "profit" && draft.status === "pending_review";
+    rows.set(order.id, {
+      reversed: false,
+      note: draft.note,
+      draft,
+      displayCents: missingProfit ? null : input.asCredit ? draft.creditCents : draft.amountCents,
+      tooltip: missingProfit ? missingProfitTip : "",
+    });
+  }
+  return { rows, customers: customers.size };
+}
+
 export function approvalStatus(input: { status: string; shippedAt: Date | null; now: Date }) {
   if (input.status === "reversed" || input.status === "paid" || input.status === "pending_review" || input.status === "approved") return input.status;
   if (!input.shippedAt) return "accruing";

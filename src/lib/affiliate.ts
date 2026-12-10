@@ -20,15 +20,6 @@ export function normalizeAffiliateCode(raw: string) {
   return raw.trim().toUpperCase();
 }
 
-export function rateIsSet(rateBps: number | null | undefined) {
-  return rateBps != null && rateBps > 0;
-}
-
-export function commissionCents(netCents: number, rateBps: number | null | undefined) {
-  if (!rateIsSet(rateBps)) return null;
-  return Math.round(netCents * (rateBps as number) / 10000);
-}
-
 export function orderMoney(order: Pick<AffiliateOrder, "merchandiseCents" | "promoCents" | "subscribeCents" | "membershipCents" | "paymentDiscountCents" | "lines">): MoneyParts {
   const discountCents = order.promoCents + order.subscribeCents + order.membershipCents + order.paymentDiscountCents;
   return {
@@ -83,9 +74,8 @@ export function inRange(date: Date, bounds: { from: Date | null; to: Date | null
   return true;
 }
 
-export function portalRow(order: AffiliateOrder, rateBps: number | null | undefined) {
+export function portalRow(order: AffiliateOrder & { commissionCents: number | null }) {
   const money = orderMoney(order);
-  const paid = isPaidSale(order.status);
   return {
     date: order.createdAt.toISOString(),
     orderNumber: maskOrderNumber(order.number),
@@ -94,7 +84,7 @@ export function portalRow(order: AffiliateOrder, rateBps: number | null | undefi
     discountCents: money.discountCents,
     netCents: money.netCents,
     status: order.status,
-    commissionCents: paid ? commissionCents(money.netCents, rateBps) : null,
+    commissionCents: order.commissionCents,
   };
 }
 
@@ -104,24 +94,25 @@ export function portalRowIsPrivate(row: Record<string, unknown>) {
   return hiddenKeys.every((key) => !(key in row));
 }
 
-export function summarize(orders: AffiliateOrder[], rateBps: number | null | undefined) {
+export function summarize(orders: (AffiliateOrder & { commissionCents: number | null })[]) {
   const paid = orders.filter((order) => isPaidSale(order.status));
   const closed = orders.filter((order) => isClosedOut(order.status));
   let revenueCents = 0;
   let units = 0;
-  let commission: number | null = rateIsSet(rateBps) ? 0 : null;
+  let commission = 0;
+  let unknown = false;
   for (const order of paid) {
     const money = orderMoney(order);
     revenueCents += money.netCents;
     units += money.units;
-    const cut = commissionCents(money.netCents, rateBps);
-    if (commission != null && cut != null) commission += cut;
+    if (order.commissionCents == null) unknown = true;
+    else commission += order.commissionCents;
   }
   return {
     paidOrders: paid.length,
     revenueCents,
     units,
-    commissionCents: commission,
+    commissionCents: unknown ? null : commission,
     excludedOrders: closed.length,
   };
 }
@@ -186,7 +177,7 @@ export function scopedUserId(sessionUserId: string | null | undefined, requested
   return { ok: true as const, userId: sessionUserId };
 }
 
-export function owedCents(commissionCents: number | null, paidOutCents: number) {
-  if (commissionCents == null) return null;
-  return commissionCents - paidOutCents;
+export function owedCents(earnedCents: number | null, paidOutCents: number) {
+  if (earnedCents == null) return null;
+  return earnedCents - paidOutCents;
 }

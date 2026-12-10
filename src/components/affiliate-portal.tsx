@@ -1,7 +1,6 @@
 import { CopyText } from "@/components/copy-text";
 import { ShareLink } from "@/components/partner-share";
 import { moneyExact } from "@/lib/catalog";
-import { rateIsSet } from "@/lib/affiliate";
 
 export type PortalCode = { code: string; link: string };
 export type PortalSummary = { paidOrders: number; revenueCents: number; units: number; commissionCents: number | null; excludedOrders: number };
@@ -15,12 +14,12 @@ export type PortalOrder = {
   netCents: number;
   status: string;
   commissionCents: number | null;
+  tooltip?: string;
 };
 
 export type PortalData = {
   name: string;
   status: string;
-  rateBps: number | null;
   codes: PortalCode[];
   summary: PortalSummary;
   days: PortalDay[];
@@ -32,12 +31,9 @@ function money(cents: number) {
   return moneyExact(cents / 100);
 }
 
-function rateLabel(rateBps: number | null) {
-  return rateIsSet(rateBps) ? `${((rateBps as number) / 100).toFixed(2).replace(/\.00$/, "")}%` : "not set";
-}
-
-function commissionLabel(cents: number | null) {
-  return cents == null ? "not set" : money(cents);
+function commissionLabel(cents: number | null, tooltip = "Product cost or shipping cost is not on file, so profit on this order cannot be calculated.") {
+  if (cents == null) return <span title={tooltip}>—</span>;
+  return money(cents);
 }
 
 function dayLabel(iso: string) {
@@ -59,7 +55,7 @@ export function AffiliatePortal({ data, base, range = "30" }: { data: PortalData
         {data.sample ? <p className="mb-4 rounded-2xl border border-[#d5e0da] bg-[#f6f7f5] px-4 py-3 text-sm">Sample data for layout only. These figures are not live sales.</p> : null}
         <p className="text-sm font-semibold text-[#184a3c]">Affiliate sales</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-5xl">{data.name}</h1>
-        <p className="mt-2 text-sm text-[#3e574c]">{data.status === "suspended" ? "Suspended" : "Active"} · Commission rate {rateLabel(data.rateBps)}</p>
+        <p className="mt-2 text-sm text-[#3e574c]">{data.status === "suspended" ? "Suspended" : "Active"}. Commission follows the partner ladder.</p>
 
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {data.codes.map((item) => (
@@ -94,15 +90,18 @@ export function AffiliatePortal({ data, base, range = "30" }: { data: PortalData
             ["Paid orders", String(data.summary.paidOrders)],
             ["Net revenue", money(data.summary.revenueCents)],
             ["Units", String(data.summary.units)],
-            ["Commission", commissionLabel(data.summary.commissionCents)],
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl border border-[#e3ebe6] bg-white p-4 shadow-[0_10px_28px_rgb(20_52_47/0.05)]">
               <dt className="text-sm text-[#3e574c]">{label}</dt>
               <dd className="mt-1 text-2xl font-bold tabular-nums">{value}</dd>
             </div>
           ))}
+          <div className="rounded-2xl border border-[#e3ebe6] bg-white p-4 shadow-[0_10px_28px_rgb(20_52_47/0.05)]">
+            <dt className="text-sm text-[#3e574c]">Commission</dt>
+            <dd className="mt-1 text-2xl font-bold tabular-nums">{commissionLabel(data.summary.commissionCents, "One or more paid orders are missing a product or shipping cost, so the total profit cannot be calculated.")}</dd>
+          </div>
         </dl>
-        <p className="mt-2 text-sm text-[#3e574c]">Refunded or canceled orders in this range: {data.summary.excludedOrders}. They are not in the totals.</p>
+        <p className="mt-2 text-sm text-[#3e574c]">Refunded or canceled orders in this range: {data.summary.excludedOrders}. They are not in the totals. A dash means product cost or shipping cost is not on file, so that profit is not shown.</p>
 
         <section className="mt-8">
           <h2 className="text-xl font-bold">Daily sales</h2>
@@ -143,7 +142,7 @@ export function AffiliatePortal({ data, base, range = "30" }: { data: PortalData
                     <td className="px-3 py-3 tabular-nums">{money(order.discountCents)}</td>
                     <td className="px-3 py-3 tabular-nums">{money(order.netCents)}</td>
                     <td className="px-3 py-3">{order.status}</td>
-                    <td className="px-3 py-3">{commissionLabel(order.commissionCents)}</td>
+                    <td className="px-3 py-3">{commissionLabel(order.commissionCents, order.tooltip)}</td>
                   </tr>
                 ))}
               </tbody>

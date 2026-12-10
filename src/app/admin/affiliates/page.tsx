@@ -1,15 +1,14 @@
 import { createAffiliateAction } from "@/app/admin/affiliate-actions";
 import { moneyCents } from "@/app/admin/format";
 import { requireAdmin } from "@/lib/admin";
-import { rateIsSet } from "@/lib/affiliate";
 import { affiliateLeaderboard, parseRange } from "@/lib/affiliate-store";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-function rateLabel(rateBps: number | null) {
-  return rateIsSet(rateBps) ? `${(rateBps as number) / 100}%` : "not set";
+function moneyOrDash(cents: number | null) {
+  return cents == null ? "—" : moneyCents(cents);
 }
 
 export default async function AdminAffiliatesPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string; notice?: string }> }) {
@@ -26,7 +25,7 @@ export default async function AdminAffiliatesPage({ searchParams }: { searchPara
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold">Affiliates</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#4d6558]">Paid orders only. Refunded and canceled orders stay out of the totals. Commission is blank until you set a rate.</p>
+          <p className="mt-1 max-w-2xl text-sm text-[#4d6558]">Paid orders only. Commission is the partner ladder. A dash means product cost or shipping cost is not on file, so that profit cannot be calculated.</p>
         </div>
         <div className="flex gap-3 text-sm font-semibold">
           <a className="underline" href={`/api/admin/affiliates/export/?kind=orders&${query.toString()}`}>Orders CSV</a>
@@ -53,14 +52,14 @@ export default async function AdminAffiliatesPage({ searchParams }: { searchPara
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-[#4d6558]">
             <tr>
-              {["Affiliate", "Code", "Status", "Orders", "Net revenue", "Units", "Rate", "Commission", "Owed"].map((label) => (
+              {["Affiliate", "Code", "Status", "Orders", "Net revenue", "Units", "Commission", "Owed"].map((label) => (
                 <th key={label} className="px-3 py-2">{label}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={9} className="px-3 py-6 text-[#4d6558]">No affiliates yet.</td></tr>
+              <tr><td colSpan={8} className="px-3 py-6 text-[#4d6558]">No affiliates yet.</td></tr>
             ) : rows.map((row) => (
               <tr key={row.id} className="border-t border-[#e3e8e5]">
                 <td className="px-3 py-3"><Link href={`/admin/affiliates/${row.id}/`} className="font-medium underline">{row.name}</Link></td>
@@ -69,9 +68,8 @@ export default async function AdminAffiliatesPage({ searchParams }: { searchPara
                 <td className="px-3 py-3 tabular-nums">{row.paidOrders}</td>
                 <td className="px-3 py-3 tabular-nums">{moneyCents(row.revenueCents)}</td>
                 <td className="px-3 py-3 tabular-nums">{row.units}</td>
-                <td className="px-3 py-3">{rateLabel(row.rateBps)}</td>
-                <td className="px-3 py-3">{row.commissionCents == null ? "not set" : moneyCents(row.commissionCents)}</td>
-                <td className="px-3 py-3">{row.owedCents == null ? "not set" : moneyCents(row.owedCents)}</td>
+                <td className="px-3 py-3" title={row.commissionCents == null ? "Product cost or shipping cost is not on file, so profit cannot be calculated." : undefined}>{moneyOrDash(row.commissionCents)}</td>
+                <td className="px-3 py-3" title={row.owedCents == null ? "Owed cannot be totaled until every paid order in the range has a commission." : undefined}>{moneyOrDash(row.owedCents)}</td>
               </tr>
             ))}
           </tbody>

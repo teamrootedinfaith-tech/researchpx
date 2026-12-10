@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { moneyCents } from "@/app/admin/format";
+import { commissionDraftsForOrders } from "@/lib/partners";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -8,9 +9,32 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+function ladderFigure(index: number) {
+  const orders = [0, 1, 2, 3].map((item) => ({
+    id: `row-${item}`,
+    status: "paid",
+    email: `buyer-${item}`,
+    userId: `buyer-${item}`,
+    merchandiseCents: 10000,
+    promoCents: 0,
+    paymentDiscountCents: 0,
+    productCostCents: item === 0 ? null : 2000,
+  }));
+  const ladder = commissionDraftsForOrders({
+    orders,
+    partnerUserId: "sample-partner",
+    partnerEmail: "sample-partner",
+    shippingCostCents: 500,
+    overrideBps: null,
+    asCredit: false,
+  });
+  const cents = ladder.rows.get(`row-${index}`)?.displayCents;
+  return cents == null ? "—" : moneyCents(cents);
+}
+
 const rows = [
-  { name: "Sample affiliate", code: "SAMPLE1", extra: 1, status: "active", orders: 4, revenue: 57000, units: 7, rate: "not set", commission: "not set", owed: "not set" },
-  { name: "Second sample", code: "NORTH4", extra: 0, status: "suspended", orders: 1, revenue: 6500, units: 1, rate: "10%", commission: "$6.50", owed: "$6.50" },
+  { name: "Sample affiliate", code: "SAMPLE1", extra: 1, status: "active", orders: 4, revenue: 57000, units: 7, commission: ladderFigure(0), owed: "—" },
+  { name: "Second sample", code: "NORTH4", extra: 0, status: "active", orders: 4, revenue: 40000, units: 4, commission: ladderFigure(3), owed: ladderFigure(3) },
 ];
 
 export default function AffiliateAdminPreviewPage() {
@@ -22,7 +46,7 @@ export default function AffiliateAdminPreviewPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-[22px] font-semibold">Affiliates</h1>
-            <p className="mt-1 text-sm text-[#4d6558]">Paid orders only. Commission is blank until you set a rate.</p>
+            <p className="mt-1 text-sm text-[#4d6558]">Paid orders only. Commission uses the partner ladder. A dash means a cost is missing, so profit is not shown.</p>
           </div>
           <div className="flex gap-3 text-sm font-semibold">
             <span className="underline">Orders CSV</span>
@@ -44,7 +68,7 @@ export default function AffiliateAdminPreviewPage() {
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-[#4d6558]">
               <tr>
-                {["Affiliate", "Code", "Status", "Orders", "Net revenue", "Units", "Rate", "Commission", "Owed"].map((label) => (
+                {["Affiliate", "Code", "Status", "Orders", "Net revenue", "Units", "Commission", "Owed"].map((label) => (
                   <th key={label} className="px-3 py-2">{label}</th>
                 ))}
               </tr>
@@ -58,8 +82,7 @@ export default function AffiliateAdminPreviewPage() {
                   <td className="px-3 py-3 tabular-nums">{row.orders}</td>
                   <td className="px-3 py-3 tabular-nums">{moneyCents(row.revenue)}</td>
                   <td className="px-3 py-3 tabular-nums">{row.units}</td>
-                  <td className="px-3 py-3">{row.rate}</td>
-                  <td className="px-3 py-3">{row.commission}</td>
+                  <td className="px-3 py-3" title={row.commission === "—" ? "Product cost or shipping cost is not on file, so profit cannot be calculated." : undefined}>{row.commission}</td>
                   <td className="px-3 py-3">{row.owed}</td>
                 </tr>
               ))}

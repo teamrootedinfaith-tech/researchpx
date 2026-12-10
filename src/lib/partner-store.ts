@@ -5,10 +5,9 @@ import {
   captionsFor,
   cleanHandle,
   codeProblem,
-  commissionForOrder,
+  commissionDraftsForOrders,
   isSelfReferral,
   normalizeCode,
-  paidProductCents,
   partnerDiscount,
   type PartnerView,
 } from "@/lib/partners";
@@ -128,18 +127,31 @@ export async function syncPartner(partnerId: string) {
     include: { lines: true },
     orderBy: { createdAt: "asc" },
   });
-  let referred = 0;
-  const customers = new Set<string>();
+  const prepared = [];
   for (const order of orders) {
-    const self = isSelfReferral({
-      partnerUserId: partner.userId,
-      partnerEmail: partner.user.email ?? "",
-      buyerUserId: order.userId,
-      buyerEmail: order.email,
-      buyerOwnsCode: order.userId === partner.userId,
+    prepared.push({
+      id: order.id,
+      status: order.status,
+      email: order.email,
+      userId: order.userId,
+      merchandiseCents: order.merchandiseCents,
+      promoCents: order.promoCents,
+      paymentDiscountCents: order.paymentDiscountCents,
+      productCostCents: await lineCost(order.lines),
     });
-    const refunded = order.status === "refunded" || order.status === "cancelled";
-    if (self || refunded) {
+  }
+  const ladder = commissionDraftsForOrders({
+    orders: prepared,
+    partnerUserId: partner.userId,
+    partnerEmail: partner.user.email ?? "",
+    shippingCostCents: setting?.shippingCostCents ?? null,
+    overrideBps: partner.rateOverrideBps,
+    asCredit: partner.payoutMethod === "credit",
+  });
+  for (const order of orders) {
+    const row = ladder.rows.get(order.id);
+    if (!row) continue;
+    if (row.reversed) {
       await prisma.commission.upsert({
         where: { orderId: order.id },
         create: {
@@ -150,25 +162,15 @@ export async function syncPartner(partnerId: string) {
           kind: "percent",
           amountCents: 0,
           creditCents: 0,
-          note: self ? "self_referral" : "refund",
+          note: row.note,
           reversedAt: new Date(),
         },
-        update: { status: "reversed", note: self ? "self_referral" : "refund", reversedAt: new Date() },
+        update: { status: "reversed", note: row.note, reversedAt: new Date() },
       });
       continue;
     }
-    referred += 1;
-    customers.add(order.email.trim().toLowerCase());
-    const productCostCents = await lineCost(order.lines);
-    const draft = commissionForOrder({
-      orderIndex: referred,
-      qualifiedCustomers: customers.size,
-      discountedSubtotalCents: paidProductCents(order),
-      productCostCents,
-      shippingCostCents: setting?.shippingCostCents ?? null,
-      overrideBps: partner.rateOverrideBps,
-      asCredit: partner.payoutMethod === "credit",
-    });
+    const draft = row.draft;
+    if (!draft) continue;
     const existing = await prisma.commission.findUnique({ where: { orderId: order.id } });
     if (existing?.status === "paid" || existing?.status === "approved") continue;
     let status: string = draft.status;
@@ -191,7 +193,7 @@ export async function syncPartner(partnerId: string) {
       update: data,
     });
   }
-  const count = customers.size;
+  const count = ladder.customers;
   await prisma.partner.update({
     where: { id: partnerId },
     data: {

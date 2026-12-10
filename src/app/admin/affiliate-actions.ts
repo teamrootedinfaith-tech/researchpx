@@ -26,7 +26,6 @@ export async function saveAffiliateAction(formData: FormData) {
   const saved = await saveAffiliate(id, {
     displayName: String(formData.get("name") || ""),
     status: String(formData.get("status") || ""),
-    percent: String(formData.get("percent") || ""),
   });
   redirect(`/admin/affiliates/${id}/?notice=${saved.ok ? "saved" : "invalid"}`);
 }

@@ -2,7 +2,6 @@ import { prisma } from "@/lib/db";
 import { site } from "@/config";
 import {
   codeBreakdown,
-  commissionCents,
   dailySales,
   inRange,
   itemSummary,
@@ -15,6 +14,7 @@ import {
   type AffiliateOrder,
   type RangeInput,
 } from "@/lib/affiliate";
+import { commissionDraftsForOrders } from "@/lib/partners";
 import { codeAvailability } from "@/lib/partner-store";
 
 const orderSelect = {
@@ -30,6 +30,7 @@ const orderSelect = {
   membershipCents: true,
   paymentDiscountCents: true,
   email: true,
+  userId: true,
   phone: true,
   shipName: true,
   address1: true,
@@ -75,27 +76,62 @@ export async function affiliateForUser(userId: string) {
   });
 }
 
-export async function loadAffiliateOrders(partnerId: string) {
+function costFor(lines: { sku: string; quantity: number }[], costBySku: Map<string, number | null>) {
+  let total = 0;
+  for (const line of lines) {
+    const cost = costBySku.get(line.sku);
+    if (cost == null) return null;
+    total += cost * line.quantity;
+  }
+  return total;
+}
+
+async function ordersWithLadder(partner: { id: string; userId: string; rateOverrideBps: number | null; payoutMethod: string; user: { email: string | null } }) {
   const rows = await prisma.order.findMany({
-    where: { partnerId },
-    orderBy: { createdAt: "desc" },
+    where: { partnerId: partner.id },
+    orderBy: { createdAt: "asc" },
     select: orderSelect,
   });
-  return rows.map(asAffiliate);
+  const skus = [...new Set(rows.flatMap((order) => order.lines.map((line) => line.sku)))];
+  const [costs, setting] = await Promise.all([
+    prisma.productCost.findMany({ where: { sku: { in: skus } } }),
+    prisma.shopSetting.findUnique({ where: { id: "default" } }),
+  ]);
+  const costBySku = new Map(costs.map((row) => [row.sku, row.costCents]));
+  const ladder = commissionDraftsForOrders({
+    orders: rows.map((order) => ({
+      id: order.id,
+      status: order.status,
+      email: order.email,
+      userId: order.userId,
+      merchandiseCents: order.merchandiseCents,
+      promoCents: order.promoCents,
+      paymentDiscountCents: order.paymentDiscountCents,
+      productCostCents: costFor(order.lines, costBySku),
+    })),
+    partnerUserId: partner.userId,
+    partnerEmail: partner.user.email ?? "",
+    shippingCostCents: setting?.shippingCostCents ?? null,
+    overrideBps: partner.rateOverrideBps,
+    asCredit: partner.payoutMethod === "credit",
+  });
+  return rows.map((order) => {
+    const row = ladder.rows.get(order.id);
+    return { ...asAffiliate(order), commissionCents: row?.displayCents ?? null, tooltip: row?.tooltip ?? "" };
+  });
 }
 
 export async function affiliatePortal(userId: string, range: RangeInput) {
   const partner = await affiliateForUser(userId);
   if (!partner) return null;
   const bounds = rangeBounds(range);
-  const orders = (await loadAffiliateOrders(partner.id)).filter((order) => inRange(order.createdAt, bounds));
+  const orders = (await ordersWithLadder(partner)).filter((order) => inRange(order.createdAt, bounds)).reverse();
   const codes = [partner.code, ...partner.codes.filter((row) => row.active).map((row) => row.code)];
   return {
     name: partner.displayName,
     status: partner.status,
-    rateBps: partner.salesRateBps,
     codes: codes.map((code) => ({ code, link: `${site.url}/?ref=${code}` })),
-    summary: summarize(orders, partner.salesRateBps),
+    summary: summarize(orders),
     days: dailySales(orders, bounds, range.now),
     orders: orders.slice(0, 25).map((order) => {
       const money = orderMoney(order);
@@ -107,7 +143,8 @@ export async function affiliatePortal(userId: string, range: RangeInput) {
         discountCents: money.discountCents,
         netCents: money.netCents,
         status: order.status,
-        commissionCents: order.status === "paid" ? commissionCents(money.netCents, partner.salesRateBps) : null,
+        commissionCents: order.status === "paid" ? order.commissionCents : null,
+        tooltip: order.status === "paid" ? order.tooltip : "",
       };
     }),
   };
@@ -115,14 +152,14 @@ export async function affiliatePortal(userId: string, range: RangeInput) {
 
 export async function affiliateLeaderboard(range: RangeInput) {
   const partners = await prisma.partner.findMany({
-    include: { codes: true, affiliatePayouts: true },
+    include: { codes: true, affiliatePayouts: true, user: { select: { email: true } } },
     orderBy: { displayName: "asc" },
   });
   const bounds = rangeBounds(range);
   const rows = [];
   for (const partner of partners) {
-    const orders = (await loadAffiliateOrders(partner.id)).filter((order) => inRange(order.createdAt, bounds));
-    const summary = summarize(orders, partner.salesRateBps);
+    const orders = (await ordersWithLadder(partner)).filter((order) => inRange(order.createdAt, bounds));
+    const summary = summarize(orders);
     const paidOut = partner.affiliatePayouts.reduce((sum, row) => sum + row.amountCents, 0);
     rows.push({
       id: partner.id,
@@ -130,7 +167,6 @@ export async function affiliateLeaderboard(range: RangeInput) {
       status: partner.status,
       code: partner.code,
       extraCodes: partner.codes.length,
-      rateBps: partner.salesRateBps,
       ...summary,
       paidOutCents: paidOut,
       owedCents: owedCents(summary.commissionCents, paidOut),
@@ -151,9 +187,9 @@ export async function affiliateDetail(id: string, range: RangeInput) {
     orderBy: { createdAt: "desc" },
     select: orderSelect,
   });
-  const all = stored.map(asAffiliate);
+  const all = await ordersWithLadder(partner);
   const orders = all.filter((order) => inRange(order.createdAt, bounds));
-  const summary = summarize(orders, partner.salesRateBps);
+  const summary = summarize(orders);
   const paidOut = partner.affiliatePayouts.reduce((sum, row) => sum + row.amountCents, 0);
   return {
     partner,
@@ -163,7 +199,10 @@ export async function affiliateDetail(id: string, range: RangeInput) {
     days: dailySales(orders, bounds, range.now),
     codes: codeBreakdown(orders),
     products: productBreakdown(orders),
-    orders: stored.filter((order) => inRange(order.createdAt, bounds)).slice(0, 100),
+    orders: stored.filter((order) => inRange(order.createdAt, bounds)).slice(0, 100).map((order) => {
+      const match = all.find((row) => row.id === order.id);
+      return { ...order, commissionCents: order.status === "paid" ? match?.commissionCents ?? null : null, tooltip: match?.tooltip ?? "" };
+    }),
   };
 }
 
@@ -193,18 +232,11 @@ export async function attachAffiliate(input: { email: string; displayName: strin
   return { ok: true as const, id: created.id };
 }
 
-export async function saveAffiliate(id: string, input: { displayName: string; status: string; percent: string }) {
+export async function saveAffiliate(id: string, input: { displayName: string; status: string }) {
   const name = input.displayName.trim();
   if (name.length < 2) return { ok: false as const, error: "Enter a display name." };
   const status = input.status === "suspended" ? "suspended" : "active";
-  const raw = input.percent.trim();
-  let salesRateBps: number | null = null;
-  if (raw) {
-    const value = Number(raw);
-    if (!Number.isFinite(value) || value < 0 || value > 100) return { ok: false as const, error: "Enter a percent from 0 to 100, or leave it blank." };
-    salesRateBps = Math.round(value * 100);
-  }
-  await prisma.partner.update({ where: { id }, data: { displayName: name, status, salesRateBps } });
+  await prisma.partner.update({ where: { id }, data: { displayName: name, status } });
   return { ok: true as const };
 }
 
@@ -234,10 +266,13 @@ export function csvEscape(value: string | number) {
 }
 
 export async function ordersCsv(range: RangeInput) {
-  const partners = await prisma.partner.findMany();
+  const partners = await prisma.partner.findMany({ include: { user: { select: { email: true } } } });
   const names = new Map(partners.map((partner) => [partner.id, partner.displayName]));
-  const rates = new Map(partners.map((partner) => [partner.id, partner.salesRateBps]));
   const bounds = rangeBounds(range);
+  const commissionByOrder = new Map<string, number | null>();
+  for (const partner of partners) {
+    for (const order of await ordersWithLadder(partner)) commissionByOrder.set(order.id, order.commissionCents);
+  }
   const orders = await prisma.order.findMany({
     where: { partnerId: { not: "" } },
     orderBy: { createdAt: "desc" },
@@ -248,7 +283,7 @@ export async function ordersCsv(range: RangeInput) {
     if (!inRange(order.createdAt, bounds)) continue;
     const view = asAffiliate(order);
     const money = orderMoney(view);
-    const cut = order.status === "paid" ? commissionCents(money.netCents, rates.get(order.partnerId)) : null;
+    const cut = order.status === "paid" ? commissionByOrder.get(order.id) ?? null : null;
     lines.push(
       [
         order.createdAt.toISOString(),
@@ -270,7 +305,7 @@ export async function ordersCsv(range: RangeInput) {
 
 export async function summaryCsv(range: RangeInput) {
   const rows = await affiliateLeaderboard(range);
-  const lines = ["affiliate,code,status,paidOrders,netRevenue,units,rate,commission,paidOut,owed"];
+  const lines = ["affiliate,code,status,paidOrders,netRevenue,units,commission,paidOut,owed"];
   for (const row of rows) {
     lines.push(
       [
@@ -280,7 +315,6 @@ export async function summaryCsv(range: RangeInput) {
         row.paidOrders,
         (row.revenueCents / 100).toFixed(2),
         row.units,
-        row.rateBps == null || row.rateBps <= 0 ? "" : (row.rateBps / 100).toFixed(2),
         row.commissionCents == null ? "" : (row.commissionCents / 100).toFixed(2),
         (row.paidOutCents / 100).toFixed(2),
         row.owedCents == null ? "" : (row.owedCents / 100).toFixed(2),

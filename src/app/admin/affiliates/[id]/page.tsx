@@ -1,14 +1,13 @@
 import { addCodeAction, codeActiveAction, payoutAction, saveAffiliateAction } from "@/app/admin/affiliate-actions";
 import { moneyCents, phoenixStamp } from "@/app/admin/format";
 import { requireAdmin } from "@/lib/admin";
-import { rateIsSet } from "@/lib/affiliate";
 import { affiliateDetail, parseRange } from "@/lib/affiliate-store";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-function moneyOrUnset(cents: number | null) {
-  return cents == null ? "not set" : moneyCents(cents);
+function moneyOrDash(cents: number | null) {
+  return cents == null ? "—" : moneyCents(cents);
 }
 
 export default async function AdminAffiliatePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ range?: string; from?: string; to?: string; notice?: string }> }) {
@@ -27,7 +26,7 @@ export default async function AdminAffiliatePage({ params, searchParams }: { par
         {query.notice === "paid" ? <p className="mt-2 text-sm">Payout recorded.</p> : null}
         {query.notice === "invalid" ? <p className="mt-2 text-sm text-[#8a3b32]">That could not be saved.</p> : null}
       </div>
-      <form action={saveAffiliateAction} className="grid gap-2 rounded-xl border border-[#e3e8e5] bg-white p-4 md:grid-cols-4">
+      <form action={saveAffiliateAction} className="grid gap-2 rounded-xl border border-[#e3e8e5] bg-white p-4 md:grid-cols-3">
         <input type="hidden" name="id" value={partner.id} />
         <label className="grid gap-1 text-xs uppercase tracking-wide text-[#4d6558]">Name<input name="name" defaultValue={partner.displayName} className="h-10 rounded border px-2 text-sm normal-case" /></label>
         <label className="grid gap-1 text-xs uppercase tracking-wide text-[#4d6558]">Status
@@ -36,16 +35,14 @@ export default async function AdminAffiliatePage({ params, searchParams }: { par
             <option value="suspended">Suspended</option>
           </select>
         </label>
-        <label className="grid gap-1 text-xs uppercase tracking-wide text-[#4d6558]">Commission % <span className="normal-case">({rateIsSet(partner.salesRateBps) ? `${(partner.salesRateBps as number) / 100}%` : "not set"})</span>
-          <input name="percent" defaultValue={partner.salesRateBps == null ? "" : String(partner.salesRateBps / 100)} placeholder="not set" className="h-10 rounded border px-2 text-sm normal-case" />
-        </label>
         <button type="submit" className="h-10 self-end rounded-lg bg-[#14342f] px-3 text-sm font-semibold text-white">Save</button>
       </form>
+      <p className="text-sm text-[#4d6558]">Commission uses the partner ladder: profit on the first 3 counted orders, then 20% of the discounted product subtotal, then 25% after 15 buyers. A dash means a cost is missing, so that profit is not shown.</p>
       <div className="grid gap-3 md:grid-cols-4">
         <p className="rounded-xl border bg-white p-3 text-sm">Paid orders <strong className="block text-xl">{summary.paidOrders}</strong></p>
         <p className="rounded-xl border bg-white p-3 text-sm">Net revenue <strong className="block text-xl">{moneyCents(summary.revenueCents)}</strong></p>
-        <p className="rounded-xl border bg-white p-3 text-sm">Commission <strong className="block text-xl">{moneyOrUnset(summary.commissionCents)}</strong></p>
-        <p className="rounded-xl border bg-white p-3 text-sm">Owed <strong className="block text-xl">{moneyOrUnset(detail.owedCents)}</strong></p>
+        <p className="rounded-xl border bg-white p-3 text-sm">Commission <strong className="block text-xl" title={summary.commissionCents == null ? "Product cost or shipping cost is not on file, so profit cannot be calculated." : undefined}>{moneyOrDash(summary.commissionCents)}</strong></p>
+        <p className="rounded-xl border bg-white p-3 text-sm">Owed <strong className="block text-xl">{moneyOrDash(detail.owedCents)}</strong></p>
       </div>
       <div className="rounded-xl border border-[#e3e8e5] bg-white p-4">
         <h2 className="font-semibold">Codes</h2>
@@ -78,7 +75,7 @@ export default async function AdminAffiliatePage({ params, searchParams }: { par
         <table className="w-full min-w-[980px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-[#4d6558]">
             <tr>
-              {["Date", "Order", "Customer", "Items", "Subtotal", "Discount", "Net", "Status"].map((label) => (
+              {["Date", "Order", "Customer", "Items", "Subtotal", "Discount", "Net", "Status", "Commission"].map((label) => (
                 <th key={label} className="px-3 py-2">{label}</th>
               ))}
             </tr>
@@ -97,6 +94,7 @@ export default async function AdminAffiliatePage({ params, searchParams }: { par
                   <td className="px-3 py-3 tabular-nums">{moneyCents(discount)}</td>
                   <td className="px-3 py-3 tabular-nums">{moneyCents(net)}</td>
                   <td className="px-3 py-3">{order.status}</td>
+                  <td className="px-3 py-3" title={order.tooltip || undefined}>{order.commissionCents == null ? "—" : moneyCents(order.commissionCents)}</td>
                 </tr>
               );
             })}
@@ -105,7 +103,7 @@ export default async function AdminAffiliatePage({ params, searchParams }: { par
       </div>
       <div className="rounded-xl border border-[#e3e8e5] bg-white p-4">
         <h2 className="font-semibold">Payout ledger</h2>
-        <p className="mt-1 text-sm text-[#4d6558]">Recorded when you mark a payout. Paid out {moneyCents(detail.paidOutCents)}. Owed {moneyOrUnset(detail.owedCents)}.</p>
+        <p className="mt-1 text-sm text-[#4d6558]">Recorded when you mark a payout. Paid out {moneyCents(detail.paidOutCents)}. Owed {moneyOrDash(detail.owedCents)}.</p>
         <ul className="mt-3 grid gap-2 text-sm">
           {detail.partner.affiliatePayouts.map((payout) => (
             <li key={payout.id}>{moneyCents(payout.amountCents)} · {phoenixStamp(payout.createdAt)}{payout.note ? ` · ${payout.note}` : ""}</li>
