@@ -38,18 +38,17 @@ export function MembershipPlans() {
   const [cycle, setCycle] = useState<Cycle>("monthly");
 
   return (
-    <div className="bg-white text-[#14342f]">
-      <section className="relative overflow-hidden bg-[#14342f] text-white">
-        <div className="home-hero-glow pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
-        <div className="relative mx-auto w-full max-w-[1100px] px-6 py-6 max-md:text-center sm:px-8 sm:py-20">
-          <p className="text-[13px] font-medium tracking-[0.14em] text-[#8fbfa4]">Membership</p>
-          <h1 className="mt-2 text-[34px] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl">
+    <div className="bg-[#efeee9] text-[#0d0d0d]">
+      <section className="px-6 py-6 max-md:text-center sm:px-8 sm:py-16">
+        <div className="mx-auto w-full max-w-[1100px]">
+          <p className="text-[13px] font-medium tracking-[0.14em] text-[#087a43]">Membership</p>
+          <h1 className="mt-2 text-[34px] leading-[1.05] font-bold tracking-tight text-balance text-[#0d0d0d] sm:text-6xl">
             Get more out of every order.
           </h1>
-          <p className="mt-2 text-base leading-relaxed text-[#d5dfdb]">
+          <p className="mt-2 text-base leading-relaxed text-[#55585a]">
             An every-order discount, faster points, and early access. Cancel anytime.
           </p>
-          <div className="mt-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/10 p-1 max-md:mx-auto" role="group" aria-label="Billing cycle">
+          <div className="mt-6 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#dcdcd8] bg-[#fafaf8] p-1 max-md:mx-auto" role="group" aria-label="Billing cycle">
             <CycleButton current={cycle === "monthly"} onClick={() => setCycle("monthly")}>
               Monthly
             </CycleButton>
@@ -114,7 +113,7 @@ function CycleButton({ current, onClick, children }: { current: boolean; onClick
       type="button"
       aria-pressed={current}
       onClick={onClick}
-      className={`inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold ${current ? "bg-white text-[#14342f]" : "text-white"}`}
+      className={`inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold ${current ? "bg-[#2bf28a] text-[#031a0e]" : "text-[#0d0d0d]"}`}
     >
       {children}
     </button>
@@ -135,17 +134,17 @@ function TierCard({
       ? "/account/"
       : `/account/?plan=${plan.id}&cycle=${cycle}#membership`;
   return (
-    <article className={`flex min-w-0 flex-col rounded-[18px] border p-5 sm:p-6 ${light ? "border-[#d8ded5] bg-white text-[#14342f] shadow-[0_16px_40px_rgba(20,52,47,0.08)]" : "border-white/10 bg-[#14342f] text-white"}`}>
+    <article className={`flex min-w-0 flex-col rounded-[18px] border bg-[#fafaf8] p-5 text-[#0d0d0d] sm:p-6 ${light ? "border-2 border-[#087a43]" : "border-[#dcdcd8]"}`}>
       {plan.popular && (
-        <p className="mb-3 w-fit rounded-full bg-[#184a3c] px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-white">MOST POPULAR</p>
+        <p className="mb-3 w-fit rounded-full bg-[#2bf28a] px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-[#031a0e]">MOST POPULAR</p>
       )}
       <h2 className="text-3xl font-[750] tracking-[-0.04em]">{plan.name}</h2>
-      <p className={`mt-2 text-sm leading-relaxed ${light ? "text-[#4d6558]" : "text-[#c5d0cb]"}`}>{plan.subtitle}</p>
-      <Price cycle={cycle} tier={plan.id} light={light} />
+      <p className="mt-2 text-sm leading-relaxed text-[#55585a]">{plan.subtitle}</p>
+      <Price cycle={cycle} tier={plan.id} />
       <ul className="mt-5 grid flex-1 gap-2.5 text-sm">
         {perks.map((perk) => (
-          <li key={perk.label} className={`flex gap-2 ${perk.included ? "" : light ? "text-[#8aa094]" : "text-white/40"}`}>
-            <span aria-hidden="true" className={perk.included ? "text-[#438362]" : ""}>
+          <li key={perk.label} className={`flex gap-2 ${perk.included ? "" : "text-[#55585a]"}`}>
+            <span aria-hidden="true" className={perk.included ? "text-[#087a43]" : ""}>
               {perk.included ? "✓" : "○"}
             </span>
             <span>{perk.label}</span>
@@ -154,9 +153,7 @@ function TierCard({
       </ul>
         <Link
         href={href}
-        className={`mt-6 flex h-[52px] w-full items-center justify-center rounded-full px-5 text-base font-bold ${
-          light ? "bg-[#14342f] text-white" : "border border-white/40 text-white"
-        }`}
+        className="mt-6 flex h-[52px] w-full items-center justify-center rounded-full bg-[#2bf28a] px-5 text-base font-bold text-[#031a0e]"
       >
         {plan.cta}
       </Link>
@@ -164,8 +161,8 @@ function TierCard({
   );
 }
 
-function Price({ cycle, tier, light }: { cycle: Cycle; tier: "member" | "vip" | "founder"; light: boolean }) {
-  const muted = light ? "text-[#4d6558]" : "text-[#c5d0cb]";
+function Price({ cycle, tier }: { cycle: Cycle; tier: "member" | "vip" | "founder" }) {
+  const muted = "text-[#55585a]";
   if (tier === "member") {
     return (
       <p className="mt-5">
@@ -186,7 +183,7 @@ function Price({ cycle, tier, light }: { cycle: Cycle; tier: "member" | "vip" | 
       <span className="text-4xl font-[750] tracking-[-0.04em]">{main}</span>
       <span className={`mt-1 block text-sm ${muted}`}>{sub}</span>
       {annual && (
-        <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${light ? "bg-[#e8f0e5] text-[#184a3c]" : "bg-[#438362] text-white"}`}>
+        <span className="mt-2 inline-flex rounded-full bg-[#2bf28a] px-2.5 py-1 text-[11px] font-semibold text-[#031a0e]">
           Save {moneyExact(math.saved)}
         </span>
       )}

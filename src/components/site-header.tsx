@@ -14,7 +14,7 @@ const links = [
 ];
 
 function IconButton({ label, href, onClick, children }: { label: string; href?: string; onClick?: () => void; children: ReactNode }) {
-  const className = "relative inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10";
+  const className = "relative inline-flex size-11 items-center justify-center rounded-full text-[#0d0d0d] hover:bg-black/5";
   if (href) {
     return (
       <Link href={href} aria-label={label} className={className}>
@@ -34,14 +34,14 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-b border-white/12 bg-[#0a0a0a]">
+    <header className="border-b border-[#dcdcd8] bg-[#efeee9] text-[#0d0d0d]">
       <div className="mx-auto grid h-[76px] w-full max-w-[1320px] grid-cols-[auto_1fr_auto] items-center gap-2 px-4 md:px-10">
         <Link href="/" className="text-[27px] leading-none font-black tracking-[-0.03em]">
-          Research<span className="text-[#2bf28a]">PX</span>
+          Research<span className="text-[#087a43]">PX</span>
         </Link>
         <nav aria-label="Primary" className="hidden items-center justify-center gap-6 md:flex">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="text-[15px] font-semibold text-[#d7dad8] hover:text-white">
+            <Link key={link.href} href={link.href} className="text-[15px] font-semibold text-[#2c2f2d] hover:text-[#0d0d0d]">
               {link.label}
             </Link>
           ))}

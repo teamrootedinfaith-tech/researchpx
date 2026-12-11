@@ -37,9 +37,9 @@ export function SignInGate({ next = "/checkout/", note, googleReady, beforeLeave
 
   return (
     <div className="mx-auto grid w-full max-w-[1100px] gap-6 px-4 py-8 md:grid-cols-2 md:px-10">
-      <section className={`rounded-2xl bg-[#14342f] p-8 text-[#e7f3ea] ${account ? "max-md:text-center" : ""}`}>
-        <p className="text-[13px] font-medium tracking-[0.14em] text-[#8fbfa4]">{account ? "Your account" : "ACCOUNT REQUIRED"}</p>
-        <h1 className={`mt-2 text-balance text-white ${account ? "text-[34px] leading-[1.05] font-bold" : "text-4xl"}`}>{account ? "Sign in. Your orders stay with you." : "Sign in to check out."}</h1>
+      <section className={`rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-8 text-[#0d0d0d] ${account ? "max-md:text-center" : ""}`}>
+        <p className="text-[13px] font-medium tracking-[0.14em] text-[#087a43]">{account ? "Your account" : "ACCOUNT REQUIRED"}</p>
+        <h1 className={`mt-2 text-balance text-[#0d0d0d] ${account ? "text-[34px] leading-[1.05] font-bold" : "text-4xl"}`}>{account ? "Sign in. Your orders stay with you." : "Sign in to check out."}</h1>
         <p className="mt-2 text-base leading-relaxed">
           {note ?? "Orders, COAs, and history stay on the account."}
         </p>

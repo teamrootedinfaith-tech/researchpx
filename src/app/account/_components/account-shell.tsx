@@ -80,21 +80,21 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
   return (
     <AccountProvider user={user}>
       <div className="fixed inset-0 z-[70] flex max-w-full overflow-hidden bg-[#f6f8f7] text-[#14342f]">
-        <aside className="hidden h-full w-60 shrink-0 flex-col bg-[#111111] text-[#f4f5f4] lg:flex">
+        <aside className="hidden h-full w-60 shrink-0 flex-col border-r border-[#dcdcd8] bg-[#fafaf8] text-[#0d0d0d] lg:flex">
           <div className="flex items-center gap-2 px-4 py-5">
-            <p className="text-lg font-semibold tracking-tight text-white">
-              Research<span className="text-[#2bf28a]">PX</span>
+            <p className="text-lg font-semibold tracking-tight text-[#0d0d0d]">
+              Research<span className="text-[#087a43]">PX</span>
             </p>
-            <span className="rounded-full bg-[#1a1a1a] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#d7dad8]">Account</span>
+            <span className="rounded-full border border-[#dcdcd8] bg-[#efeee9] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#55585a]">Account</span>
           </div>
-          <p className="px-4 pb-2 text-[11px] tracking-[0.14em] text-[#d7dad8]">YOUR ACCOUNT</p>
+          <p className="px-4 pb-2 text-[11px] tracking-[0.14em] text-[#55585a]">YOUR ACCOUNT</p>
           <AccountNav variant="sidebar" />
           <div className="mt-auto border-t border-[#1d3d36] p-3">
-            <Link href="/" className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-[#f4f5f4] hover:bg-[#1a1a1a]">
+            <Link href="/" className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-[#0d0d0d] hover:bg-[#efeee9]">
               <Store className="size-4" />
               View store
             </Link>
-            <SignOutButton className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-[#f4f5f4] hover:bg-[#1a1a1a]" />
+            <SignOutButton className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-sm text-[#0d0d0d] hover:bg-[#efeee9]" />
           </div>
         </aside>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -108,12 +108,12 @@ export function AccountShell({ googleReady, children }: { googleReady: boolean; 
               </Link>
             </div>
           </header>
-          <header className="flex min-w-0 shrink-0 flex-col overflow-hidden bg-[#111111] text-white lg:hidden">
+          <header className="flex min-w-0 shrink-0 flex-col overflow-hidden border-b border-[#dcdcd8] bg-[#efeee9] text-[#0d0d0d] lg:hidden">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <p className="text-lg font-semibold tracking-tight">
-                Research<span className="text-[#2bf28a]">PX</span>
+                Research<span className="text-[#087a43]">PX</span>
               </p>
-              <span className="rounded-full bg-[#1a1a1a] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#d7dad8]">Account</span>
+              <span className="rounded-full border border-[#dcdcd8] bg-[#fafaf8] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[#55585a]">Account</span>
               <div className="ml-auto flex items-center gap-2">
                 <CartChip light />
                 <Link href="/account/profile/" className="flex size-8 items-center justify-center rounded-full bg-[#184a3c] text-xs" aria-label={accountLabel(user)}>
@@ -149,7 +149,7 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
           const on = active(pathname, link.href);
           const count = counts[link.href] ?? 0;
           return (
-            <Link key={link.href} href={link.href} className={`flex h-10 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 text-sm ${on ? "border-[#2bf28a] font-semibold text-[#2bf28a]" : "border-transparent text-[#f4f5f4]"}`}>
+            <Link key={link.href} href={link.href} className={`flex h-10 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 text-sm ${on ? "border-[#087a43] font-semibold text-[#087a43]" : "border-transparent text-[#2c2f2d]"}`}>
               {link.label}
               {count > 0 && <span className="text-xs tabular-nums">{count}</span>}
             </Link>
@@ -168,7 +168,7 @@ function AccountNav({ variant }: { variant: "sidebar" | "tabs" }) {
           <Link
             key={link.href}
             href={link.href}
-            className={`flex h-10 items-center gap-2 rounded-lg border-l-[3px] px-3 text-sm ${on ? "border-[#2bf28a] bg-[#1a1a1a] font-semibold text-white" : "border-transparent text-[#f4f5f4] hover:bg-[#1a1a1a]"}`}
+            className={`flex h-10 items-center gap-2 rounded-lg border-l-[3px] px-3 text-sm ${on ? "border-[#087a43] bg-[#efeee9] font-semibold text-[#0d0d0d]" : "border-transparent text-[#2c2f2d] hover:bg-[#efeee9]"}`}
           >
             <Icon className="size-4" />
             {link.label}
@@ -186,7 +186,7 @@ function CartChip({ light = false }: { light?: boolean }) {
     <button
       type="button"
       onClick={() => setCartOpen(true)}
-      className={`flex h-9 items-center gap-2 rounded-full border px-3 text-sm ${light ? "border-[#1d3d36] text-white" : "border-[#e3e8e5] bg-white"}`}
+      className={`flex h-9 items-center gap-2 rounded-full border px-3 text-sm ${light ? "border-[#dcdcd8] text-[#0d0d0d]" : "border-[#e3e8e5] bg-white"}`}
     >
       <ShoppingBag className="size-4" />
       Cart

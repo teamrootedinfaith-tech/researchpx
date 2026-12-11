@@ -54,7 +54,7 @@ function Strip({ kicker, text, href, label }: { kicker: string; text: string; hr
 
 export default function HomePage() {
   return (
-    <div className="home overflow-x-clip bg-[#0a0a0a] text-white">
+    <div className="home overflow-x-clip bg-[#efeee9] text-[#0d0d0d]">
       <section className="relative overflow-hidden border-b border-white/12">
         <div className="pointer-events-none absolute inset-0 opacity-20" style={{ background: "linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 100% 80px, linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 80px 100%" }} aria-hidden="true" />
         <div className="relative mx-auto grid w-full max-w-[1320px] items-center gap-6 px-5 py-8 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:py-6">
@@ -179,7 +179,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="bg-[#2bf28a] text-[#031a0e]">
+      <div className="home-band bg-[#0a0a0a] text-white">
         <dl className="mx-auto grid w-full max-w-[1320px] md:grid-cols-3 md:px-10">
           {[
             ["99%+", "Purity Guaranteed"],

@@ -24,8 +24,8 @@ const faqs: [string, string][] = [
 
 export default function PartnersPage() {
   return (
-    <div className="overflow-x-clip bg-white text-[#14342f]">
-      <section id="partner-hero" className="bg-[#0a0a0a] px-6 pt-10 pb-8">
+    <div className="overflow-x-clip bg-[#efeee9] text-[#0d0d0d]">
+      <section id="partner-hero" className="px-6 pt-10 pb-8">
         <div className="mx-auto grid w-full max-w-[1100px] items-center gap-10 md:grid-cols-[1.05fr_0.95fr]">
           <div>
             <p className="text-sm font-semibold tracking-[0.16em] text-[#184a3c] uppercase">ResearchPX partner program</p>

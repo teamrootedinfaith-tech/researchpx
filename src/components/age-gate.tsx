@@ -107,7 +107,7 @@ export function AgeGate() {
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[80] grid min-h-dvh min-w-0 grid-cols-1 overflow-x-hidden overflow-y-auto bg-[#0b1614] lg:h-dvh lg:grid-cols-2 lg:overflow-hidden"
+      className="age-gate fixed inset-0 z-[80] grid min-h-dvh min-w-0 grid-cols-1 overflow-x-hidden overflow-y-auto bg-[#0b1614] lg:h-dvh lg:grid-cols-2 lg:overflow-hidden"
     >
       <div className="flex min-w-0 flex-col justify-between px-5 py-6 text-white sm:px-10 sm:py-10 lg:overflow-y-auto lg:px-14 lg:py-12">
         <div className="mx-auto w-full max-w-[34rem]">
@@ -145,7 +145,7 @@ export function AgeGate() {
           </div>
           <button
             type="button"
-            className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] transition hover:bg-[#5df6a6] disabled:cursor-not-allowed disabled:bg-[#2bf28a]/35 disabled:text-[#031a0e]/45 sm:mt-6 sm:w-auto sm:min-w-56"
+            className={`mt-5 inline-flex h-12 w-full items-center justify-center rounded-full px-6 text-base font-extrabold transition sm:mt-6 sm:w-auto sm:min-w-56 ${ready ? "bg-[#2bf28a] text-[#031a0e] hover:bg-[#5df6a6]" : "cursor-not-allowed bg-[#2bf28a]/35 text-[#031a0e]/45"}`}
             disabled={!ready}
             onClick={() => {
               if (!ready) return;
@@ -201,7 +201,7 @@ function CheckCard({
         className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border ${checked ? "border-[#2bf28a] bg-[#2bf28a] text-[#031a0e]" : "border-white/35 bg-transparent"}`}
       >
         {checked && (
-          <svg viewBox="0 0 16 16" className="size-3.5 text-white">
+          <svg viewBox="0 0 16 16" className="size-3.5 text-[#031a0e]">
             <path d="M3.2 8.2 6.4 11.4 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}

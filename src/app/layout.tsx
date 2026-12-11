@@ -73,13 +73,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable} h-full font-sans antialiased`}>
-      <body className="store flex min-h-full flex-col bg-[#0a0a0a] font-sans text-white">
+      <body className="store flex min-h-full flex-col bg-[#efeee9] font-sans text-[#0d0d0d]">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <StockProvider>
         <CartProvider>
-          <div className="sticky top-0 z-40 bg-[#0a0a0a]">
+          <div className="sticky top-0 z-40 bg-[#efeee9]">
             <PromoBanner />
             <SiteHeader />
           </div>

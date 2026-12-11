@@ -55,12 +55,12 @@ export function OrderConfirmation({
 
   return (
     <article className="mt-6 min-w-0 overflow-hidden rounded-[18px] border border-[#e3ebe6] bg-white" data-testid="order-confirmation">
-      <header className="bg-[#14342f] px-5 py-4">
-        <p className="text-[22px] leading-none font-[750] tracking-[-0.04em] text-white">
-          Research<span className="text-[#8fbfa4]">PX</span>
+      <header className="border-b border-[#dcdcd8] bg-[#fafaf8] px-5 py-4">
+        <p className="text-[22px] leading-none font-[750] tracking-[-0.04em] text-[#0d0d0d]">
+          Research<span className="text-[#087a43]">PX</span>
         </p>
       </header>
-      <p className="bg-[#1c463f] px-5 py-1.5 text-[11px] leading-snug text-[#c5d5ce]">Research use only. Not for human or veterinary use. 21+.</p>
+      <p className="bg-[#efeee9] px-5 py-1.5 text-[11px] leading-snug text-[#55585a]">Research use only. Not for human or veterinary use. 21+.</p>
       <div className="grid gap-6 px-4 py-6 sm:px-6">
         <div>
           <h1 className="text-[2rem] leading-[1.05] font-[750] tracking-[-0.04em] text-[#14342f] sm:text-5xl">You&apos;re in. Order confirmed.</h1>
@@ -154,7 +154,7 @@ export function OrderConfirmation({
           <section className="rounded-2xl bg-[#14342f] p-5 text-white">
             <h2 className="text-2xl font-[750] tracking-[-0.03em]">Come say hello.</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#d5e6de]">A place for catalog questions. Not a use instruction.</p>
-            <a href={communityUrl} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#438362] px-4 text-sm font-semibold text-white">Join the community</a>
+            <a href={communityUrl} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#2bf28a] px-4 text-sm font-semibold text-[#031a0e]">Join the community</a>
           </section>
         ) : null}
         {guest ? (
@@ -172,23 +172,23 @@ export function OrderConfirmation({
           </section>
         ) : null}
       </div>
-      <footer className="bg-[#14342f] px-5 py-5 text-sm leading-relaxed text-[#d5e6de]">
+      <footer className="border-t border-[#dcdcd8] bg-[#fafaf8] px-5 py-5 text-sm leading-relaxed text-[#55585a]">
         <p>{membershipPriceSummary()}</p>
-        {site.supportEmail ? <p className="mt-2">Support: <a className="text-white underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p> : null}
+        {site.supportEmail ? <p className="mt-2">Support: <a className="text-[#0d0d0d] underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p> : null}
         {socials.length ? (
           <p className="mt-2 flex flex-wrap gap-3">
             {socials.map((item) => (
-              <a key={item.href} href={item.href} className="font-semibold text-[#8fbfa4]">{item.label}</a>
+              <a key={item.href} href={item.href} className="font-semibold text-[#087a43]">{item.label}</a>
             ))}
           </p>
         ) : null}
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          <Link href="/shipping/" className="text-white underline">Shipping</Link>
-          <Link href="/terms/" className="text-white underline">Terms</Link>
-          <Link href="/privacy/" className="text-white underline">Privacy</Link>
-          <Link href="/documents/" className="text-white underline">Documents</Link>
+          <Link href="/shipping/" className="text-[#0d0d0d] underline">Shipping</Link>
+          <Link href="/terms/" className="text-[#0d0d0d] underline">Terms</Link>
+          <Link href="/privacy/" className="text-[#0d0d0d] underline">Privacy</Link>
+          <Link href="/documents/" className="text-[#0d0d0d] underline">Documents</Link>
         </p>
-        <p className="mt-3 text-[11px] text-[#9fb4ab]">Research use only. Not for human or veterinary use. 21+.</p>
+        <p className="mt-3 text-[11px] text-[#55585a]">Research use only. Not for human or veterinary use. 21+.</p>
       </footer>
     </article>
   );

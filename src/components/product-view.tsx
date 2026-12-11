@@ -9,7 +9,7 @@ import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import { certificatesForSku } from "@/data/certificates";
 import { BottleImage } from "@/components/bottle-image";
-import { KitThumb, PackVisual } from "@/components/pack-visual";
+import { KitThumb } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
@@ -41,6 +41,8 @@ export function ProductView({ product }: { product: Product }) {
   const sizes = [...new Set(options.map((item) => item.size))];
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [subscribe, setSubscribe] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [slide, setSlide] = useState(0);
   const [cadence] = useState<Cadence>("month");
   const galleryRef = useRef<HTMLDivElement>(null);
   const count = vialCount(option.pack);
@@ -80,8 +82,17 @@ export function ProductView({ product }: { product: Product }) {
     trackViewContent({ slug: product.slug, name: product.name, price: listed(option.sku, option.price) });
   }, [option.price, option.sku, product.name, product.slug]);
 
-  const popularCount = countTiers.some((item) => vialCount(item.pack) === 2) ? 2 : 3;
-  const slides = [option.image];
+  const sizeSingle = options.find((item) => item.size === option.size && vialCount(item.pack) === 1) ?? option;
+  const sizePair = options.find((item) => item.size === option.size && vialCount(item.pack) === 2);
+  const hiRes: Record<string, string> = {
+    "PX-3-RT_10mg": "/images/w1080/PX-3-RT_10mg.webp",
+    "PX-3-RT_30mg": "/images/w1080/PX-3-RT_30mg.webp",
+    "PX-3-RT_10mg__x2": "/images/w1080/PX-3-RT_10mg_x2.webp",
+  };
+  const slides = [sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
+    src: hiRes[item.sku] ?? item.image,
+    alt: `${product.name}, ${item.size}, ${item.pack}`,
+  }));
   const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
   function shownCompare(sku: string, price: number | null) {
     const saved = stock.compareAt(sku);
@@ -90,8 +101,15 @@ export function ProductView({ product }: { product: Product }) {
     return null;
   }
 
+  const selling = listed(option.sku, option.price);
+  const subscribed = selling != null && subscribe && canSubscribe(option.sku);
+  const displayPrice = selling == null ? null : subscribed ? subscribeUnitPrice(selling) : selling;
+  const compareCents = shownCompare(option.sku, selling);
+  const compareDollars = compareCents != null ? compareCents / 100 : null;
+  const saveDollars = displayPrice != null && compareDollars != null && compareDollars > displayPrice + 0.009 ? compareDollars - displayPrice : null;
+
   return (
-    <article className="pdp-page bg-[#0a0a0a] pb-8 text-white md:pb-16">
+    <article className="pdp-page bg-[#efeee9] pb-8 text-[#0d0d0d] md:pb-16">
       <div className="mx-auto grid w-full max-w-[1100px] items-start gap-4 px-4 pt-3 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4 lg:px-8 lg:pt-8">
         <nav aria-label="Breadcrumb" className="order-1 flex flex-wrap items-center gap-2 text-sm text-[#4d6558] lg:order-none lg:col-start-2 lg:row-start-1">
           <Link href="/catalog/" className="underline underline-offset-4">Catalog</Link>
@@ -99,77 +117,90 @@ export function ProductView({ product }: { product: Product }) {
           <span>{product.group}</span>
         </nav>
 
-        <div className="order-2 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
-          <div ref={galleryRef} className="flex snap-x snap-mandatory contain-paint gap-3 overflow-x-auto" aria-label={`${product.name} photos`}>
-            {slides.map((src, index) => (
-              <div key={index} className="w-full shrink-0 snap-center">
-                <div className="gal-frame relative aspect-square w-full overflow-hidden rounded-[22px] border border-white/12 bg-[#141414]">
-                  <BottleImage
-                    src={src}
-                    alt={index === 0 ? (comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : `${product.name}, ${option.size}`) : ""}
-                    sizes="(max-width: 1024px) 92vw, 540px"
-                    priority={index === 0}
-                    className="absolute inset-0 h-full w-full object-contain object-center p-4 drop-shadow-[0_12px_16px_rgb(20_52_47/0.12)]"
-                  />
+        <div className="order-2 max-lg:-mx-4 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
+          <div className="relative overflow-hidden border-y border-[#dcdcd8] bg-[#fafaf8] lg:rounded-[26px] lg:border">
+            <div
+              ref={galleryRef}
+              className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label={`${product.name} photos`}
+              onScroll={(event) => {
+                const el = event.currentTarget;
+                const next = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
+                setSlide(next);
+              }}
+            >
+              {slides.map((item, index) => (
+                <div key={item.src} className="relative aspect-square w-full shrink-0 snap-center">
+                  {item.src.includes("/images/w1080/") ? (
+                    <img
+                      src={item.src}
+                      alt={index === 0 && comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : item.alt}
+                      width={1080}
+                      height={1080}
+                      decoding="async"
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      className="absolute inset-0 h-full w-full object-contain object-center"
+                    />
+                  ) : (
+                    <BottleImage
+                      src={item.src}
+                      alt={index === 0 && comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : item.alt}
+                      sizes="(max-width: 1024px) 100vw, 540px"
+                      priority={index === 0}
+                      className="absolute inset-0 h-full w-full object-contain object-center"
+                    />
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
-          <div className="gal-dots mt-2 flex justify-center gap-2" aria-hidden="true">
-            {slides.map((_, index) => (
-              <i key={index} className={`size-2 rounded-full ${index === 0 ? "bg-[#2bf28a]" : "bg-white/30"}`} />
-            ))}
-          </div>
-          {slides.length > 1 && (
-            <div className="mt-3 flex justify-center gap-2">
-              {["Vial", "Label"].map((label, index) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="h-11 rounded-[6px] border border-[#cad3ca] bg-white px-4 text-sm font-semibold"
-                  onClick={() => {
-                    const slide = galleryRef.current?.children[index] as HTMLElement | undefined;
-                    slide?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: "start", block: "nearest" });
-                  }}
-                >
-                  {label}
-                </button>
               ))}
             </div>
-          )}
+            <span className="absolute top-4 left-4 rounded-full bg-[#2bf28a] px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.08em] text-[#031a0e] uppercase">99% Purity</span>
+            <div className="absolute bottom-3 left-0 flex w-full justify-center gap-1.5" aria-hidden="true">
+              {slides.map((item, index) => (
+                <i key={item.src} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
+              ))}
+            </div>
+          </div>
         </div>
 
-        <header className="order-3 text-left lg:order-none lg:col-start-2 lg:row-start-2">
-          <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#2bf28a] uppercase">{product.group}</p>
-          <h1 className="mt-1 text-[3.25rem] leading-[0.9] font-black uppercase sm:text-6xl">{product.name}</h1>
-          <p className="mt-2 font-mono text-xs font-bold tracking-[0.12em] text-[#a3a8a5] uppercase">8x tested · 99%+ · COA</p>
-          <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-4xl font-semibold tabular-nums">
-            {option.price == null ? "Price to be confirmed" : <ComparePrice price={listed(option.sku, option.price) ?? option.price} compareCents={shownCompare(option.sku, listed(option.sku, option.price))} />}
-            {option.price != null && (
-              <span className="text-base font-normal text-[#a3a8a5]">{option.size} · {moneyExact((listed(option.sku, option.price) ?? option.price) / Math.max(count, 1))} / vial</span>
+        <div className="order-3 text-left lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-2">
+          <h1 className="text-[3.25rem] leading-[0.9] font-black uppercase sm:text-6xl">{product.name}</h1>
+          <p className="mt-2 font-mono text-xs font-bold tracking-[0.12em] text-[#2c2f2d] uppercase">8x tested · 99%+ · COA</p>
+          <p className="mt-3 flex flex-nowrap items-baseline gap-2">
+            {displayPrice == null ? (
+              <span className="text-4xl font-black text-[#087a43]">Price to be confirmed</span>
+            ) : (
+              <>
+                <b className="text-4xl font-black tracking-tight text-[#087a43]">{moneyExact(displayPrice)}</b>
+                {saveDollars != null && compareDollars != null ? (
+                  <>
+                    <s className="text-base font-semibold text-[#55585a]">{moneyExact(compareDollars)}</s>
+                    <em className="rounded-full bg-[#2bf28a] px-2 py-1 text-[11px] font-extrabold text-[#031a0e] not-italic">Save {moneyExact(saveDollars)}</em>
+                  </>
+                ) : null}
+              </>
             )}
           </p>
-        </header>
 
-        <div className="order-4 lg:order-none lg:col-start-2 lg:row-start-3">
           {sizes.length > 0 && (
             <div className="mt-4">
-              <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">SELECT YOUR VIAL SIZE</p>
-              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Vial size">
+              <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Size</p>
+              <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Vial size">
               {sizes.map((size) => {
                 const match = options.find((item) => item.size === size && vialCount(item.pack) === 1);
                 const current = option.size === size;
                 const unavailable = Boolean(match && stock.outOfStock(match.sku));
+                const each = match ? listed(match.sku, match.price) : null;
                 return (
                   <button
                     key={size}
                     type="button"
                     aria-pressed={current}
                     onClick={() => match && choose(match.sku)}
-                    className={`min-h-11 rounded-[6px] border px-4 py-1 text-sm font-semibold ${current ? "border-2 border-[#214e3c] bg-[#e8f0e5]" : "border-[#bdcbbf] bg-white"}`}
+                    className={`flex min-h-[52px] flex-col items-center justify-center rounded-[14px] border bg-[#fafaf8] px-2 py-1.5 ${current ? "border-2 border-[#087a43] bg-[#2bf28a]/16" : "border-[#c9c9c3]"}`}
                   >
-                    {size}
-                    {unavailable ? <span className="mt-0.5 block text-[11px] font-semibold text-[#8a3b32]">Out of stock</span> : null}
+                    <b className="text-[17px] leading-tight font-extrabold">{size}</b>
+                    <small className="text-[11.5px] text-[#55585a]">{each == null ? "Price to be confirmed" : `${moneyExact(each)} / vial`}</small>
+                    {unavailable ? <span className="text-[11px] font-semibold text-[#8a3b32]">Out of stock</span> : null}
                   </button>
                 );
               })}
@@ -177,39 +208,28 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          {countTiers.length > 0 && vialPhoto && (
+          {countTiers.length > 0 && (
             <div className="mt-4">
-              <p className="text-xs font-semibold tracking-[0.12em] text-[#4d6558]">MORE VIALS — TAP TO ADD</p>
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Quantity</p>
+              <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Number of vials">
                 {countTiers.map((item) => {
-                  const vials = vialCount(item.pack) as 1 | 2 | 3;
-                  const quote = tierQuote(item);
+                  const vials = vialCount(item.pack);
+                  const packTotal = listed(item.sku, item.price);
+                  const singleTotal = sizeSingle.price == null ? null : (listed(sizeSingle.sku, sizeSingle.price) ?? 0) * vials;
+                  const saved = packTotal != null && singleTotal != null ? singleTotal - packTotal : 0;
                   const current = item.sku === option.sku;
+                  const per = packTotal == null ? null : packTotal / vials;
                   return (
                     <button
-                      key={`${item.sku}-pack`}
+                      key={item.sku}
                       type="button"
                       aria-pressed={current}
                       onClick={() => choose(item.sku)}
-                      className={`relative flex h-full flex-col rounded-xl border bg-[#f6f7f5] px-1.5 pt-2 pb-3 text-center ${current ? "border-2 border-[#184a3c]" : "border-[#e4e8e4]"}`}
+                      className={`flex min-h-20 flex-col items-center justify-center rounded-[14px] border bg-[#fafaf8] px-1 py-2 text-center ${current ? "border-2 border-[#087a43] bg-[#2bf28a]/16" : "border-[#c9c9c3]"}`}
                     >
-                      {vials === popularCount && (
-                        <span className="absolute top-1.5 left-1/2 z-10 -translate-x-1/2 rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white">Most popular</span>
-                      )}
-                      <span className="block aspect-square w-full overflow-hidden">
-                        <PackVisual src={vialPhoto} alt="" count={vials} />
-                      </span>
-                      <span className="mt-2 block text-sm">{item.pack}</span>
-                      <span className="mt-1 block font-semibold tabular-nums">{item.price != null ? <ComparePrice price={listed(item.sku, item.price) ?? item.price} compareCents={shownCompare(item.sku, listed(item.sku, item.price))} /> : moneyExact(0)}</span>
-                      {quote && quote.saved > 0 ? (
-                        <>
-                          <span className="block text-xs text-[#4d6558] line-through">{moneyExact(quote.compare)}</span>
-                          <span className="block text-xs text-[#4d6558]">{moneyExact((listed(item.sku, item.price) ?? 0) / vials)} / vial</span>
-                          <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-2 py-0.5 text-xs font-semibold text-white">Save {quote.percent}%</span>
-                        </>
-                      ) : (
-                        <span className="block text-xs text-[#4d6558]">{moneyExact(listed(item.sku, item.price) ?? 0)} / vial</span>
-                      )}
+                      <b className="text-[13px] font-bold">{item.pack}</b>
+                      <strong className={`text-[22px] leading-none font-black ${current ? "text-[#087a43]" : ""}`}>{per == null ? "—" : moneyExact(per)}</strong>
+                      <small className="text-[11.5px] leading-tight text-[#55585a]">per vial{saved > 0.009 ? ` · save ${moneyExact(saved)}` : ""}</small>
                     </button>
                   );
                 })}
@@ -217,53 +237,57 @@ export function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          {option.price != null && canSubscribe(option.sku) && (
-            <label className={`mt-4 flex min-w-0 cursor-pointer items-center gap-3 rounded-[18px] border p-3 ${subscribe ? "border-[#184a3c] bg-[#e7f3ea]" : "border-[#d5e0da] bg-white"}`}>
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 accent-[#184a3c]"
-                checked={subscribe}
-                onChange={(event) => setSubscribe(event.target.checked)}
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold">Subscribe & Save {Math.round(subscribeDiscount * 100)}%</span>
-                <span className="block text-xs text-[#4d6558]">{cadenceLabel(cadence)}</span>
-              </span>
-              <span className="shrink-0 text-sm font-bold tabular-nums">{moneyExact(subscribeUnitPrice(listed(option.sku, option.price) ?? option.price))}</span>
-            </label>
+          {selling != null && (
+            <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Purchase type">
+              <button type="button" aria-pressed={!subscribe} onClick={() => setSubscribe(false)} className={`flex min-h-[52px] items-center gap-2 rounded-[14px] border bg-[#fafaf8] px-2.5 py-2 text-left ${!subscribe ? "border-2 border-[#087a43] bg-[#2bf28a]/16" : "border-[#c9c9c3]"}`}>
+                <span className={`size-5 shrink-0 rounded-full border-2 ${!subscribe ? "border-[#087a43] bg-[radial-gradient(circle,#087a43_45%,transparent_50%)]" : "border-[#c9c9c3]"}`} />
+                <span><b className="block text-[13.5px] font-extrabold">One-time</b><small className="text-xs text-[#55585a]">{moneyExact(selling)}</small></span>
+              </button>
+              {canSubscribe(option.sku) ? (
+                <button type="button" aria-pressed={subscribe} onClick={() => setSubscribe(true)} className={`relative flex min-h-[52px] items-center gap-2 rounded-[14px] border bg-[#fafaf8] px-2.5 py-2 text-left ${subscribe ? "border-2 border-[#087a43] bg-[#2bf28a]/16" : "border-[#c9c9c3]"}`}>
+                  {selling - subscribeUnitPrice(selling) > 0.009 ? <i className="absolute -top-2 right-2 rounded-full bg-[#2bf28a] px-2 py-0.5 font-mono text-[9px] font-extrabold tracking-wide text-[#031a0e] not-italic">Save {moneyExact(selling - subscribeUnitPrice(selling))}</i> : null}
+                  <span className={`size-5 shrink-0 rounded-full border-2 ${subscribe ? "border-[#087a43] bg-[radial-gradient(circle,#087a43_45%,transparent_50%)]" : "border-[#c9c9c3]"}`} />
+                  <span className="min-w-0"><b className="block text-[13.5px] leading-tight font-extrabold">Subscribe & save</b><small className="text-xs text-[#55585a]">{moneyExact(subscribeUnitPrice(selling))} · {cadenceLabel(cadence).toLowerCase()}</small></span>
+                </button>
+              ) : null}
+            </div>
           )}
 
-          <p className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[#2bf28a] px-3 py-2 text-sm font-extrabold text-[#2bf28a]">
-            <span>25% OFF <span className="font-semibold text-[#a3a8a5]">your entire order</span></span>
-            <span className="font-mono text-xs tracking-[0.12em]">CODE “2027”</span>
-          </p>
-          <div className="mt-2">
-            {option.price == null ? (
-              <Button className="h-12 w-full rounded-full text-base" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
+          <button
+            type="button"
+            className="mt-2.5 flex min-h-[42px] w-full items-center gap-2 rounded-xl border-[1.5px] border-dashed border-[#087a43] bg-[#fafaf8] px-3 py-1 text-left"
+            onClick={() => {
+              navigator.clipboard?.writeText("2027").then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1600);
+              }).catch(() => undefined);
+            }}
+          >
+            <b className="font-black text-[#087a43]">25% OFF</b>
+            <span className="min-w-0 truncate text-[12.5px] text-[#2c2f2d]">your entire order</span>
+            <i className="ml-auto rounded-lg bg-[#2bf28a] px-2 py-1.5 font-mono text-[10px] font-extrabold tracking-wide text-[#031a0e] not-italic">{copied ? "Copied" : "Tap to copy · 2027"}</i>
+          </button>
+          <div className="mt-2.5">
+            {displayPrice == null ? (
+              <Button className="h-12 w-full rounded-2xl text-base" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
                 Ask for price
               </Button>
             ) : (
               <BuyButton
                 sku={option.sku}
-                label={subscribe && canSubscribe(option.sku) ? `Subscribe · ${moneyExact(subscribeUnitPrice(listed(option.sku, option.price) ?? option.price))}` : `Add to cart · ${moneyExact(listed(option.sku, option.price) ?? option.price)}`}
-                onClick={() => (subscribe && canSubscribe(option.sku) ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
+                label={`Add to cart · ${moneyExact(displayPrice)}`}
+                className="h-[58px] w-full rounded-2xl bg-[#2bf28a] text-[19px] font-extrabold text-[#031a0e]"
+                onClick={() => (subscribed ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
               />
             )}
             {stockNotice ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
           </div>
-          <ul className="clean-list mt-3 border-y border-white/12 text-[15px] font-semibold text-[#e6e8e7]">
-            {[
-              ["99%+", "purity"],
-              ["8x", "tested"],
-              ["COA", "for every product"],
-              ["Ships within 24 hours", ""],
-            ].map(([strong, rest]) => (
-              <li key={strong} className="flex min-h-12 items-center gap-3 border-t border-white/12 px-1 first:border-t-0">
-                <span className="text-[#2bf28a]" aria-hidden="true">✓</span>
-                <span>{rest ? <><b className="font-extrabold text-white">{strong}</b> {rest}</> : <b className="font-extrabold text-white">{strong}</b>}</span>
-              </li>
-            ))}
+          <ul className="mt-3 grid gap-1.5 text-sm font-semibold text-[#2c2f2d]">
+            <li className="flex items-center gap-2"><span className="text-[#087a43]" aria-hidden="true">✓</span>Ships within 24 hours · Tracked</li>
+            <li className="flex items-center gap-2"><span className="text-[#087a43]" aria-hidden="true">✓</span>COA for every product</li>
+            <li className="flex items-center gap-2"><span className="text-[#087a43]" aria-hidden="true">✓</span>Secure checkout with Stripe</li>
           </ul>
+          <p className="mt-2 font-mono text-[11px] tracking-[0.12em] text-[#55585a] uppercase">For research use only · 21+</p>
           {box && box.price != null && vialPhoto && (
             <div className="mt-3 min-w-0 rounded-xl border border-[#d8ded5] bg-[#f6f7f5] p-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -277,9 +301,9 @@ export function ProductView({ product }: { product: Product }) {
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-xl font-semibold tabular-nums"><ComparePrice price={listed(box.sku, box.price) ?? box.price} compareCents={shownCompare(box.sku, listed(box.sku, box.price))} /></p>
-                  {tierQuote(box) && tierQuote(box)!.saved > 0 && (
-                    <span className="mt-1 inline-block rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      Save {tierQuote(box)!.percent}%
+                  {tierQuote(box) && tierQuote(box)!.saved > 0.009 && (
+                    <span className="mt-1 inline-block rounded-full bg-[#2bf28a] px-1.5 py-0.5 text-[10px] font-extrabold text-[#031a0e]">
+                      Save {moneyExact(tierQuote(box)!.saved)}
                     </span>
                   )}
                 </div>
@@ -288,20 +312,6 @@ export function ProductView({ product }: { product: Product }) {
               <BuyButton sku={box.sku} label="Add box of 10" className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(box.sku, 1)} />
             </div>
           )}
-          <ul className="desk-proof mt-4 grid-cols-1 gap-2 text-center text-sm font-semibold leading-tight md:grid-cols-3">
-            <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M7 3.5h7.5L19 8v12.5H7zM14 3.5V8h5M9 13.5l1.8 1.8L15 11" /></svg>
-              Third-party COA
-            </li>
-            <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.7" /><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
-              Secure checkout
-            </li>
-            <li className="flex flex-col items-center gap-1 rounded-[6px] bg-[#f6f7f5] px-1 py-2">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#184a3c]"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M3.5 8.5 12 4l8.5 4.5L12 13zM3.5 8.5V16L12 20.5 20.5 16V8.5" /></svg>
-              For Research Use Only
-            </li>
-          </ul>
         </div>
       </div>
 
