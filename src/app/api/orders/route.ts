@@ -103,7 +103,7 @@ async function placeOrder(request: Request) {
   const prices = dollarOverrides(await loadPriceOverrides());
   const quote = quoteCart({
     lines: body.lines ?? [],
-    shippingMethod: body.shippingMethod ?? "coldpack",
+    shippingMethod: body.shippingMethod ?? "priority",
     promoCode: body.promoCode ?? "",
     paymentMethod,
     membershipTier,

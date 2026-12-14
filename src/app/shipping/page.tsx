@@ -6,28 +6,32 @@ import { moneyExact } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Shipping",
-  description: "Free Coldpack Fedex 2 Day Shipping on orders $200+. Paid Coldpack Fedex 2 Day Shipping rates below that. Founder members ship free on every order.",
+  description: "2–3 Day Priority Shipping is $9.99, and free on orders $200+ and on every Founder order. Overnight Shipping is $29.99.",
   alternates: { canonical: "/shipping/" },
 };
 
 export default function ShippingPage() {
-  const method = shippingMethods[0];
-
   return (
     <div>
       <section className="bg-[#f6f7f5] px-6 py-6">
         <div className="mx-auto w-full max-w-[900px]">
-          <SectionHeader as="h1" eyebrow="Shipping" title="Ships in one business day." sub="Coldpack Fedex 2 Day Shipping. Free on orders $200+." />
-          <p className="mt-2 text-base text-[#3e574c] max-md:text-center">Founders get it on every order, with no minimum.</p>
+          <SectionHeader as="h1" eyebrow="Shipping" title="Ships within 24 hours." sub="2–3 Day Priority Shipping or Overnight Shipping." />
+          <p className="mt-2 text-base text-[#3e574c] max-md:text-center">Priority is free on orders {moneyExact(freeShippingThreshold)}+ and on every Founder order.</p>
         </div>
       </section>
       <section className="bg-white px-6 py-6">
-        <article className="mx-auto w-full max-w-[900px] rounded-2xl border bg-white p-5">
-          <h2 className="text-2xl font-bold tracking-tight max-md:text-center">{method?.label}</h2>
-          <p className="mt-2 text-left text-[#3e574c]">
-            {method ? moneyExact(method.price) : ""} under {moneyExact(freeShippingThreshold)}. Free on orders {moneyExact(freeShippingThreshold)}+ and on every Founder order. {method?.detail}
-          </p>
-        </article>
+        <div className="mx-auto grid w-full max-w-[900px] gap-3">
+          {shippingMethods.map((item) => (
+            <article key={item.id} className="rounded-2xl border bg-white p-5">
+              <h2 className="text-2xl font-bold tracking-tight max-md:text-center">{item.label}</h2>
+              <p className="mt-2 text-left text-[#3e574c]">
+                {item.freeEligible
+                  ? `${moneyExact(item.price)} under ${moneyExact(freeShippingThreshold)}. Free on orders ${moneyExact(freeShippingThreshold)}+ and on every Founder order. ${item.detail}`
+                  : `${moneyExact(item.price)}. ${item.detail}`}
+              </p>
+            </article>
+          ))}
+        </div>
       </section>
       <section className="bg-[#f6f7f5] px-6 py-6">
         <div className="mx-auto w-full max-w-[900px]">

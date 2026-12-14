@@ -258,7 +258,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               },
               {
                 q: "What does shipping cost?",
-                a: `Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is ${moneyExact(shippingMethods[0]?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}. Free Coldpack Fedex 2 Day Shipping applies on orders of ${moneyExact(freeShippingThreshold)} or more, and on every Founder order.`,
+                a: `Orders ship within 24 hours. 2–3 Day Priority Shipping is ${moneyExact(shippingMethods[0]?.price ?? 0)} under ${moneyExact(freeShippingThreshold)}, and free on orders of ${moneyExact(freeShippingThreshold)} or more and on every Founder order. Overnight Shipping is ${moneyExact(shippingMethods[1]?.price ?? 0)}.`,
               },
             ].map((item) => (
               <details key={item.q} className="group py-1">

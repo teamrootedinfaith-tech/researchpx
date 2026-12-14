@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           ResearchPX is a laboratory-research catalog. Materials are for research use only, not for human or veterinary use. You must be 21 or older to enter and to order.
         </p>
         <p>
-          Checkout collects the contact and shipping details you type: name, email, phone if you add one, organization, and address. That information is used to place the order and to show it on the account when you are signed in. Guest checkout stores the order with those details and does not require an account. The shipping amount stored on the order is the checkout charge for Coldpack Fedex 2 Day Shipping. Free Coldpack Fedex 2 Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and on every Founder order. See the{" "}
+          Checkout collects the contact and shipping details you type: name, email, phone if you add one, organization, and address. That information is used to place the order and to show it on the account when you are signed in. Guest checkout stores the order with those details and does not require an account. The shipping amount stored on the order is the checkout charge for the method you choose: 2–3 Day Priority Shipping or Overnight Shipping. Free 2–3 Day Priority Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and on every Founder order. Overnight Shipping is not included in that free-shipping rule. See the{" "}
           <Link href="/shipping/" className="underline underline-offset-4">
             shipping page
           </Link>

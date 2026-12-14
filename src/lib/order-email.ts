@@ -61,6 +61,8 @@ export async function buildOrderEmail(input: {
   communityUrl?: string | null;
   total: number;
   placedAt: string | Date;
+  shippingMethod?: string;
+  shipping?: number;
 }) {
   const origin = publicSiteUrl();
   const subject = orderConfirmationSubject(input.orderNumber);
@@ -133,7 +135,7 @@ export async function buildOrderEmail(input: {
   const trusts = [
     ["hplc", "HPLC", "Third-party HPLC tested", "Accumark Labs certificates name the lot, the date, and the HPLC results printed on them."],
     ["lot", "LOT", "Lot-matched COA", "The lot on this note is the lot on the certificate for that size."],
-    ["ship", "SHIP", "Free Coldpack Fedex 2 Day Shipping on $200+", shippingLine],
+    ["ship", "SHIP", "Free 2–3 Day Priority Shipping on $200+", shippingLine],
   ]
     .map(
       ([kind, label, title, body]) => `<tr><td style="padding:0 0 8px;">
@@ -275,7 +277,9 @@ export async function buildOrderEmail(input: {
     }),
     "Current step: Received. Later steps are Packed & lot-verified, Shipped, Delivered.",
     shippingLine,
-    "Free Coldpack Fedex 2 Day Shipping on orders $200+.",
+    input.shippingMethod
+      ? `Shipping: ${input.shippingMethod}${input.shipping === 0 ? " (free)" : input.shipping != null ? ` (${moneyExact(input.shipping)})` : ""}.`
+      : "Free 2–3 Day Priority Shipping on orders $200+.",
     community ? `Community: ${community}` : "",
     input.guest ? `Create an account to track orders and COAs: ${origin}/account/signup/?email=${encodeURIComponent(input.email)}&next=/account/` : "",
     signoff,

@@ -1,4 +1,5 @@
 import { getOption } from "@/lib/catalog";
+import { shippingMethodLabel } from "@/lib/commerce";
 import { buildOrderEmail } from "@/lib/order-email";
 import { sendTransactionalEmail } from "@/lib/email";
 
@@ -19,6 +20,8 @@ export async function prepareOrderConfirmation(
     userId: string | null;
     totalCents: number;
     createdAt: Date;
+    shippingMethod?: string;
+    shippingCents?: number;
     lines: Line[];
   },
   options: { send: boolean },
@@ -40,6 +43,8 @@ export async function prepareOrderConfirmation(
     communityUrl: process.env.COMMUNITY_URL,
     total: order.totalCents / 100,
     placedAt: order.createdAt,
+    shippingMethod: order.shippingMethod ? shippingMethodLabel(order.shippingMethod) : undefined,
+    shipping: order.shippingCents == null ? undefined : order.shippingCents / 100,
   });
   const delivery = options.send
     ? await sendTransactionalEmail({

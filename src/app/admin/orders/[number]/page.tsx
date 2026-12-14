@@ -5,6 +5,7 @@ import { FulfillmentBadge, PaymentBadge } from "@/app/admin/_components/status-b
 import { markShippedAction } from "@/app/admin/actions";
 import { moneyCents, phoenixStamp } from "@/app/admin/format";
 import { requireAdmin } from "@/lib/admin";
+import { shippingMethodLabel } from "@/lib/commerce";
 import { getAdminOrder } from "@/lib/admin-store";
 
 export const dynamic = "force-dynamic";
@@ -116,6 +117,7 @@ export default async function OrderDetailPage({
                 <span>{moneyCents(0)}</span>
               </p>
             )}
+            <p className="text-[#4d6558]">{shippingMethodLabel(order.shippingMethod)}</p>
             <p className="mt-2 flex justify-between gap-6 border-t border-[#e3e8e5] pt-2 font-medium">
               <span>Total</span>
               <span className="tabular-nums">{moneyCents(order.totalCents)}</span>

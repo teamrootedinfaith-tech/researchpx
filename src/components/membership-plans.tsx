@@ -28,7 +28,7 @@ const plans = [
   {
     id: "founder" as const,
     name: "Founder",
-    subtitle: "Free Coldpack Fedex 2 Day Shipping on every order, plus 2,500 bonus points each month.",
+    subtitle: "Free 2–3 Day Priority Shipping on every order, plus 2,500 bonus points each month.",
     tone: "dark" as const,
     cta: "Choose Founder",
   },
@@ -78,7 +78,7 @@ export function MembershipPlans() {
           <div>
             <dt className="font-semibold">Shipping</dt>
             <dd className="mt-1 text-[#4d6558]">
-              Free Coldpack Fedex 2 Day Shipping on orders $200+. Founder gets Free Coldpack Fedex 2 Day Shipping on every order, with no minimum. Member and VIP do not include that perk below $200.
+              Free 2–3 Day Priority Shipping on orders $200+. Founder gets free 2–3 Day Priority Shipping on every order, with no minimum. Overnight Shipping stays $29.99. Member and VIP do not include the free Priority perk below $200.
             </dd>
           </div>
           <div>

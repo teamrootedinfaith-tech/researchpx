@@ -7,7 +7,8 @@ import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { membershipPriceSummary } from "@/lib/membership";
 import Link from "next/link";
 
-const paidShipping = shippingMethods[0];
+const priority = shippingMethods[0];
+const overnight = shippingMethods[1];
 
 export const metadata: Metadata = {
   title: "Customer care",
@@ -58,7 +59,7 @@ const faqs = [
     body: (
       <>
         <p>
-          Orders ship in 1 business day. Coldpack Fedex 2 Day Shipping is {moneyExact(paidShipping?.price ?? 0)} under {moneyExact(freeShippingThreshold)}. Free Coldpack Fedex 2 Day Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more. Founder members get Free Coldpack Fedex 2 Day Shipping on every order, with no minimum.
+          Orders ship within 24 hours. 2–3 Day Priority Shipping is {moneyExact(priority?.price ?? 0)} under {moneyExact(freeShippingThreshold)}. Free 2–3 Day Priority Shipping applies on orders of {moneyExact(freeShippingThreshold)} or more, and on every Founder order. Overnight Shipping is {moneyExact(overnight?.price ?? 0)} and is not included in that free-shipping rule.
         </p>
         <Link href="/shipping/" className="underline underline-offset-4">
           Shipping details

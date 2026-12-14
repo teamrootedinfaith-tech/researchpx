@@ -96,7 +96,7 @@ export default function PartnersPage() {
           {[
             "Certificates of analysis are posted for the lot.",
             "Vial labels print 99% Purity.",
-            "Orders ship in one business day. Coldpack Fedex 2 Day Shipping.",
+            "Orders ship in one business day. 2–3 Day Priority Shipping or Overnight Shipping.",
           ].map((item) => (
             <li key={item} className="rounded-2xl border border-[#e3ebe6] bg-white px-4 py-4 text-sm leading-relaxed text-[#3e574c] shadow-[0_10px_28px_rgb(20_52_47/0.05)]">{item}</li>
           ))}
