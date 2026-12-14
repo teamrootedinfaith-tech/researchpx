@@ -74,17 +74,6 @@ export default function HomePage() {
               <ShopLink href="/catalog/" tone="green" wide>Shop now →</ShopLink>
               <ShopLink href="/documents/" tone="line" wide>View COAs</ShopLink>
             </div>
-            <div className="home-ticket mx-auto mt-7 flex max-w-[640px] overflow-hidden rounded-[18px] bg-[#2bf28a] text-[#031a0e] shadow-[0_20px_60px_-20px_rgba(43,242,138,.3)] md:mx-0">
-              <div className="flex items-center border-r-2 border-dashed border-[#031a0e]/55 px-5 py-4 font-black">
-                <span className="text-5xl leading-none">25%</span>
-                <span className="ml-1.5 text-left text-sm leading-tight font-black">OFF</span>
-              </div>
-              <div className="flex flex-1 flex-col justify-center px-4 py-3 text-left">
-                <span className="font-mono text-[11px] font-extrabold tracking-[0.12em] uppercase">New year, new you</span>
-                <b className="text-[15px] leading-tight">25% off your entire order.</b>
-                <span className="mt-2 inline-block self-start rounded-lg border-2 border-dashed border-[#031a0e] px-2.5 py-0.5 font-mono text-[15px] font-extrabold tracking-[0.12em]">CODE “2027”</span>
-              </div>
-            </div>
             <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-[#cfd3d1] md:justify-start">
               {["8x tested", "99%+ purity", "COA for every product", "US labs", "Ships within 24 hours"].map((item) => (
                 <li key={item}><span className="mr-1.5 font-black text-[#2bf28a]">✓</span>{item}</li>
