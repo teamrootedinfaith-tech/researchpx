@@ -102,7 +102,7 @@ export function CheckoutCard({
         }}
       />
       <div className="rounded-xl border border-[#dcdcd8] bg-white p-3">
-        <PaymentElement />
+        <PaymentElement options={{ layout: { type: "tabs", defaultCollapsed: false } }} />
       </div>
     </div>
   );
