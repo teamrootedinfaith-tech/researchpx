@@ -1,7 +1,7 @@
 "use client";
 
 import { ExpressCheckoutElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { useEffect, useImperativeHandle, type Ref } from "react";
+import { useEffect, useImperativeHandle, useState, type Ref } from "react";
 
 export type CheckoutCardHandle = {
   prepare: () => Promise<string | null>;
@@ -25,6 +25,7 @@ export function CheckoutCard({
 }) {
   const stripe = useStripe();
   const elements = useElements();
+  const [showExpress, setShowExpress] = useState(false);
 
   useEffect(() => {
     if (!elements || amount < 50) return;
@@ -53,18 +54,24 @@ export function CheckoutCard({
 
   return (
     <div className="grid gap-3" data-testid="payment-element">
+      <div className={showExpress ? "" : "hidden"}>
       <ExpressCheckoutElement
+        options={{
+          paymentMethods: {
+            link: "never",
+            amazonPay: "never",
+            klarna: "never",
+            applePay: "auto",
+            googlePay: "auto",
+          },
+        }}
         onReady={(event) => {
           const methods = event.availablePaymentMethods;
-          if (!methods) {
-            onWallets([]);
-            return;
-          }
-          onWallets(
-            (Object.entries(methods) as [string, boolean][])
-              .filter(([, available]) => available)
-              .map(([name]) => name),
-          );
+          const wallets = methods
+            ? (["applePay", "googlePay"] as const).filter((name) => methods[name])
+            : [];
+          setShowExpress(wallets.length > 0);
+          onWallets(wallets);
         }}
         onClick={(event) => {
           if (!paymentsLive) {
@@ -101,8 +108,14 @@ export function CheckoutCard({
           onExpressPaid(created);
         }}
       />
+      </div>
       <div className="rounded-xl border border-[#dcdcd8] bg-white p-3">
-        <PaymentElement options={{ layout: { type: "tabs", defaultCollapsed: false } }} />
+        <PaymentElement
+          options={{
+            layout: { type: "tabs", defaultCollapsed: false },
+            wallets: { link: "never", applePay: "auto", googlePay: "auto" },
+          }}
+        />
       </div>
     </div>
   );

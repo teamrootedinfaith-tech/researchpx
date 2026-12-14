@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { checkoutPaymentMethodTypes } from "@/lib/checkout-payments";
 import { membershipClientSecret, planStripeEvent, verifyStripeEvent } from "@/lib/stripe-webhook";
 
 /**
@@ -47,7 +48,7 @@ export function getCardProcessor(): CardProcessor | null {
       const intent = await stripe.paymentIntents.create({
         amount: charge.amountCents,
         currency: "usd",
-        automatic_payment_methods: { enabled: true },
+        allowed_payment_method_types: [...checkoutPaymentMethodTypes],
         metadata: { orderNumber: charge.orderNumber },
       });
       if (!intent.client_secret) throw new Error("Stripe did not return a client secret.");

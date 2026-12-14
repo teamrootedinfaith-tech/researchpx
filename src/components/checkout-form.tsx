@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact } from "@/lib/catalog";
+import { checkoutPaymentMethodTypes } from "@/lib/checkout-payments";
 import { arrivalFor, freeShippingThreshold, researchPurposes, roundMoney, shippingMethods, shippingProtectionHook, shippingQuote } from "@/lib/commerce";
 import { acceptPromo, setStoredPromo, usePromoCode } from "@/components/promo-code";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
@@ -248,6 +249,8 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
     mode: "payment" as const,
     amount: Math.max(cardAmount, 50),
     currency: "usd" as const,
+    paymentMethodTypes: [...checkoutPaymentMethodTypes],
+    allowedPaymentMethodTypes: [...checkoutPaymentMethodTypes],
     appearance: {
       theme: "stripe" as const,
       variables: {
