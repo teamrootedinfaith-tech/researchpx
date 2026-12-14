@@ -7,13 +7,15 @@ import { Label } from "@/components/ui/label";
 import { getOption, moneyExact } from "@/lib/catalog";
 import { arrivalFor, freeShippingThreshold, researchPurposes, roundMoney, shippingMethods, shippingProtectionHook, shippingQuote } from "@/lib/commerce";
 import { acceptPromo, setStoredPromo, usePromoCode } from "@/components/promo-code";
-import { quoteCart, type PaymentChoice } from "@/lib/quote";
+import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
 import { isMembershipTier } from "@/lib/membership";
 import { cadenceLabel, type Cadence } from "@/lib/subscribe";
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CardPayment } from "@/components/card-payment";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CheckoutCard, type CheckoutCardHandle } from "@/components/checkout-card";
 import { GoogleButton } from "@/components/google-button";
+import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
 import { StreetAddressInput } from "@/components/street-address-input";
 import { phoneError } from "@/lib/phone";
@@ -78,13 +80,17 @@ function readCheckoutDraft(): CheckoutDraft | null {
   }
 }
 
-export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
+export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { googleReady: boolean; publishableKey: string; paymentsLive: boolean }) {
   const { bag, subscriptions, setQuantity, setSubscriptionQuantity, clear } = useCart();
   useTikTokCheckout();
   const stock = useStock();
   const { promoCode, promoRate } = usePromoCode();
   const [account, setAccount] = useState<Account | null | undefined>(null);
-  const [stripeOn, setStripeOn] = useState(false);
+  const [stripeOn, setStripeOn] = useState(Boolean(publishableKey));
+  const cardRef = useRef<CheckoutCardHandle>(null);
+  const postOrderRef = useRef<() => Promise<Placed | null>>(async () => null);
+  const [wallets, setWallets] = useState<string[]>([]);
+  const stripePromise = useMemo(() => (publishableKey ? loadStripe(publishableKey) : null), [publishableKey]);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [shipName, setShipName] = useState("");
@@ -98,7 +104,7 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   const [purpose, setPurpose] = useState("");
   const [researcherType, setResearcherType] = useState("");
   const [promoInput, setPromoInput] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>("bank");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>(publishableKey ? "card" : "bank");
   const [terms, setTerms] = useState(false);
   const [ruo, setRuo] = useState(false);
   const [shippingMethod, setShippingMethod] = useState<(typeof shippingMethods)[number]["id"]>(shippingMethods[0].id);
@@ -237,6 +243,21 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   });
   const merchandise = quote.ok ? quote.amountTowardFreeShipping : 0;
   const gap = quote.ok ? roundMoney(Math.max(0, freeShippingThreshold - quote.amountTowardFreeShipping)) : 0;
+  const cardAmount = quote.ok ? cents(quote.total) : 0;
+  const elementOptions = useMemo(() => ({
+    mode: "payment" as const,
+    amount: Math.max(cardAmount, 50),
+    currency: "usd" as const,
+    appearance: {
+      theme: "stripe" as const,
+      variables: {
+        colorPrimary: "#087a43",
+        colorBackground: "#ffffff",
+        colorText: "#0d0d0d",
+        borderRadius: "10px",
+      },
+    },
+  }), [cardAmount]);
 
   async function placeOrder() {
     setError("");
@@ -275,6 +296,28 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
       setError(stockProblem);
       return;
     }
+    if (paymentMethod === "card" && paymentsLive) {
+      const submitError = await cardRef.current?.prepare();
+      if (submitError) {
+        setError(submitError);
+        return;
+      }
+    }
+    const data = await postOrder();
+    if (!data) return;
+    if (paymentMethod === "card" && paymentsLive && data.clientSecret) {
+      const confirmError = await cardRef.current?.confirm(data.clientSecret);
+      if (confirmError) {
+        setError(confirmError);
+        return;
+      }
+    }
+    clear();
+    clearDraft();
+    setPlaced(data);
+  }
+
+  async function postOrder() {
     setBusy(true);
     const response = await fetch("/api/orders/", {
       method: "POST",
@@ -304,12 +347,11 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
     setBusy(false);
     if (!response.ok) {
       setError(data.error || "The order could not be placed.");
-      return;
+      return null;
     }
-    clear();
-    clearDraft();
-    setPlaced(data);
+    return data;
   }
+  postOrderRef.current = postOrder;
 
   function changeQuantity(sku: string, cadence: Cadence | null, quantity: number) {
     if (cadence) setSubscriptionQuantity(sku, cadence, quantity);
@@ -321,13 +363,6 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
   if (placed) {
     return (
       <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-8">
-        {placed.clientSecret && placed.publishableKey ? (
-          <CardPayment
-            clientSecret={placed.clientSecret}
-            publishableKey={placed.publishableKey}
-            orderNumber={placed.orderNumber}
-          />
-        ) : null}
         <OrderConfirmation
           orderNumber={placed.orderNumber}
           email={placed.email || email}
@@ -571,12 +606,25 @@ export function CheckoutForm({ googleReady }: { googleReady: boolean }) {
           })}
         </section>
 
-        <section className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4 sm:p-6" id="payment" data-testid="payment-methods">
+        <section className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4 sm:p-6" id="payment" data-testid="payment-methods" data-amount={cardAmount} data-wallets={wallets.join(",") || "none"}>
           <SectionTitle n="3" title="Payment" />
           <p className="mb-4 flex items-center gap-2 text-sm text-[#55585a]"><Lock />Secure checkout with Stripe.</p>
           <p className="mb-3 font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Choose how to pay</p>
-          {stripeOn && paymentMethod === "card" && (
-            <p className="rounded-xl border border-[#dcdcd8] bg-white px-4 py-3 text-sm text-[#55585a]">Card details are collected by Stripe’s payment form after you place the order. Apple Pay and Google Pay appear inside that form when this browser supports them.</p>
+          {stripeOn && paymentMethod === "card" && stripePromise && cardAmount >= 50 && (
+            <Elements stripe={stripePromise} options={elementOptions}>
+              <CheckoutCard
+                amount={cardAmount}
+                paymentsLive={paymentsLive}
+                handleRef={cardRef}
+                onWallets={setWallets}
+                onExpressPaid={(order) => {
+                  clear();
+                  clearDraft();
+                  setPlaced(order as Placed);
+                }}
+                createOrder={() => postOrderRef.current()}
+              />
+            </Elements>
           )}
           {!stripeOn && paymentMethod === "card" && (
             <p className="rounded-xl border border-[#dcdcd8] bg-white px-4 py-3 text-sm text-[#55585a]">Card payment is unavailable until Stripe test keys are set. Bank transfer and crypto can still be placed as pending.</p>
