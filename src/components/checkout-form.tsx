@@ -249,7 +249,6 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
     mode: "payment" as const,
     amount: Math.max(cardAmount, 50),
     currency: "usd" as const,
-    paymentMethodTypes: [...checkoutPaymentMethodTypes],
     allowedPaymentMethodTypes: [...checkoutPaymentMethodTypes],
     appearance: {
       theme: "stripe" as const,
