@@ -9,6 +9,7 @@ export function compareSavings(price: number, compareAtCents: number | null | un
   if (!Number.isInteger(compareAtCents) || compareAtCents <= current) return null;
   return {
     compareCents: compareAtCents,
+    saved: (compareAtCents - current) / 100,
     percent: Math.round(((compareAtCents - current) / compareAtCents) * 100),
   };
 }

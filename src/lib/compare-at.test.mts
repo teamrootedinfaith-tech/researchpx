@@ -5,7 +5,9 @@ import { compareSavings, parseCompareAt } from "./compare-at.ts";
 test("savings percent comes from the two prices", () => {
   const save = compareSavings(75, 10000);
   assert.equal(save?.percent, 25);
+  assert.equal(save?.saved, 25);
   assert.equal(save?.compareCents, 10000);
+  assert.equal(compareSavings(49.99, 7999)?.saved, 30);
   assert.equal(compareSavings(75, 7500), null);
   assert.equal(compareSavings(75, null), null);
 });

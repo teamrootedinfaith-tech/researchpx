@@ -35,10 +35,6 @@ export function CoaReportCard() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 flex flex-wrap justify-between gap-2 font-mono text-[10px] tracking-[0.08em] text-[#5a605c] uppercase">
-          <span>Match the lot number on your vial</span>
-          <span>See each product&apos;s COA for its results</span>
-        </p>
       </div>
     </div>
   );
