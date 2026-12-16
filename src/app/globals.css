@@ -362,6 +362,18 @@
   padding: 0.05em 0.28em;
 }
 
+.store h1.home-serif {
+  font-family: var(--font-instrument), "Instrument Serif", Georgia, serif !important;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.035em;
+}
+
+.store h1.home-serif em {
+  font-style: italic;
+  font-weight: 400;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .partner-vial,
   .partner-vial-late,

@@ -1,320 +1,166 @@
-import { CoaReportCard, coaChecks } from "@/components/coa-report-card";
-import { FeaturedGrid } from "@/components/featured-grid";
+import { HomeStock, type HomeCard } from "@/components/home-stock";
+import { catalog } from "@/data/catalog";
+import { coaBySku } from "@/lib/coa-public";
+import { vialCount } from "@/lib/catalog";
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import Image from "next/image";
 import Link from "next/link";
 
-const checks = coaChecks;
+const instrument = localFont({
+  src: [
+    { path: "../fonts/InstrumentSerif-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/InstrumentSerif-Italic.ttf", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument",
+  display: "swap",
+});
 
-const ticker = [
-  "99%+ Purity Guaranteed",
-  "8x Third-Party Tested",
-  "COA for every product",
-  "100% US Verified",
-  "Ships within 24 hours",
-  "Discreet packaging",
-  "Tracked shipping",
-  "Research use only. 21+",
-];
+const homeOrder = ["px-3-rt", "px-2-tz", "klow", "glow", "wolverine", "nad-plus", "px-h20", "ghk-cu"] as const;
 
-const compareRows = [
-  "Certificate of Analysis for every product",
-  "Third-party testing in accredited U.S. laboratories",
-  "Eight checks, from purity to fentanyl screen",
-  "Purity figure printed on the COA, matched to your lot",
-  "Ships within 24 hours, with tracking",
-  "Expedited and Next-Day options",
-  "Discreet packaging",
-  "Responsive support for orders and account questions",
-];
+export const metadata: Metadata = {
+  title: { absolute: "ResearchPX | Research compounds" },
+  description: "Reference-grade research compounds, 3rd-party tested. Certificates of Analysis are available on request. Research use only. Not for human or veterinary use.",
+  openGraph: {
+    title: "ResearchPX | Research compounds",
+    description: "Reference-grade research compounds, 3rd-party tested. Certificates of Analysis are available on request.",
+  },
+};
 
-function ShopLink({ href, children, tone = "green", wide = false }: { href: string; children: string; tone?: "green" | "line" | "black"; wide?: boolean }) {
-  const toneClass =
-    tone === "green"
-      ? "bg-[#2bf28a] text-[#031a0e] shadow-[0_10px_44px_-8px_rgba(43,242,138,.3)]"
-      : tone === "black"
-        ? "bg-[#0a0a0a] text-white"
-        : "border-2 border-white/20 text-white";
-  return (
-    <Link href={href} className={`inline-flex min-h-14 items-center justify-center rounded-full px-8 text-base font-extrabold ${wide ? "w-full md:w-auto" : ""} ${toneClass}`}>
-      {children}
-    </Link>
-  );
+function homeCards(): HomeCard[] {
+  return homeOrder.map((slug) => {
+    const product = catalog.find((item) => item.slug === slug);
+    if (!product) throw new Error(`Missing homepage product ${slug}`);
+    const singles = product.options.filter((option) => vialCount(option.pack) === 1);
+    const sizes = [...new Set(singles.map((option) => option.size))];
+    const fromSize = singles.reduce<(typeof singles)[number] | undefined>((best, option) => {
+      if (option.price == null) return best;
+      if (!best || option.price < (best.price ?? Number.POSITIVE_INFINITY)) return option;
+      return best;
+    }, undefined);
+    const printed = (fromSize && coaBySku(product)[fromSize.sku]?.purity)?.trim() || null;
+    return {
+      slug,
+      name: product.name,
+      image: `/images/home/${slug}.webp`,
+      alt: `${product.name} vial`,
+      sizes: product.group === "Blends" ? `${sizes.join(" · ")} · Blend` : sizes.join(" · "),
+      multi: sizes.length > 1,
+      sku: sizes.length > 1 ? null : (singles[0]?.sku ?? null),
+      quotes: singles.map((option) => ({ sku: option.sku, price: option.price })),
+      purity: printed,
+    };
+  });
 }
 
-function Strip({ kicker, text, href, label }: { kicker: string; text: string; href: string; label: string }) {
+function HeroCopy() {
   return (
-    <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-[20px] border border-dashed border-white/20 bg-white/[0.02] px-5 py-5 md:flex-row md:px-6">
-      <p className="text-center text-lg font-bold md:text-left">
-        <span className="mb-0.5 block font-mono text-[13px] font-bold tracking-[0.1em] text-[#2bf28a] uppercase">{kicker}</span>
-        {text}
+    <>
+      <p className="flex items-center gap-2.5 font-mono text-[10px] tracking-[0.12em] text-[#55585a] uppercase lg:text-[11px]">
+        <span className="size-1.5 shrink-0 rounded-full bg-[#087a43]" aria-hidden="true" />
+        Research compounds · 99% purity
       </p>
-      <ShopLink href={href} wide>{label}</ShopLink>
-    </div>
+      <h1
+        className="home-serif mt-3 text-[62px] leading-[0.92] text-[#131513] lg:mt-5 lg:text-[120px]"
+        style={{ fontFamily: "var(--font-instrument), Georgia, serif", fontWeight: 400, fontStretch: "100%", letterSpacing: "-0.035em" }}
+      >
+        Proof in
+        <br />
+        every <em className="text-[#087a43]" style={{ fontStyle: "italic" }}>vial.</em>
+      </h1>
+      <p className="mt-3 max-w-[34rem] text-[15px] leading-normal text-[#2f332f] lg:mt-6 lg:max-w-[440px] lg:text-lg lg:leading-snug lg:text-[#3c403b]">
+        Reference-grade research compounds, 3rd-party tested. COAs available on request.
+      </p>
+      <Link href="/catalog/" className="mt-5 inline-flex h-[52px] items-center gap-3 rounded-full bg-[#087a43] px-6 text-[15px] font-semibold text-white lg:mt-8 lg:h-[54px] lg:px-8">
+        Shop the catalog <span aria-hidden="true">→</span>
+      </Link>
+    </>
   );
 }
 
 export default function HomePage() {
   return (
-    <div className="home overflow-x-clip bg-[#efeee9] text-[#0d0d0d]">
-      <section className="relative overflow-hidden border-b border-white/12">
-        <div className="pointer-events-none absolute inset-0 opacity-20" style={{ background: "linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 100% 80px, linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 80px 100%" }} aria-hidden="true" />
-        <div className="relative mx-auto grid w-full max-w-[1320px] items-center gap-6 px-5 py-8 md:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:py-6">
-          <div className="home-copy">
-            <p className="mb-5 inline-flex max-w-full flex-wrap items-center justify-center gap-2.5 font-mono text-[10px] font-bold tracking-[0.12em] text-[#2bf28a] uppercase before:h-0.5 before:w-8 before:bg-[#2bf28a] md:justify-start md:text-xs">
-              Research‑Grade Peptides · Trusted Nationwide
-            </p>
-            <h1 className="text-[2.45rem] leading-[0.9] font-black uppercase sm:text-[3.4rem] md:text-[5.75rem]">
-              Researched
-              <br />
-              &amp; <em className="text-[#2bf28a] not-italic">Verified.</em>
-            </h1>
-            <p className="mx-auto mt-5 max-w-[620px] text-lg text-[#d3d7d5] md:mx-0 md:text-xl">
-              <strong className="text-white">Ready to ship.</strong> Research-grade compounds with a Certificate of Analysis for every product. 99%+ purity guaranteed through third-party 8x testing in US Labs.
-            </p>
-            <div className="home-actions mt-7 flex w-full flex-wrap items-center justify-center gap-3 md:justify-start">
-              <ShopLink href="/catalog/" tone="green" wide>Shop now →</ShopLink>
-              <ShopLink href="/documents/" tone="line" wide>Lab results</ShopLink>
-            </div>
-            <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-[#cfd3d1] md:justify-start">
-              {["8x tested", "99%+ purity", "COA for every product", "US labs", "Ships within 24 hours"].map((item) => (
-                <li key={item}><span className="mr-1.5 font-black text-[#2bf28a]">✓</span>{item}</li>
-              ))}
-            </ul>
-            <p className="mt-3 font-mono text-[11px] tracking-[0.12em] text-[#a3a8a5] uppercase">Research use only. 21+</p>
-          </div>
-          <div className="home-stage" aria-hidden="true">
-            <div className="absolute top-1/2 left-[40%] size-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/20 lg:size-[560px]" />
-            <div className="absolute top-1/2 left-[40%] size-[190px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/12 lg:size-[400px]" />
-            <img src="/images/partners/vial-px1.webp" alt="" className="home-vial bottom-10 left-0 h-[220px] w-auto -rotate-[9deg] lg:h-[380px]" />
-            <img src="/images/partners/vial-px3.webp" alt="" className="home-vial top-2 right-0 h-[340px] w-auto rotate-[4deg] lg:top-6 lg:h-[640px]" />
-            <div className="absolute top-[42%] right-8 left-10 h-0.5 bg-[#2bf28a] shadow-[0_0_18px_4px_rgba(43,242,138,.3)]">
-              <span className="absolute top-[-24px] left-0 border border-[#2bf28a] bg-[#0a0a0a] px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#2bf28a] uppercase">Purity · 99%+</span>
-            </div>
-            <p className="home-call absolute top-[38%] right-2 hidden rounded-md border border-white/20 bg-[#0a0a0a]/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.12em] uppercase lg:block">
-              <b className="mr-1.5 text-[#2bf28a]">Label</b>99% Purity
-            </p>
-            <p className="home-stamp absolute bottom-8 left-2 hidden -rotate-[14deg] rounded-lg border-[3px] border-[#2bf28a] bg-[#0a0a0a]/82 px-4 py-2 text-center font-black text-[#2bf28a] uppercase lg:block">
-              COA<br />Verified
-              <small className="mt-1 block font-mono text-[10px] tracking-[0.16em]">8x tested · US labs</small>
-            </p>
-          </div>
+    <div className={`${instrument.variable} bg-[#efeee9] text-[#131513]`}>
+      <section className="lg:relative lg:min-h-[680px] lg:overflow-hidden">
+        <div className="relative aspect-[4/3] w-full lg:absolute lg:inset-0 lg:aspect-auto">
+          <Image src="/images/home/hero-m.webp" alt="ResearchPX vials on travertine" fill priority sizes="100vw" className="object-cover object-[center_32%] lg:hidden" />
+          <Image src="/images/home/hero.webp" alt="" fill priority sizes="100vw" className="hidden object-cover object-[72%_58%] lg:block" />
+          <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(239,238,233,0.86)_0%,rgba(239,238,233,0.5)_34%,rgba(239,238,233,0)_56%)] lg:block" aria-hidden="true" />
+        </div>
+        <div className="px-5 pt-6 pb-2 lg:absolute lg:top-1/2 lg:left-[max(48px,calc((100%-1320px)/2+48px))] lg:w-[min(600px,46vw)] lg:-translate-y-[46%] lg:px-0 lg:py-0">
+          <HeroCopy />
         </div>
       </section>
 
-      <div className="overflow-hidden border-b border-black bg-[#2bf28a] text-[#031a0e]">
-        <div className="tick-track">
-          {[...ticker, ...ticker].map((item, index) => (
-            <span key={`${item}-${index}`} className="px-0 py-3.5 text-xl font-black whitespace-nowrap uppercase after:mx-7 after:opacity-60 after:content-['✦']">
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <section className="border-b border-white/12 px-5 py-16 md:px-10 md:py-20">
-        <div className="mx-auto w-full max-w-[1320px]">
-          <ul className="overflow-hidden rounded-[22px] border border-white/20 bg-[#141414] md:hidden">
-            {[
-              ["99%+", "Purity Guaranteed", "Through third-party testing."],
-              ["8x", "Third-Party Tested", "Eight critical quality checks."],
-            ].map(([figure, title, body]) => (
-              <li key={title} className="flex items-start gap-3 border-b border-white/12 px-4 py-3.5">
-                <b className="w-[4.6rem] shrink-0 text-[1.65rem] leading-none font-black text-[#2bf28a]">{figure}</b>
-                <span className="min-w-0">
-                  <span className="block text-[15px] leading-tight font-extrabold">{title}</span>
-                  <span className="text-sm leading-snug text-[#a3a8a5]">{body}</span>
-                </span>
-              </li>
-            ))}
-            {[
-              ["COA for every product", "Open the results yourself."],
-              ["100% US Verified", "Independent US labs."],
-              ["Ships within 24 hours", "Tracked, with Expedited and Next-Day options."],
-              ["Discreet packaging", "Packed for that order and sealed."],
-            ].map(([title, body]) => (
-              <li key={title} className="flex items-start gap-3 border-b border-white/12 px-4 py-3.5 last:border-b-0">
-                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-[#2bf28a] text-sm font-black text-[#031a0e]" aria-hidden="true">✓</span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] leading-tight font-extrabold">{title}</span>
-                  <span className="text-sm leading-snug text-[#a3a8a5]">{body}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <ul className="hidden overflow-hidden rounded-[22px] border border-white/20 md:grid md:grid-cols-3 lg:grid-cols-6">
-            {[
-              ["8x", "Third-Party Tested", "Eight critical quality checks."],
-              ["99%+", "Purity Guaranteed", "Through third-party testing."],
-            ].map(([figure, title, body]) => (
-              <li key={title} className="flex min-h-[170px] flex-col border-white/12 bg-[#141414] p-6 md:border-r">
-                <b className="text-[2.75rem] leading-none font-black text-[#2bf28a]">{figure}</b>
-                <h3 className="mt-auto pt-4 text-base leading-tight font-extrabold">{title}</h3>
-                <p className="mt-1.5 text-[13px] leading-snug text-[#a3a8a5]">{body}</p>
-              </li>
-            ))}
-            {[
-              ["COA for every product", "Open the results yourself."],
-              ["100% US Verified", "Independent US labs."],
-              ["Ships within 24 hours", "Tracked, with Expedited and Next-Day options."],
-              ["Discreet packaging", "Packed for that order and sealed."],
-            ].map(([title, body]) => (
-              <li key={title} className="flex min-h-[170px] flex-col border-white/12 bg-[#141414] p-6 md:border-r md:last:border-r-0">
-                <span className="grid size-9 place-items-center rounded-[10px] bg-[#2bf28a] text-[#031a0e]">✓</span>
-                <h3 className="mt-auto pt-4 text-base leading-tight font-extrabold">{title}</h3>
-                <p className="mt-1.5 text-[13px] leading-snug text-[#a3a8a5]">{body}</p>
-              </li>
-            ))}
-          </ul>
-          <Strip kicker="Tested. Packed. Tracked." text="Pick your vials. Use code “2027” for 25% off your entire order." href="/catalog/" label="Shop now →" />
-        </div>
-      </section>
-
-      <div className="home-band bg-[#0a0a0a] text-white">
-        <dl className="mx-auto grid w-full max-w-[1320px] md:grid-cols-3 md:px-10">
-          {[
-            ["99%+", "Purity Guaranteed"],
-            ["8x", "Third-Party Tested"],
-            ["100%", "US Verified"],
-          ].map(([figure, label]) => (
-            <div key={label} className="border-[#031a0e]/70 px-6 py-10 text-center md:border-r md:py-14 md:text-left md:last:border-r-0">
-              <dt className="text-[4.5rem] leading-[0.82] font-black tracking-[-0.05em] md:text-[7rem]">{figure}</dt>
-              <dd className="mt-4 font-mono text-[13px] font-extrabold tracking-[0.12em] uppercase">{label}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <section className="px-5 py-16 md:px-10 md:py-24">
-        <div className="mx-auto grid w-full max-w-[1320px] items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="home-copy">
-            <p className="mb-4 font-mono text-xs font-bold tracking-[0.12em] text-[#2bf28a] uppercase">Lab report card</p>
-            <h2 className="text-5xl leading-[0.92] font-black uppercase md:text-7xl">
-              Every product,
-              <br />
-              <span className="text-[#2bf28a]">8x tested.</span>
+      <section className="mx-auto w-full max-w-[1320px] px-4 py-11 lg:px-12 lg:py-[72px]" aria-labelledby="in-stock">
+        <div className="mb-5 flex items-end justify-between gap-4 lg:mb-8">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.12em] text-[#55585a] uppercase">In stock</p>
+            <h2 id="in-stock" className="mt-2 text-[28px] leading-tight font-bold tracking-tight lg:text-[40px]">
+              Shop research compounds
             </h2>
-            <p className="mx-auto mt-5 max-w-[520px] text-lg text-[#d3d7d5] md:mx-0">
-              Each product is tested by independent third-party US labs, and the results are on its Certificate of Analysis.
-            </p>
-            <div className="home-actions mt-7 flex w-full flex-wrap justify-center gap-3 md:justify-start">
-              <ShopLink href="/documents/" wide>Lab results →</ShopLink>
-              <ShopLink href="/catalog/" tone="line" wide>Shop the catalog</ShopLink>
-            </div>
           </div>
-          <CoaReportCard />
+          <Link href="/catalog/" className="shrink-0 border-b border-[#087a43]/40 pb-0.5 text-sm font-semibold whitespace-nowrap text-[#087a43] lg:text-[15px]">
+            Full catalog →
+          </Link>
         </div>
+        <HomeStock cards={homeCards()} />
       </section>
 
-      <section className="px-5 pt-4 pb-16 md:px-10" aria-labelledby="featured">
-        <div className="mx-auto w-full max-w-[1320px]">
-          <div className="mb-8 flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
-            <div>
-              <h2 id="featured" className="text-5xl leading-[0.92] font-black uppercase md:text-7xl">Featured<br />Products</h2>
-              <p className="mt-4 text-lg text-[#a3a8a5]">Research compounds, third-party 8x tested</p>
-            </div>
-            <ShopLink href="/catalog/" tone="line" wide>See the catalog →</ShopLink>
-          </div>
-          <FeaturedGrid />
-          <Strip kicker="Code “2027”" text="25% off your entire order. Ships within 24 hours." href="/catalog/" label="Shop the catalog →" />
-        </div>
-      </section>
-
-      <section className="border-y border-white/12 bg-[#0f0f0f] px-5 py-16 md:px-10 md:py-24">
-        <div className="mx-auto w-full max-w-[1320px]">
-          <h2 className="text-center text-5xl leading-[0.92] font-black uppercase md:text-left md:text-7xl">
-            Why choose<br /><span className="text-[#2bf28a]">ResearchPX?</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-[660px] text-center text-lg text-[#a3a8a5] md:mx-0 md:text-left">Help with an order, a shipment you can track, and tests you can open.</p>
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
-            <li className="rounded-[22px] border border-white/12 bg-[#141414] p-7">
-              <h3 className="text-2xl font-black uppercase">Responsive Customer Support</h3>
-              <p className="mt-3 text-[#b9bebb]">Our team is here to help with orders, product information and account questions.</p>
-            </li>
-            <li className="rounded-[22px] border border-white/12 bg-[#141414] p-7">
-              <h3 className="text-2xl font-black uppercase">Fast Shipping</h3>
-              <p className="mt-3 text-[#b9bebb]">Standard delivery in 2–3 business days, with Expedited and Next-Day options available. Every shipment includes tracking and ships within 24 hours.</p>
-            </li>
-            <li className="rounded-[22px] border border-[#2bf28a] bg-[linear-gradient(160deg,rgba(43,242,138,.14),#141414_55%)] p-7">
-              <h3 className="text-2xl font-black uppercase">8x Tested in Accredited U.S. Laboratories</h3>
-              <p className="mt-3 text-[#b9bebb]">Every product is independently screened across eight critical quality checks, so purity and potency are never left to chance.</p>
-            </li>
-          </ul>
-          <div className="mt-12 overflow-hidden rounded-3xl border border-white/20 bg-[#141414]">
-            <div className="grid grid-cols-[1.3fr_.8fr_.9fr] items-center border-b border-white/12">
-              <div />
-              <div className="bg-[#2bf28a] px-2 py-4 text-sm font-black text-[#031a0e] uppercase md:px-4 md:text-lg">ResearchPX</div>
-              <div className="px-2 py-4 text-sm font-black text-[#a3a8a5] uppercase md:px-4 md:text-lg">Typical vendor</div>
-            </div>
-            {compareRows.map((row) => (
-              <div key={row} className="grid grid-cols-[1.3fr_.8fr_.9fr] items-center border-t border-white/12 text-[13px] md:text-base">
-                <div className="min-w-0 px-2 py-3 font-semibold md:px-4 md:py-4">{row}</div>
-                <div className="flex items-center gap-1 border-x-2 border-[#2bf28a] bg-[#2bf28a]/10 px-2 py-3 font-extrabold text-[#2bf28a] md:px-4">✓ Yes</div>
-                <div className="px-2 py-3 font-semibold text-[#7d8480] md:px-4">Varies</div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 font-mono text-[11px] tracking-[0.08em] text-[#a3a8a5] uppercase">“Typical vendor” is a generic comparison, not any specific company.</p>
-          <Strip kicker="Switch to verified" text="See what's different with your first order." href="/catalog/" label="Shop now →" />
-        </div>
-      </section>
-
-      <section className="px-5 py-16 md:px-10 md:py-24">
-        <div className="mx-auto w-full max-w-[1320px]">
-          <h2 className="text-center text-5xl leading-[0.92] font-black uppercase md:text-left md:text-7xl">
-            Questions,<br /><span className="text-[#2bf28a]">answered.</span>
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <article className="rounded-[20px] border border-white/12 bg-[#141414] p-7">
-              <p className="font-mono text-xs tracking-[0.12em] text-[#2bf28a] uppercase">01 · COA</p>
-              <h3 className="mt-3 text-2xl font-extrabold">What&apos;s a COA?</h3>
-              <p className="mt-3 text-[#c3c8c5]">A Certificate of Analysis is the lab report for a product. Find the lot or batch number on your vial label, match the compound name and lot number on the certificate, then check the issuing laboratory, report date, and tests listed.</p>
-            </article>
-            <article className="rounded-[20px] border border-white/12 bg-[#141414] p-7">
-              <p className="font-mono text-xs tracking-[0.12em] text-[#2bf28a] uppercase">02 · Testing</p>
-              <h3 className="mt-3 text-2xl font-extrabold">How is it tested?</h3>
-              <p className="mt-3 text-[#c3c8c5]">Each product is tested by independent third-party US labs across eight checks, and the results are on its Certificate of Analysis.</p>
-              <ul className="mt-3 grid grid-cols-2 gap-1 text-sm text-[#c3c8c5]">
-                {checks.map(([, title]) => (
-                  <li key={title} className="before:mr-2 before:inline-block before:size-1.5 before:rounded-full before:bg-[#2bf28a] before:content-['']">{title}</li>
-                ))}
-              </ul>
-            </article>
-            <article className="rounded-[20px] border border-white/12 bg-[#141414] p-7">
-              <p className="font-mono text-xs tracking-[0.12em] text-[#2bf28a] uppercase">03 · Shipping</p>
-              <h3 className="mt-3 text-2xl font-extrabold">How fast does it ship?</h3>
-              <p className="mt-3 text-[#c3c8c5]">Every order ships within 24 hours. Standard delivery is 2–3 business days, with Expedited and Next-Day options available. Every shipment includes tracking and is packed discreetly.</p>
-            </article>
-            <article className="rounded-[20px] border border-white/12 bg-[#141414] p-7">
-              <p className="font-mono text-xs tracking-[0.12em] text-[#2bf28a] uppercase">04 · Research use</p>
-              <h3 className="mt-3 text-2xl font-extrabold">Research use only?</h3>
-              <p className="mt-3 text-[#c3c8c5]">Yes. Every ResearchPX listing is for laboratory research by people 21 or older. Not for human or veterinary use.</p>
-            </article>
-          </div>
-          <Strip kicker="Still deciding?" text="See the reported results, then request the certificate." href="/documents/" label="Lab results →" />
-        </div>
-      </section>
-
-      <section className="overflow-hidden bg-[#2bf28a] text-[#031a0e]">
-        <div className="mx-auto grid w-full max-w-[1320px] items-center gap-8 px-5 py-16 md:px-10 lg:grid-cols-[1.35fr_.65fr] lg:py-20">
-          <div className="text-center lg:text-left">
-            <h2 className="text-6xl leading-[0.88] font-black uppercase md:text-[8rem]">Ready to<br />pick a vial.</h2>
-            <p className="mx-auto mt-6 max-w-[640px] text-xl font-semibold lg:mx-0">
-              <b>The catalog is live and ready to ship.</b> Every research compound you need, backed by a Certificate of Analysis and 8x third-party testing.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-              <ShopLink href="/catalog/" tone="black" wide>Shop all products →</ShopLink>
-              <div className="flex items-center gap-3 rounded-[14px] bg-[#0a0a0a] px-5 py-3 text-white">
-                <b className="text-3xl leading-none font-black text-[#2bf28a]">25%</b>
-                <span className="text-left text-[13px] leading-tight font-bold">OFF YOUR<br />ENTIRE ORDER</span>
-                <i className="rounded-md border-2 border-dashed border-[#2bf28a] px-2 py-0.5 font-mono text-sm font-extrabold tracking-[0.12em] text-[#2bf28a] not-italic">2027</i>
-              </div>
-            </div>
-          </div>
-          <div className="relative hidden h-[420px] lg:block" aria-hidden="true">
-            <img src="/images/partners/vial-px1.webp" alt="" className="absolute bottom-0 left-0 w-[220px] -rotate-[8deg]" />
-            <img src="/images/partners/vial-px3.webp" alt="" className="absolute right-0 bottom-4 w-[260px] rotate-[6deg]" />
-          </div>
+      <section className="border-y border-[#d8ded5]" aria-label="Why ResearchPX">
+        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-2 lg:flex lg:min-h-[72px] lg:items-center lg:justify-center">
+          <TrustItem icon="truck">Ships within 24 hours or your order&apos;s free</TrustItem>
+          <TrustItem icon="flask">3rd-party tested (Accumark Labs)</TrustItem>
+          <TrustItem icon="file">COAs on request</TrustItem>
+          <TrustItem icon="lock">Secure checkout</TrustItem>
         </div>
       </section>
     </div>
+  );
+}
+
+function TrustItem({ icon, children }: { icon: "truck" | "flask" | "file" | "lock"; children: string }) {
+  return (
+    <p className="flex items-start gap-2.5 border-[#d8ded5] px-3 py-3 text-[12.5px] leading-snug font-semibold max-lg:[&:nth-child(even)]:border-l max-lg:[&:nth-child(n+3)]:border-t lg:items-center lg:border-l lg:px-8 lg:py-0 lg:text-sm lg:whitespace-nowrap lg:first:border-l-0">
+      <TrustIcon name={icon} />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+function TrustIcon({ name }: { name: "truck" | "flask" | "file" | "lock" }) {
+  const props = { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, className: "mt-0.5 shrink-0 text-[#087a43] lg:mt-0" };
+  if (name === "truck") {
+    return (
+      <svg {...props}>
+        <path d="M3 7h11v9H3z" />
+        <path d="M14 10h4l3 3v3h-7z" />
+        <circle cx="7" cy="17.5" r="1.7" />
+        <circle cx="17.5" cy="17.5" r="1.7" />
+      </svg>
+    );
+  }
+  if (name === "flask") {
+    return (
+      <svg {...props}>
+        <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" />
+        <path d="M7.5 15h9" />
+      </svg>
+    );
+  }
+  if (name === "file") {
+    return (
+      <svg {...props}>
+        <path d="M7 3h7l4 4v14H7z" />
+        <path d="M14 3v4h4" />
+        <path d="m9.5 14 2 2 3.5-4" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...props}>
+      <rect x="5" y="10" width="14" height="10" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
   );
 }
