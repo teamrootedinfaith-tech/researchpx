@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { site, socialLinks } from "@/config";
 import { moneyExact } from "@/lib/catalog";
 import { membershipPriceSummary } from "@/lib/membership";
@@ -31,18 +29,6 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
-async function readCoa(coaPath: string) {
-  if (!coaPath.startsWith("/coas/")) return null;
-  const absolute = path.join(process.cwd(), "public", coaPath.replace(/^\//, ""));
-  try {
-    const content = await readFile(absolute);
-    return { filename: path.basename(absolute), content };
-  } catch (error) {
-    console.error(`[email] COA file missing for ${coaPath}`, error);
-    return null;
-  }
-}
-
 function button(href: string, label: string, fill = "#14342f") {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${fill}" style="border-radius:999px;">
     <a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 18px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1;font-weight:700;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a>
@@ -68,7 +54,6 @@ export async function buildOrderEmail(input: {
   const subject = orderConfirmationSubject(input.orderNumber);
   const community = input.communityUrl?.trim() || "";
   const attachments: { filename: string; content: Buffer }[] = [];
-  const seen = new Set<string>();
   const cards: string[] = [];
   const signoff = site.founderName.trim() || "The ResearchPX team";
   const shippingLine = site.shipsNextBusinessDay ? "Ships in 1 business day" : "Tracked shipping on every order";
@@ -76,19 +61,10 @@ export async function buildOrderEmail(input: {
   const photoUrl = photo ? (photo.startsWith("http") ? photo : `${origin}${photo.startsWith("/") ? photo : `/${photo}`}`) : "";
 
   for (const line of input.lines) {
-    const file = line.coaPath ? await readCoa(line.coaPath) : null;
-    if (file && !seen.has(file.filename)) {
-      seen.add(file.filename);
-      attachments.push(file);
-    }
-    const href = line.coaPath ? `${origin}${line.coaPath}` : "";
+    const href = `${origin}/documents/#request`;
     const image = line.image ? (line.image.startsWith("http") ? line.image : `${origin}${line.image}`) : "";
     const price = moneyExact((line.unitCents / 100) * line.quantity);
-    const lot = line.lot ? `Lot ${line.lot}` : "No lot posted";
-    const tag = file ? "COA attached" : href ? "COA linked" : "";
-    const action = href
-      ? button(href, "View COA")
-      : `<p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#4d6558;">No certificate posted for this size.</p>`;
+    const action = button(href, "Request a COA");
     cards.push(`<tr><td style="padding:0 0 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#ffffff;border:1px solid #e3ebe6;border-radius:16px;">
         <tr>
@@ -99,8 +75,7 @@ export async function buildOrderEmail(input: {
             <p style="margin:0;font-size:16px;line-height:1.3;font-weight:700;">${escapeHtml(line.name)}</p>
             <p style="margin:4px 0 0;font-size:13px;line-height:1.4;color:#4d6558;">${escapeHtml(line.size)} · Qty ${line.quantity}</p>
             <p style="margin:4px 0 8px;font-size:15px;font-weight:700;">${escapeHtml(price)}</p>
-            ${pill(lot, "#e7f3ea", "#184a3c")}
-            ${tag ? pill(tag, file ? "#14342f" : "#f4f7f5", file ? "#ffffff" : "#184a3c") : ""}
+            ${pill("COA on request", "#f4f7f5", "#184a3c")}
             <div style="margin-top:8px;">${action}</div>
           </td>
         </tr>
@@ -271,9 +246,7 @@ export async function buildOrderEmail(input: {
     subject,
     `You're in. Order confirmed. ${input.orderNumber}. ${formatOrderDate(input.placedAt)}. Total ${moneyExact(input.total)}.`,
     ...input.lines.map((line) => {
-      const href = line.coaPath ? `${origin}${line.coaPath}` : "No certificate posted for this size";
-      const attached = attachments.some((file) => line.coaPath.endsWith(file.filename));
-      return `${line.name} ${line.size} x ${line.quantity}. ${moneyExact((line.unitCents / 100) * line.quantity)}. Lot ${line.lot || "not posted"}. ${attached ? "COA attached." : "COA linked."} ${href}`;
+      return `${line.name} ${line.size} x ${line.quantity}. ${moneyExact((line.unitCents / 100) * line.quantity)}. Certificate available on request: ${origin}/documents/#request`;
     }),
     "Current step: Received. Later steps are Packed & lot-verified, Shipped, Delivered.",
     shippingLine,

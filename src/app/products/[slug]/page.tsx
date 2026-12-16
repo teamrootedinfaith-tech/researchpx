@@ -4,6 +4,7 @@ import { ProductView } from "@/components/product-view";
 import { catalog } from "@/data/catalog";
 import { site } from "@/config";
 import { getProduct, isListed, money } from "@/lib/catalog";
+import { coaBySku } from "@/lib/coa-public";
 import { sellableOptions } from "@/lib/packs";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -67,7 +68,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ProductView product={product} />
+      <ProductView product={product} coaBySku={coaBySku(product)} />
     </>
   );
 }

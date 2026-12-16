@@ -3,7 +3,7 @@ import { Overview } from "@/app/account/_components/overview";
 
 export const metadata: Metadata = {
   title: "Account",
-  description: "ResearchPX researcher account, orders, and posted certificates.",
+  description: "ResearchPX researcher account and orders. Certificates are available on request.",
   robots: { index: false, follow: false },
 };
 

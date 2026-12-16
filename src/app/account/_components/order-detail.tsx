@@ -18,7 +18,6 @@ export function OrderDetail() {
   const order = orders.find((item) => item.number === number);
   if (!order) return <p className="text-sm text-[#4d6558]">That order is not on this account.</p>;
   const status = orderStatus(order.status);
-  const certificates = order.lines.filter((line) => line.coaPath);
   return (
     <section>
       <p className="text-sm">
@@ -105,15 +104,10 @@ export function OrderDetail() {
           </div>
           <section className={`${cardClass} p-4`}>
             <h2 className="font-semibold">Certificates</h2>
-            <p className="mt-1 text-sm text-[#4d6558]">Posted COAs for this order.</p>
+            <p className="mt-1 text-sm text-[#4d6558]">Certificates are available on request.</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {certificates.map((line) => (
-                <a key={line.id} href={line.coaPath} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#e3e8e5] px-3 text-sm">
-                  <FileText className="size-4" /> {line.name} certificate
-                </a>
-              ))}
-              <Link href="/documents/" className="inline-flex h-10 items-center rounded-lg border border-[#e3e8e5] px-3 text-sm">
-                All COAs
+              <Link href="/documents/#request" className="inline-flex h-10 items-center rounded-lg border border-[#e3e8e5] px-3 text-sm">
+                Request a COA
               </Link>
             </div>
           </section>

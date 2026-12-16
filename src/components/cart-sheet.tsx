@@ -176,7 +176,7 @@ export function CartSheet() {
           )}
           {stockProblem && !empty ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockProblem}</p> : null}
           {stockNotice ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
-          <p className="mt-2 text-center text-xs text-muted-foreground">Discreet · COA on posted lots · Tracked</p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">Discreet · COA on request · Tracked</p>
         </div>
       </SheetContent>
     </Sheet>

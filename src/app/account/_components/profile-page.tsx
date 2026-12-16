@@ -35,7 +35,7 @@ export function ProfileScreen() {
           </div>
         </dl>
       </section>
-      <p className="text-sm text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
+      <p className="text-sm text-[#4d6558]">Orders stay on this account. Certificates are available on request. Research use only. 21+.</p>
       </>
       )}
       <Link href="/" className="inline-flex h-11 w-fit items-center rounded-lg border border-[#e3e8e5] bg-white px-4 text-sm">

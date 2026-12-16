@@ -1,8 +1,7 @@
 "use client";
 
 import type { Product } from "@/data/catalog";
-import { certificatesForSku } from "@/data/certificates";
-import { baseSku } from "@/lib/packs";
+import type { CoaPeek } from "@/lib/coa-public";
 import { citationHref, factsFor, type Citation } from "@/data/facts";
 import { componentNote, composition, materialForm, moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
@@ -57,13 +56,11 @@ function CitationList({ citations }: { citations: Citation[] }) {
   );
 }
 
-export function ProductDossier({ product, option }: { product: Product; option: Product["options"][number] }) {
+export function ProductDossier({ product, option, peek = null }: { product: Product; option: Product["options"][number]; peek?: CoaPeek | null }) {
   const facts = factsFor(product.slug);
   const baseId = useId();
   const rows = composition(product, option);
-  const lotReports = certificatesForSku(option.sku).length
-    ? certificatesForSku(option.sku)
-    : certificatesForSku(baseSku(option.sku));
+  const lotReports = peek ? [peek] : [];
 
   if (!facts) return null;
 
@@ -140,7 +137,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                 <div className="mt-4 rounded-xl bg-white p-3 text-sm">
                   <p className="font-medium">Measured on the latest certificate</p>
                   <p className="mt-1 text-[#4d6558]">
-                    Lot {lotReports[0].lot}, published {lotReports[0].date}. These are assay amounts for that lot, not a formula guaranteed on every vial.
+                    Report date {lotReports[0].date}. These are assay amounts from the laboratory report, not a formula guaranteed on every vial.
                   </p>
                   <ul className="mt-2">
                     {lotReports[0].components.map((part) => (
@@ -207,7 +204,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
             ) : (
               <div className="grid gap-4">
                 {lotReports.map((report) => (
-                  <CertificateCard key={report.id} certificate={report} />
+                  <CertificateCard key={report.productName} certificate={report} requestHref={`/documents/?product=${encodeURIComponent(product.slug)}#request`} />
                 ))}
               </div>
             )}
@@ -235,7 +232,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
                   <dd className="mt-1 font-medium">
                     {option.image.endsWith("/image-coming-soon.webp")
                       ? "No bottle photograph is on file for this size."
-                      : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. Use the PDF linked above, and match its lot number to the vial you receive."}
+                      : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. The full certificate is available on request."}
                   </dd>
                 </div>
               </dl>
@@ -249,7 +246,7 @@ export function ProductDossier({ product, option }: { product: Product; option: 
               {
                 q: "Is a certificate of analysis available?",
                 a: lotReports.length
-                  ? "Yes, for this size. The COA section links the laboratory PDF and repeats the lot, date, and tests printed on it."
+                  ? "Yes. Certificates of Analysis are available on request. This page shows the laboratory, printed purity, and report date."
                   : "Not for this size. A certificate for a different size is not treated as a match.",
               },
               {

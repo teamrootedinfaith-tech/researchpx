@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           An optional account stores an email or phone number and a password hash or a sign-in code so you can see your orders. Signing in is not required to buy.
         </p>
         <p>
-          The restock form stores the email you submit so we can note restocks and newly posted certificates. No send schedule is promised.
+          The restock form stores the email you submit so we can note restocks. Certificates of Analysis are available on request. No send schedule is promised.
         </p>
         <p>
           The entry gate stores a timestamp in your browser (local storage and a cookie) so the 21+ and research-use confirmation is not shown again for 30 days. It does not store your name.

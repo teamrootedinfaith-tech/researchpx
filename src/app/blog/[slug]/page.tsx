@@ -120,7 +120,7 @@ export default async function BlogPostPage({ params }: Props) {
       </section>
       <p className="mt-10 text-sm text-[#4d6558]">Research use only. Not for human or veterinary use. 21+.</p>
       </div>
-      <CtaBand tone="sage" title="Look up a lot." sub="Open the certificate that matches the vial." href="/documents/" label="Open the COA library" secondaryHref="/blog/" secondaryLabel="More notes" />
+      <CtaBand tone="sage" title="Need a certificate?" sub="Certificates of Analysis are available on request." href="/documents/#request" label="Request a COA" secondaryHref="/blog/" secondaryLabel="More notes" />
     </article>
   );
 }

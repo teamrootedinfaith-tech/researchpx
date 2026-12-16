@@ -23,7 +23,7 @@ export default function CatalogPage() {
           <CatalogBrowser />
         </div>
       </section>
-      <CtaBand tone="sage" title="Need the certificate too?" sub="Look up a lot in the COA library." href="/documents/" label="Open the COA library" />
+      <CtaBand tone="sage" title="Need the certificate too?" sub="Certificates of Analysis are available on request." href="/documents/#request" label="Request a COA" />
     </div>
   );
 }

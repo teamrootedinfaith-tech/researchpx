@@ -38,7 +38,7 @@ export function Overview() {
     return (
       <section>
         <h1 className="text-[28px] font-semibold break-words">{accountLabel(user)}</h1>
-        <p className="mt-1 text-sm break-words text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
+        <p className="mt-1 text-sm break-words text-[#4d6558]">Orders stay on this account. Certificates are available on request. Research use only. 21+.</p>
         <div className="mt-4">
           <VerifyBanner user={user} />
         </div>
@@ -57,7 +57,7 @@ export function Overview() {
     <section className="grid min-w-0 gap-4">
       <div className="min-w-0">
         <h1 className="text-[28px] font-semibold break-words">{welcomeTitle(user)}</h1>
-        <p className="mt-1 text-sm break-words text-[#4d6558]">Orders and posted COAs stay on this account. Research use only. 21+.</p>
+        <p className="mt-1 text-sm break-words text-[#4d6558]">Orders stay on this account. Certificates are available on request. Research use only. 21+.</p>
       </div>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Plan" value={planTitle(tier, cycle)} detail={planPrice(tier, cycle)} />

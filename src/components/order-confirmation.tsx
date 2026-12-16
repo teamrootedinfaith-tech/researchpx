@@ -79,7 +79,7 @@ export function OrderConfirmation({
         {note ? <p className="rounded-xl border border-[#e3ebe6] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-[#3e574c]">{note}</p> : null}
         <ul className="grid gap-3">
           {lines.map((line) => {
-            const href = line.coaUrl || line.coaPath || "";
+            const href = "/documents/#request";
             const price = typeof line.unitCents === "number" ? moneyExact((line.unitCents / 100) * line.quantity) : "";
             return (
               <li key={`${line.name}-${line.size}-${line.lot}`} className="grid grid-cols-[80px_minmax(0,1fr)] gap-3 rounded-2xl border border-[#e3ebe6] p-3">
@@ -94,17 +94,9 @@ export function OrderConfirmation({
                   {price ? <p className="mt-1 font-semibold tabular-nums">{price}</p> : null}
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <span className="rounded-full bg-[#e7f3ea] px-2.5 py-1 text-xs font-semibold text-[#184a3c]">{line.lot ? `Lot ${line.lot}` : "No lot posted"}</span>
-                    {href ? (
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${line.attached ? "bg-[#14342f] text-white" : "bg-[#f4f7f5] text-[#184a3c]"}`}>
-                        {line.attached ? "COA attached" : "COA linked"}
-                      </span>
-                    ) : null}
+                    <span className="rounded-full bg-[#f4f7f5] px-2.5 py-1 text-xs font-semibold text-[#184a3c]">COA on request</span>
                   </div>
-                  {href ? (
-                    <a href={href} className="mt-3 inline-flex h-11 items-center rounded-full bg-[#14342f] px-4 text-sm font-semibold text-white">View COA</a>
-                  ) : (
-                    <p className="mt-3 text-sm text-[#4d6558]">No certificate posted for this size.</p>
-                  )}
+                  <Link href={href} className="mt-3 inline-flex h-11 items-center rounded-full bg-[#14342f] px-4 text-sm font-semibold text-white">Request COA</Link>
                 </div>
               </li>
             );

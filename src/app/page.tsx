@@ -72,7 +72,7 @@ export default function HomePage() {
             </p>
             <div className="home-actions mt-7 flex w-full flex-wrap items-center justify-center gap-3 md:justify-start">
               <ShopLink href="/catalog/" tone="green" wide>Shop now →</ShopLink>
-              <ShopLink href="/documents/" tone="line" wide>View COAs</ShopLink>
+              <ShopLink href="/documents/" tone="line" wide>Lab results</ShopLink>
             </div>
             <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-[#cfd3d1] md:justify-start">
               {["8x tested", "99%+ purity", "COA for every product", "US labs", "Ships within 24 hours"].map((item) => (
@@ -196,7 +196,7 @@ export default function HomePage() {
               Each product is tested by independent third-party US labs, and the results are on its Certificate of Analysis.
             </p>
             <div className="home-actions mt-7 flex w-full flex-wrap justify-center gap-3 md:justify-start">
-              <ShopLink href="/documents/" wide>View COAs →</ShopLink>
+              <ShopLink href="/documents/" wide>Lab results →</ShopLink>
               <ShopLink href="/catalog/" tone="line" wide>Shop the catalog</ShopLink>
             </div>
           </div>
@@ -289,7 +289,7 @@ export default function HomePage() {
               <p className="mt-3 text-[#c3c8c5]">Yes. Every ResearchPX listing is for laboratory research by people 21 or older. Not for human or veterinary use.</p>
             </article>
           </div>
-          <Strip kicker="Still deciding?" text="Check a COA first, then pick your vial." href="/documents/" label="View COAs →" />
+          <Strip kicker="Still deciding?" text="See the reported results, then request the certificate." href="/documents/" label="Lab results →" />
         </div>
       </section>
 

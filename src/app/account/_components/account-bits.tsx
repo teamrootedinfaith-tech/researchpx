@@ -118,7 +118,7 @@ export function EmptyOrders() {
         <ShoppingBag className="size-5" />
       </span>
       <p className="mt-3 font-medium">No orders yet</p>
-      <p className="text-sm text-[#4d6558]">Orders and posted certificates will show up here.</p>
+      <p className="text-sm text-[#4d6558]">Orders will show up here. Certificates are available on request.</p>
       <Link href="/catalog/" className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-[#184a3c] px-4 text-sm font-medium text-white">
         <ShoppingBag className="size-4" /> Shop peptides
       </Link>

@@ -44,11 +44,10 @@ const faqs = [
           compound name and lot number to the label, then check the issuing laboratory, report date, and tests listed.
         </p>
         <p>
-          Posted certificates are on the documents page. Match the compound and lot number on the PDF to the
-          vial. To ask about a lot that is not posted, include the product name and lot number if you have them.
+          Certificates of Analysis are available on request. We share the full certificate directly rather than posting it publicly. Include the product name and, if you have it, the order number.
         </p>
         <Link href="/documents/" className="underline underline-offset-4">
-          Open the documents page
+          Request a COA
         </Link>
       </>
     ),

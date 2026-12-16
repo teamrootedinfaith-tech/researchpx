@@ -43,7 +43,7 @@ export default function BlogIndexPage() {
         ))}
       </ul>
       </section>
-      <CtaBand tone="sage" title="Look up a lot." sub="Open the certificate that matches the vial." href="/documents/" label="Open the COA library" />
+      <CtaBand tone="sage" title="Need a certificate?" sub="Certificates of Analysis are available on request." href="/documents/#request" label="Request a COA" />
     </div>
   );
 }

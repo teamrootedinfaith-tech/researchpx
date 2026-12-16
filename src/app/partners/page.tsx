@@ -94,7 +94,7 @@ export default function PartnersPage() {
       <section aria-label="Why buyers trust the catalog" className="px-6 pb-4">
         <ul className="mx-auto grid w-full max-w-[1100px] gap-3 md:grid-cols-3">
           {[
-            "Certificates of analysis are posted for the lot.",
+            "Certificates of analysis are available on request.",
             "Vial labels print 99% Purity.",
             "Orders ship in one business day. 2–3 Day Priority Shipping or Overnight Shipping.",
           ].map((item) => (

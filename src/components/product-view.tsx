@@ -7,7 +7,7 @@ import { ProductDossier } from "@/components/product-dossier";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
-import { certificatesForSku } from "@/data/certificates";
+import type { CoaPeek } from "@/lib/coa-public";
 import { BottleImage } from "@/components/bottle-image";
 import { KitThumb } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
@@ -21,7 +21,7 @@ import { CoaReportCard } from "@/components/coa-report-card";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-export function ProductView({ product }: { product: Product }) {
+export function ProductView({ product, coaBySku = {} }: { product: Product; coaBySku?: Record<string, CoaPeek> }) {
   const { requestAdd, requestSubscribe, stockNotice } = useCart();
   const stock = useStock();
   const listed = (sku: string, code: number | null) => stock.priceOf(sku, code);
@@ -46,9 +46,7 @@ export function ProductView({ product }: { product: Product }) {
   const [cadence] = useState<Cadence>("month");
   const galleryRef = useRef<HTMLDivElement>(null);
   const count = vialCount(option.pack);
-  const lotReports = certificatesForSku(option.sku).length
-    ? certificatesForSku(option.sku)
-    : certificatesForSku(baseSku(option.sku));
+  const peek = coaBySku[option.sku] ?? coaBySku[baseSku(option.sku)] ?? null;
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "px-h20");
@@ -318,15 +316,15 @@ export function ProductView({ product }: { product: Product }) {
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
       <section className="mt-8" aria-label="Certificate of Analysis illustration">
         <CoaReportCard />
-        {lotReports.length > 0 ? (
-          <a href={lotReports.length === 1 ? lotReports[0].file : `/documents/?q=${encodeURIComponent(lotReports[0]?.lot ?? product.name)}`} className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] md:w-auto">
-            {lotReports.length === 1 && (lotReports[0].file === "/coas/px-3-rt.pdf" || lotReports[0].file === "/coas/px-2-tz.pdf") ? "Open the COA" : "Open the COA for this size"}
-          </a>
+        {peek ? (
+          <Link href={`/documents/?product=${encodeURIComponent(product.slug)}#request`} className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] md:w-auto">
+            Request COA
+          </Link>
         ) : (
           <p className="mt-4 rounded-xl border border-dashed border-white/25 px-4 py-3 text-sm font-semibold">COA: not on file</p>
         )}
       </section>
-      <ProductDossier product={product} option={option} />
+      <ProductDossier product={product} option={option} peek={peek} />
 
       <details className="group mt-8 border-y border-white/12">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
@@ -338,7 +336,7 @@ export function ProductView({ product }: { product: Product }) {
           {[
             ["Form", materialForm(product)],
             ["Size", option.size],
-            ["COA lot", lotReports.length === 1 ? lotReports[0].lot : lotReports.length > 1 ? "Lots on file" : "Not posted"],
+            ["COA", peek ? "Available on request" : "Not on file"],
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="font-mono text-[0.68rem] tracking-[0.14em] text-[#48745e] uppercase">{label}</dt>

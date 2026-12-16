@@ -1,6 +1,7 @@
-import type { Certificate } from "@/data/certificates";
+import type { CoaPeek } from "@/lib/coa-public";
+import Link from "next/link";
 
-export function CertificateCard({ certificate }: { certificate: Certificate }) {
+export function CertificateCard({ certificate, requestHref }: { certificate: CoaPeek; requestHref: string }) {
   const purity = certificate.purity ? `${certificate.purity}%` : "Not printed";
   const status =
     certificate.conforms === false
@@ -15,11 +16,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
       <h3 className="mt-2 text-xl">{certificate.productName}</h3>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-[#526559]">Lot</dt>
-          <dd className="font-medium">{certificate.lot}</dd>
-        </div>
-        <div>
-          <dt className="text-[#526559]">Published</dt>
+          <dt className="text-[#526559]">Report date</dt>
           <dd className="font-medium">{certificate.date}</dd>
         </div>
         <div>
@@ -38,7 +35,7 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
           <dd className="font-medium">{certificate.measured ?? "Not printed as a single total"}</dd>
         </div>
         <div>
-          <dt className="text-[#526559]">Tests on the PDF</dt>
+          <dt className="text-[#526559]">Tests reported</dt>
           <dd className="font-medium">{certificate.tests.join(", ")}</dd>
         </div>
       </dl>
@@ -61,9 +58,9 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
           </tbody>
         </table>
       )}
-      <a className="mt-4 inline-block font-medium underline underline-offset-4" href={certificate.file}>
-        Open the certificate PDF
-      </a>
+      <Link className="mt-4 inline-block font-medium underline underline-offset-4" href={requestHref}>
+        Request COA
+      </Link>
     </article>
   );
 }

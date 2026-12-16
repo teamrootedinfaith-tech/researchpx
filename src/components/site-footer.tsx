@@ -22,7 +22,7 @@ export function SiteFooter() {
             Membership
           </Link>
           <Link href="/documents/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            COA library
+            Lab results
           </Link>
           <Link href="/shipping/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
             Shipping

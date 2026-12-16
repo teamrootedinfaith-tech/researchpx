@@ -6,5 +6,5 @@ export function lotForSku(sku: string) {
   const reports = direct.length ? direct : certificatesForSku(baseSku(sku));
   const certificate = reports[0];
   if (!certificate) return { lot: "", coaPath: "" };
-  return { lot: certificate.lot, coaPath: certificate.file };
+  return { lot: certificate.lot, coaPath: "" };
 }

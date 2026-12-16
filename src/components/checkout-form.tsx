@@ -493,7 +493,7 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
               </>
             )}
             <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold"><Lock />Secure checkout with Stripe</p>
-            <p className="text-center text-xs text-[#55585a]">Discreet · COA on posted lots · Tracked</p>
+            <p className="text-center text-xs text-[#55585a]">Discreet · COA on request · Tracked</p>
           </div>
         </div>
         <div className="mt-3 hidden gap-3 lg:grid">
@@ -724,7 +724,7 @@ function HelpCards() {
       </div>
       <div className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4">
         <h3 className="font-extrabold">Research use only</h3>
-        <p className="mt-1 text-sm text-[#2c2f2d]">Not for human or veterinary use. COA on posted lots. <Link href="/research-policy/" className="font-semibold underline decoration-[#2bf28a] decoration-2 underline-offset-4">Research policy</Link></p>
+        <p className="mt-1 text-sm text-[#2c2f2d]">Not for human or veterinary use. COA on request. <Link href="/research-policy/" className="font-semibold underline decoration-[#2bf28a] decoration-2 underline-offset-4">Research policy</Link></p>
       </div>
     </>
   );
