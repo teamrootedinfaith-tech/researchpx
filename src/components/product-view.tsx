@@ -9,15 +9,12 @@ import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import type { CoaPeek } from "@/lib/coa-public";
 import { BottleImage } from "@/components/bottle-image";
-import { KitThumb } from "@/components/pack-visual";
 import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { trackViewContent } from "@/lib/tiktok";
 import { stockLabel } from "@/lib/stock-label";
-import { ComparePrice } from "@/components/compare-price";
-import { CoaReportCard } from "@/components/coa-report-card";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -50,26 +47,10 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = relatedProducts(product);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "px-h20");
-  const singleTier = tiers.find((item) => vialCount(item.pack) === 1);
-  const vialPhoto = singleTier?.image;
   const countTiers = tiers.filter((item) => {
     const vials = vialCount(item.pack);
     return vials >= 1 && vials <= 3;
   });
-  const box = tiers.find((item) => vialCount(item.pack) === 10);
-
-  function tierQuote(item: (typeof tiers)[number]) {
-    if (singleTier?.price == null || item.price == null) return null;
-    const singlePrice = listed(singleTier.sku, singleTier.price);
-    const itemPrice = listed(item.sku, item.price);
-    if (singlePrice == null || itemPrice == null) return null;
-    const vials = vialCount(item.pack);
-    const compare = singlePrice * vials;
-    const saved = compare - itemPrice;
-    if (saved <= 0.009) return { compare, saved: 0, percent: 0 };
-    return { compare, saved, percent: Math.round((saved / compare) * 100) };
-  }
-
   function choose(nextSku: string) {
     replaceSearch((params) => {
       params.set("sku", nextSku);
@@ -280,50 +261,30 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
             )}
             {stockNotice ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
           </div>
-          <ul className="mt-3 grid gap-1.5 text-sm font-semibold text-[#2c2f2d]">
-            <li className="flex items-center gap-2"><span className="text-[#087a43]" aria-hidden="true">✓</span>Ships within 24 hours · Tracked</li>
-            <li className="flex items-center gap-2"><span className="text-[#087a43]" aria-hidden="true">✓</span>COA for every product</li>
-            <li className="flex items-center gap-2"><span className="text-[#087a43]" aria-hidden="true">✓</span>Secure checkout with Stripe</li>
-          </ul>
-          <p className="mt-2 font-mono text-[11px] tracking-[0.12em] text-[#55585a] uppercase">For research use only · 21+</p>
-          {box && box.price != null && vialPhoto && (
-            <div className="mt-3 min-w-0 rounded-xl border border-[#d8ded5] bg-[#f6f7f5] p-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <KitThumb src={vialPhoto} alt="" />
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 font-semibold">
-                    Box of 10
-                    <span className="rounded-[6px] bg-[#184a3c] px-1.5 py-0.5 text-[10px] tracking-wide text-white">CASE PRICE</span>
-                  </p>
-                  <p className="mt-0.5 text-sm text-[#4d6558]">10 vials · {moneyExact((listed(box.sku, box.price) ?? box.price) / 10)} / vial</p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-xl font-semibold tabular-nums"><ComparePrice price={listed(box.sku, box.price) ?? box.price} compareCents={shownCompare(box.sku, listed(box.sku, box.price))} /></p>
-                  {tierQuote(box) && tierQuote(box)!.saved > 0.009 && (
-                    <span className="mt-1 inline-block rounded-full bg-[#2bf28a] px-1.5 py-0.5 text-[10px] font-extrabold text-[#031a0e]">
-                      Save {moneyExact(tierQuote(box)!.saved)}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <p className="mt-2 text-sm leading-snug text-[#3e574c]">Same lot, one shipment, lower handling—case pricing passed directly to your lab.</p>
-              <BuyButton sku={box.sku} label="Add box of 10" className="mt-3 h-12 w-full rounded-[6px] bg-[#184a3c] text-base font-semibold" onClick={() => requestAdd(box.sku, 1)} />
-            </div>
-          )}
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm font-bold whitespace-nowrap text-[#131513] max-[380px]:text-[12px]">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#087a43" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+              <path d="M3 7h11v9H3z" />
+              <path d="M14 10h4l3 3v3h-7z" />
+              <circle cx="7" cy="17.5" r="1.7" />
+              <circle cx="17.5" cy="17.5" r="1.7" />
+            </svg>
+            <span>Ships Within 24 Hours, Or Your Order&apos;s Free</span>
+          </p>
+          <p className="mt-2 text-center text-sm font-semibold whitespace-nowrap text-[#2c2f2d] max-[380px]:text-[12.5px]">
+            {peek?.purity ? (
+              <>
+                <span className="tabular-nums">{peek.purity.endsWith("%") ? peek.purity : `${peek.purity}%`}</span> Purity <span className="text-[#55585a]" aria-hidden="true">·</span>{" "}
+              </>
+            ) : null}
+            <Link className="text-[#087a43] underline decoration-[#087a43]/40 underline-offset-4 hover:decoration-[#087a43]" href={`/documents/?product=${encodeURIComponent(product.slug)}#request`}>
+              Request COA <span aria-hidden="true">→</span>
+            </Link>
+          </p>
+          <p className="mt-2 text-center font-mono text-[11px] tracking-[0.12em] whitespace-nowrap text-[#55585a] uppercase">For research use only · 21+</p>
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
-      <section className="mt-8" aria-label="Certificate of Analysis illustration">
-        <CoaReportCard />
-        {peek ? (
-          <Link href={`/documents/?product=${encodeURIComponent(product.slug)}#request`} className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#2bf28a] px-6 text-base font-extrabold text-[#031a0e] md:w-auto">
-            Request COA
-          </Link>
-        ) : (
-          <p className="mt-4 rounded-xl border border-dashed border-white/25 px-4 py-3 text-sm font-semibold">COA: not on file</p>
-        )}
-      </section>
       <ProductDossier product={product} option={option} peek={peek} />
 
       <details className="group mt-8 border-y border-white/12">

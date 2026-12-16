@@ -9,6 +9,25 @@ export const coaChecks = [
   ["08", "Conformity Review", "Independent check that the product matches its spec and COA."],
 ] as const;
 
+export function CoaQualityChecks() {
+  return (
+    <div className="mt-5 border-t pt-4">
+      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">8x tested · eight quality checks</p>
+      <ol className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+        {coaChecks.map(([n, title, line]) => (
+          <li key={n} className="flex items-start gap-2.5 text-sm">
+            <span className="font-mono text-[12px] font-extrabold text-[#14342f]">{n}</span>
+            <span>
+              <span className="block leading-tight font-semibold">{title}</span>
+              <span className="mt-0.5 block text-[12.5px] leading-snug text-[#4d534f]">{line}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function CoaReportCard() {
   return (
     <div className="coa-card relative w-full max-w-[760px] overflow-hidden md:overflow-visible">

@@ -6,8 +6,9 @@ import { citationHref, factsFor, type Citation } from "@/data/facts";
 import { componentNote, composition, materialForm, moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { CertificateCard } from "@/components/certificate-card";
+import { CoaQualityChecks } from "@/components/coa-report-card";
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 function Accordion({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
   return (
@@ -58,17 +59,82 @@ function CitationList({ citations }: { citations: Citation[] }) {
 
 export function ProductDossier({ product, option, peek = null }: { product: Product; option: Product["options"][number]; peek?: CoaPeek | null }) {
   const facts = factsFor(product.slug);
-  const baseId = useId();
   const rows = composition(product, option);
   const lotReports = peek ? [peek] : [];
 
-  if (!facts) return null;
+  const coaPanel = (
+    <Accordion title="COA">
+      <div className="grid gap-4">
+        {lotReports.length === 0 ? (
+          <section className="rounded-2xl border border-dashed bg-white p-5 md:p-6">
+            <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Not on file</p>
+            <h3 className="mt-2 text-xl">No certificate for this size</h3>
+            <p className="mt-3 leading-relaxed text-[#3e574c]">
+              A report for a different size is not shown here.
+            </p>
+            <Link
+              href={`/help/?topic=${encodeURIComponent("Lot documentation")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`}
+              className="mt-4 inline-block underline underline-offset-4"
+            >
+              Prepare a document request
+            </Link>
+            <CoaQualityChecks />
+            <Link className="mt-4 inline-block font-medium underline underline-offset-4" href={`/documents/?product=${encodeURIComponent(product.slug)}#request`}>
+              Request COA
+            </Link>
+          </section>
+        ) : (
+          <div className="grid gap-4">
+            {lotReports.map((report) => (
+              <CertificateCard key={report.productName} certificate={report} requestHref={`/documents/?product=${encodeURIComponent(product.slug)}#request`} />
+            ))}
+          </div>
+        )}
+        <section className="rounded-2xl border bg-white p-5 md:p-6">
+          <h3 className="text-xl">Handling</h3>
+          <dl className="mt-3 text-sm">
+            <div className="border-t py-3">
+              <dt className="text-[#526559]">Form</dt>
+              <dd className="mt-1 font-medium">
+                {product.group === "Supplies"
+                  ? "Liquid diluent in 3 mL and 10 mL. No certificate is on file for this item."
+                  : "Lyophilized powder."}
+              </dd>
+            </div>
+            <div className="border-t py-3">
+              <dt className="text-[#526559]">Storage</dt>
+              <dd className="mt-1 font-medium">
+                {product.group === "Supplies"
+                  ? "No storage temperature is published for the diluent."
+                  : "No numeric temperature is published. Kept cool, dry, and away from direct light."}
+              </dd>
+            </div>
+            <div className="border-t py-3">
+              <dt className="text-[#526559]">Label vs COA</dt>
+              <dd className="mt-1 font-medium">
+                {option.image.endsWith("/image-coming-soon.webp")
+                  ? "No bottle photograph is on file for this size."
+                  : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. The full certificate is available on request."}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </Accordion>
+  );
+
+  if (!facts) {
+    return (
+      <section className="mt-2">
+        <div className="border-t border-[#d8ded5]">{coaPanel}</div>
+      </section>
+    );
+  }
 
   return (
-    <section className="mt-2" aria-labelledby={`${baseId}-dossier`}>
-      <h2 id={`${baseId}-dossier`} className="mb-4 text-2xl font-bold tracking-tight max-md:text-center">Read it before you order.</h2>
+    <section className="mt-2">
       <div className="border-t border-[#d8ded5]">
-        <Accordion title="Overview" open>
+        <Accordion title="Overview">
           <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
             <div className="rounded-2xl border bg-white p-5 md:p-6">
               <h3 className="text-2xl font-[750] tracking-[-0.04em]">The listing</h3>
@@ -185,60 +251,7 @@ export function ProductDossier({ product, option, peek = null }: { product: Prod
             </div>
           </div>
         </Accordion>
-        <Accordion title="COA">
-          <div className="grid gap-4">
-            {lotReports.length === 0 ? (
-              <section className="rounded-2xl border border-dashed bg-white p-5 md:p-6">
-                <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Not on file</p>
-                <h3 className="mt-2 text-xl">No certificate for this size</h3>
-                <p className="mt-3 leading-relaxed text-[#3e574c]">
-                  A report for a different size is not shown here.
-                </p>
-                <Link
-                  href={`/help/?topic=${encodeURIComponent("Lot documentation")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`}
-                  className="mt-4 inline-block underline underline-offset-4"
-                >
-                  Prepare a document request
-                </Link>
-              </section>
-            ) : (
-              <div className="grid gap-4">
-                {lotReports.map((report) => (
-                  <CertificateCard key={report.productName} certificate={report} requestHref={`/documents/?product=${encodeURIComponent(product.slug)}#request`} />
-                ))}
-              </div>
-            )}
-            <section className="rounded-2xl border bg-white p-5 md:p-6">
-              <h3 className="text-xl">Handling</h3>
-              <dl className="mt-3 text-sm">
-                <div className="border-t py-3">
-                  <dt className="text-[#526559]">Form</dt>
-                  <dd className="mt-1 font-medium">
-                    {product.group === "Supplies"
-                      ? "Liquid diluent in 3 mL and 10 mL. No certificate was posted for this item."
-                      : "Lyophilized powder."}
-                  </dd>
-                </div>
-                <div className="border-t py-3">
-                  <dt className="text-[#526559]">Storage</dt>
-                  <dd className="mt-1 font-medium">
-                    {product.group === "Supplies"
-                      ? "No storage temperature is published for the diluent."
-                      : "No numeric temperature is published. Kept cool, dry, and away from direct light."}
-                  </dd>
-                </div>
-                <div className="border-t py-3">
-                  <dt className="text-[#526559]">Label vs COA</dt>
-                  <dd className="mt-1 font-medium">
-                    {option.image.endsWith("/image-coming-soon.webp")
-                      ? "No bottle photograph is on file for this size."
-                      : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. The full certificate is available on request."}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-          </div>
-        </Accordion>
+        {coaPanel}
         <Accordion title="Questions">
           <div className="divide-y rounded-2xl border bg-white px-5">
             {[
