@@ -26,7 +26,7 @@ export const site = {
    */
   paymentsLive: false,
   description:
-    "Research-grade peptides, blends, and supplies. Vial prices, pack prices, and posted COAs. Research use only. Not for human or veterinary use.",
+    "Research-grade peptides, blends, and supplies. Vial prices, pack prices, and a COA for every product, available on request. Research use only. Not for human or veterinary use.",
 } as const;
 
 /** Leave empty until real profiles exist. Hidden on the confirmation when this list is empty. */

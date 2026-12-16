@@ -213,10 +213,10 @@ export function ladderProgress(customers: number) {
 export function captionsFor(code: string) {
   const token = normalizeCode(code);
   return [
-    `ResearchPX lists reference-grade compounds with the COA posted for the lot. Partner code ${token} takes 10% off the product subtotal. Research use only.`,
-    `The catalog includes PX 3-RT, GHK-Cu, and PX H20, each with its size and lot document. Code ${token}. I am a ResearchPX partner.`,
-    `I point labs to ResearchPX because the certificate names the compound and the lot. Code ${token} is 10% off products. Research use only. 21+.`,
-    `Restocking reference compounds is easier when the COA is already posted. My partner code is ${token}.`,
+    `ResearchPX lists reference-grade compounds, and a COA is available on request. Partner code ${token} takes 10% off the product subtotal. Research use only.`,
+    `The catalog includes PX 3-RT, GHK-Cu, and PX H20. Certificates are available on request. Code ${token}. I am a ResearchPX partner.`,
+    `I point labs to ResearchPX because a certificate is available on request for each product. Code ${token} is 10% off products. Research use only. 21+.`,
+    `Restocking reference compounds is easier when you can request the COA. My partner code is ${token}.`,
     `No medical claims from me. These are research materials, not for human or veterinary use. If your lab orders, ${token} is my code.`,
   ];
 }

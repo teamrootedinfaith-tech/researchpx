@@ -23,7 +23,7 @@ export function RestockForm() {
       return;
     }
     setStatus("saved");
-    setMessage("Saved. We’ll use it for restock notes and newly posted COAs. No send schedule is promised.");
+    setMessage("Saved. We’ll use it for restock notes. Certificates are available on request. No send schedule is promised.");
     setEmail("");
   }
 
