@@ -17,7 +17,9 @@ import { trackViewContent } from "@/lib/tiktok";
 import { stockLabel } from "@/lib/stock-label";
 import { CoaPreview } from "@/components/coa-preview";
 import { ComparePrice } from "@/components/compare-price";
-import { isStocked } from "@/lib/stocked";
+import { VialArt, salePercentFor, vialPhoto } from "@/components/vial-art";
+import { resolveCompareCents } from "@/lib/compare-at";
+import { isStocked, stockedPurity } from "@/lib/stocked";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -75,14 +77,10 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
     "PX-3-RT_30mg": "/images/w1080/PX-3-RT_30mg.webp",
     "PX-3-RT_10mg__x2": "/images/w1080/PX-3-RT_10mg_x2.webp",
   };
-  const infoSrc = `/images/info/${product.slug}.png`;
-  const slides = [
-    { src: infoSrc, alt: product.group === "Supplies" ? `${product.name} laboratory diluent. Ships from the USA.` : `${product.name} research vial. ${peek?.purity ? `${peek.purity}% purity, ` : ""}3rd-party tested, ships from the USA. New Year 50% OFF Storewide Sale.` },
-    ...[sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
-      src: hiRes[item.sku] ?? item.image,
-      alt: `${product.name}, ${item.size}, ${item.pack}`,
-    })),
-  ];
+  const slides = [sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
+    src: hiRes[item.sku] ?? item.image,
+    alt: `${product.name}, ${item.size}, ${item.pack}`,
+  }));
   const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
   function shownCompare(sku: string, price: number | null) {
     const saved = stock.compareAt(sku);
@@ -92,6 +90,15 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
   }
 
   const selling = listed(option.sku, option.price);
+  const base = baseSku(option.sku);
+  const baseOption = options.find((item) => item.sku === base) ?? sizeSingle;
+  const basePrice = listed(baseOption.sku, baseOption.price);
+  const chargedCompare = selling == null ? null : resolveCompareCents({
+    price: selling,
+    compareAtCents: stock.compareAt(option.sku),
+    basePrice,
+    baseCompareAtCents: stock.compareAt(base),
+  });
   const subscribed = selling != null && subscribe && canSubscribe(option.sku);
   const displayPrice = selling == null ? null : subscribed ? subscribeUnitPrice(selling) : selling;
   const compareCents = shownCompare(option.sku, selling);
@@ -119,6 +126,16 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                 setSlide(next);
               }}
             >
+              <div className="relative aspect-square w-full shrink-0 snap-center">
+                <VialArt
+                  slug={product.slug}
+                  src={vialPhoto(product.slug, sizeSingle.image)}
+                  alt={product.slug === "px-h20" ? `${product.name} laboratory diluent. Ships from the USA.` : `${product.name} research vial. Ships from the USA.`}
+                  purity={product.slug === "px-h20" ? null : (stockedPurity[product.slug] ?? peek?.purity ?? null)}
+                  percent={salePercentFor(selling, chargedCompare)}
+                  priority
+                />
+              </div>
               {slides.map((item, index) => (
                 <div key={item.src} className="relative aspect-square w-full shrink-0 snap-center">
                   {item.src.includes("/images/w1080/") || item.src.includes("/images/info/") ? (
@@ -143,9 +160,9 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                 </div>
               ))}
             </div>
-            <div className="absolute bottom-3 left-0 flex w-full justify-center gap-1.5" aria-hidden="true">
-              {slides.map((item, index) => (
-                <i key={item.src} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
+            <div className="absolute top-3 left-0 flex w-full justify-center gap-1.5" aria-hidden="true">
+              {["art", ...slides.map((item) => item.src)].map((key, index) => (
+                <i key={key} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
               ))}
             </div>
           </div>
@@ -161,7 +178,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
             {displayPrice == null ? (
               <span className="text-4xl font-black text-[#087a43]">Price to be confirmed</span>
             ) : (
-              <ComparePrice price={displayPrice} className="text-[32px] lg:text-4xl" />
+              <ComparePrice price={displayPrice} compareCents={displayPrice === selling ? chargedCompare : (salePercentFor(selling, chargedCompare) ? Math.round((displayPrice * 100) / (1 - (salePercentFor(selling, chargedCompare) ?? 0) / 100)) : null)} className="text-[32px] lg:text-4xl" />
             )}
           </p>
 

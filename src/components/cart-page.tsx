@@ -11,6 +11,7 @@ import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
 import { ComparePrice } from "@/components/compare-price";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { resolveCompareCents } from "@/lib/compare-at";
 import { shippingHint } from "@/lib/offers";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
 import Link from "next/link";
@@ -64,7 +65,7 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, match.option.price) ?? 0) * quantity} compareCents={stock.compareAt(sku) == null ? null : (stock.compareAt(sku) ?? 0) * quantity} /></p>
+                  <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, match.option.price) ?? 0) * quantity} compareCents={(() => { const unit = stock.priceOf(sku, match.option.price) ?? 0; const base = unitsFor(sku, 1).stockSku; const baseMatch = getOption(base); const basePrice = baseMatch ? stock.priceOf(base, baseMatch.option.price) : null; const cents = resolveCompareCents({ price: unit, compareAtCents: stock.compareAt(sku), basePrice, baseCompareAtCents: stock.compareAt(base) }); return cents == null ? null : cents * quantity; })()} /></p>
                 </li>
               );
             })}

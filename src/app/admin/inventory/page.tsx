@@ -4,6 +4,7 @@ import { StatusBadge, StockBadge } from "@/app/admin/_components/status-badge";
 import { saveInventoryAction } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/admin";
 import { listAdminInventory } from "@/lib/admin-store";
+import { compareSavings } from "@/lib/compare-at";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,11 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const low = rows.filter((row) => row.low && row.onHand > 0).length;
   return (
     <section>
-      <h1 className="text-[22px] font-semibold text-[#14342f]">Inventory</h1>
+      <h1 className="text-[22px] font-semibold text-[#14342f]">Pricing</h1>
       <details className="mt-3 rounded-xl border border-[#e3e8e5] bg-white px-4 py-3 text-sm shadow-sm">
-        <summary className="cursor-pointer font-medium">How counts work</summary>
+        <summary className="cursor-pointer font-medium">How price and discount work</summary>
         <p className="mt-2 max-w-2xl text-[#4d6558]">
-          A count of zero is out of stock on the store. A paid order lowers the count. Compare-at is optional and display only: leave it blank, or enter a price greater than the selling price. Checkout still charges the selling price.
+          Price is what checkout charges. Compare-at is the original price, display only. The discount column is the storefront Save % badge. Leave compare-at blank, or at or below the selling price, and the badge, strikethrough, and vial sale pill stay hidden. A count of zero is out of stock. Saving here updates the storefront.
         </p>
       </details>
       <div className="mt-4">
@@ -53,10 +54,14 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
               <th className="px-3 py-2 font-medium">Low at</th>
               <th className="px-3 py-2 font-medium">Price</th>
               <th className="px-3 py-2 font-medium">Compare at</th>
+              <th className="px-3 py-2 font-medium">Discount</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {rows.map((row) => {
+              const selling = row.priceCents != null ? row.priceCents / 100 : row.price;
+              const discount = selling == null ? null : compareSavings(selling, row.compareAtCents)?.percent ?? null;
+              return (
               <tr key={row.sku} className={`border-b border-[#e3e8e5] last:border-0 ${row.onHand === 0 ? "bg-[#fdecec]" : row.low ? "bg-[#fff8eb]" : "hover:bg-[#f3f7f5]"}`}>
                 <td className="px-3 py-3">
                   <span className="font-medium">{row.name}</span>
@@ -70,7 +75,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                 <td className="px-3 py-3">{row.pack}</td>
                 <td className="px-3 py-3 font-mono">{row.lot || "—"}</td>
                 <td className="px-3 py-3">{row.coaOnFile ? "On file" : "Missing"}</td>
-                <td className="px-3 py-3" colSpan={4}>
+                <td className="px-3 py-3" colSpan={5}>
                   <form action={saveInventoryAction} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="sku" value={row.sku} />
                     <label className="grid gap-1 text-[11px] uppercase tracking-wide text-[#4d6558]">
@@ -89,13 +94,18 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                       Compare at
                       <input name="compareAt" type="number" min={0} step="0.01" defaultValue={row.compareAtCents == null ? "" : (row.compareAtCents / 100).toFixed(2)} placeholder={row.price == null ? "" : String(row.price)} aria-label={`${row.sku} compare at`} className="h-9 w-24 rounded border border-[#e3e8e5] bg-white px-2 text-sm normal-case" />
                     </label>
+                    <div className="grid gap-1 text-[11px] uppercase tracking-wide text-[#4d6558]">
+                      Discount
+                      <span className="flex h-9 items-center text-sm font-semibold normal-case text-[#14342f]">{discount == null ? "—" : `${discount}% off`}</span>
+                    </div>
                     <button type="submit" className="h-9 rounded-lg bg-[#184a3c] px-3 text-xs font-medium text-white">
                       Save
                     </button>
                   </form>
                 </td>
               </tr>
-            ))}
+            );
+            })}
           </tbody>
         </table>
       </div>

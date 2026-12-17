@@ -14,6 +14,26 @@ export function compareSavings(price: number, compareAtCents: number | null | un
   };
 }
 
+/** Same discount percent as the base vial, applied to a pack price. */
+export function scaledCompareCents(price: number, basePrice: number, baseCompareCents: number | null | undefined) {
+  const base = compareSavings(basePrice, baseCompareCents);
+  if (!base || base.percent <= 0) return null;
+  return Math.round((price * 100) / (1 - base.percent / 100));
+}
+
+/** Direct compare-at when it is above the selling price, otherwise the base vial's discount percent. */
+export function resolveCompareCents(input: {
+  price: number;
+  compareAtCents?: number | null;
+  basePrice?: number | null;
+  baseCompareAtCents?: number | null;
+}) {
+  const direct = compareSavings(input.price, input.compareAtCents);
+  if (direct) return direct.compareCents;
+  if (input.basePrice == null) return null;
+  return scaledCompareCents(input.price, input.basePrice, input.baseCompareAtCents);
+}
+
 export function parseCompareAt(price: number | null, raw: string) {
   const trimmed = raw.trim();
   if (!trimmed) return { ok: true as const, cents: null as number | null };
