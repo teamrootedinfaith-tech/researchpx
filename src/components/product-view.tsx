@@ -212,8 +212,9 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                       className={`flex min-h-20 flex-col items-center justify-center rounded-[14px] border bg-[#fafaf8] px-1 py-2 text-center ${current ? "border-2 border-[#087a43] bg-[#2bf28a]/16" : "border-[#c9c9c3]"}`}
                     >
                       <b className="text-[13px] font-bold">{item.pack}</b>
-                      <strong className={`text-[22px] leading-none font-black ${current ? "text-[#087a43]" : ""}`}>{per == null ? "—" : moneyExact(per)}</strong>
-                      <small className="text-[11.5px] leading-tight text-[#55585a]">per vial{saved > 0.009 ? ` · save ${moneyExact(saved)}` : ""}</small>
+                      <strong className={`text-[22px] leading-none font-black ${current ? "text-[#087a43]" : ""}`}>{packTotal == null ? "—" : moneyExact(packTotal)}</strong>
+                      <small className="text-[11.5px] leading-tight text-[#55585a]">{per == null ? "" : `${moneyExact(per)} / vial`}</small>
+                      {saved > 0.009 ? <em className="text-[11px] font-bold text-[#087a43] not-italic">Save {moneyExact(saved)}</em> : null}
                     </button>
                   );
                 })}
