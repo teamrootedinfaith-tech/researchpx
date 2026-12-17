@@ -2,34 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyPromo } from "./commerce.ts";
 
-test("2027 takes 25 percent off the cart subtotal with cent rounding", () => {
+test("2027 is no longer accepted", () => {
   const exact = applyPromo(34, "2027");
-  assert.equal(exact.ok, true);
-  if (!exact.ok) return;
-  assert.equal(exact.code, "2027");
-  assert.equal(exact.discount, 8.5);
-  assert.equal(exact.total, 25.5);
-
-  const halfUp = applyPromo(10.03, "2027");
-  assert.equal(halfUp.ok, true);
-  if (!halfUp.ok) return;
-  assert.equal(halfUp.discount, 2.51);
-  assert.equal(halfUp.total, 7.52);
-
-  const halfDown = applyPromo(10.01, "2027");
-  assert.equal(halfDown.ok, true);
-  if (!halfDown.ok) return;
-  assert.equal(halfDown.discount, 2.5);
-  assert.equal(halfDown.total, 7.51);
-});
-
-test("a trailing space still matches 2027", () => {
+  assert.equal(exact.ok, false);
   const spaced = applyPromo(40, "2027 ");
-  assert.equal(spaced.ok, true);
-  if (!spaced.ok) return;
-  assert.equal(spaced.code, "2027");
-  assert.equal(spaced.discount, 10);
-  assert.equal(spaced.total, 30);
+  assert.equal(spaced.ok, false);
 });
 
 test("an invalid promo code is rejected", () => {

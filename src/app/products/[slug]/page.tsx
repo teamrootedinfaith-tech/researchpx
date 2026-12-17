@@ -5,7 +5,10 @@ import { catalog } from "@/data/catalog";
 import { site } from "@/config";
 import { getProduct, isListed, money } from "@/lib/catalog";
 import { coaBySku } from "@/lib/coa-public";
+import { effectivePrice } from "@/lib/price";
 import { sellableOptions } from "@/lib/packs";
+import { loadPriceOverrides } from "@/lib/stock-db";
+import { isStocked } from "@/lib/stocked";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,12 +47,13 @@ export default async function ProductPage({ params }: Props) {
   const product = getProduct(slug);
   if (!product || !isListed(product)) notFound();
 
+  const overrides = await loadPriceOverrides().catch(() => ({} as Record<string, number>));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: `${product.overview} For laboratory research only. Not for human or veterinary use.`,
-    image: product.options.map((option) => `${site.url}${option.image}`),
+    image: product.options.map((option) => `${site.url}${option.image.split("?")[0]}`),
     sku: product.options[0].sku,
     brand: { "@type": "Brand", name: "ResearchPX" },
     category: product.group,
@@ -58,9 +62,9 @@ export default async function ProductPage({ params }: Props) {
       .map((option) => ({
         "@type": "Offer",
         sku: option.sku,
-        price: option.price,
+        price: effectivePrice(option.price, overrides[option.sku] ?? null),
         priceCurrency: "USD",
-        availability: "https://schema.org/PreOrder",
+        availability: isStocked(product.slug) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         url: `${site.url}/products/${product.slug}/`,
       })),
   };

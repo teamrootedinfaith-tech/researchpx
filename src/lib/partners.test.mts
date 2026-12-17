@@ -137,14 +137,14 @@ test("commission approves 14 days after shipment and not while cost is pending",
   assert.equal(approvalStatus({ status: "pending_review", shippedAt: shipped, now: new Date(shipped.getTime() + 40 * day) }), "pending_review");
 });
 
-test("2027 beats a partner code and the codes do not stack", () => {
+test("a larger partner rate beats a smaller one and the codes do not stack", () => {
   const best = bestDiscount(34, [
-    { code: "2027", rate: 0.25 },
+    { code: "BIG", rate: 0.25 },
     { code: "rpxbench", rate: 0.1 },
   ]);
-  assert.equal(best.code, "2027");
+  assert.equal(best.code, "BIG");
   assert.equal(best.discount, 8.5);
-  assert.equal(best.discount, applyPromo(34, "2027").ok ? applyPromo(34, "2027").discount : 0);
+  assert.equal(applyPromo(34, "2027").ok, false);
   const partner = applyPromo(34, "rpxbench", { RPXBENCH: 0.1 });
   assert.equal(partner.ok, true);
   if (!partner.ok) return;

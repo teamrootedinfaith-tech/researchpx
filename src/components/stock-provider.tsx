@@ -5,6 +5,7 @@ import type { Product } from "@/data/catalog";
 import { vialCount } from "@/lib/catalog";
 import { effectivePrice, dollarOverrides } from "@/lib/price";
 import { isOutOfStock, stockIssue, unitsFor, type StockLine } from "@/lib/stock";
+import { isStocked } from "@/lib/stocked";
 
 type StockValue = {
   ready: boolean;
@@ -69,6 +70,7 @@ export function useStock() {
 /** True once stock is loaded and the card's vial (or every priced size) cannot be bought. */
 export function useCardSoldOut(product: Product, sku?: string) {
   const stock = useStock();
+  if (!isStocked(product.slug)) return true;
   if (!stock.ready) return false;
   if (sku) return stock.outOfStock(sku);
   const singles = product.options.filter((option) => option.price != null && vialCount(option.pack) === 1);

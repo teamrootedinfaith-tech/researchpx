@@ -12,7 +12,7 @@ export const coaChecks = [
 export function CoaQualityChecks() {
   return (
     <div className="mt-5 border-t pt-4">
-      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">8x tested · eight quality checks</p>
+      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Independent laboratory checks</p>
       <ol className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
         {coaChecks.map(([n, title, line]) => (
           <li key={n} className="flex items-start gap-2.5 text-sm">

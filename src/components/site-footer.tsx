@@ -1,58 +1,41 @@
 import { EligibilityReset } from "@/components/eligibility-reset";
-import { site } from "@/config";
 import Link from "next/link";
+
+const columns = [
+  { title: "Shop", links: [["/catalog/", "Catalog"], ["/membership/", "Membership"], ["/documents/", "Lab results"], ["/cart/", "Your cart"]] },
+  { title: "Help", links: [["/shipping/", "Shipping"], ["/help/", "Help"], ["/blog/", "Blog"], ["/partners/", "Partners"]] },
+  { title: "Legal", links: [["/terms/", "Terms"], ["/privacy/", "Privacy"], ["/research-policy/", "Research use"]] },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-white/12 bg-[#0a0a0a] pb-[env(safe-area-inset-bottom)] text-white">
-      <div className="mx-auto grid w-full max-w-[1380px] gap-8 px-5 py-10 md:grid-cols-[1.2fr_1fr_1fr] md:px-10">
-        <div className="max-md:text-center">
-          <p className="text-2xl font-semibold tracking-tight">
-            Research<span className="text-[#2bf28a]">PX</span>
-          </p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground max-md:mx-auto">
-            Trusted Reference-grade research compounds. Independently tested. Discreetly delivered. For laboratory research use only.
-          </p>
+    <footer className="border-t border-[#e6e1d8] bg-[#f4f9f6] pb-[env(safe-area-inset-bottom)] text-[#0e1712]">
+      <div className="mx-auto w-full max-w-[1240px] px-5 py-10 md:px-8">
+        <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <Link href="/" className="flex items-center gap-2.5 text-[21px] font-extrabold tracking-tight">
+              <img src="/brand/px-mark.png" alt="" width={34} height={34} className="size-[34px] rounded-lg" />
+              <span>Research<span className="text-[#087a43]">PX</span></span>
+            </Link>
+            <p className="mt-3 max-w-[280px] text-sm leading-relaxed text-[#56655c]">
+              Independently 3rd-party tested research peptides. Support: contact@researchpx.com
+            </p>
+          </div>
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h2 className="text-xs font-bold tracking-[0.1em] text-[#56655c] uppercase">{column.title}</h2>
+              {column.links.map(([href, label]) => (
+                <Link key={href} href={href} className="flex min-h-10 items-center font-medium">
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          ))}
         </div>
-        <nav aria-label="Footer" className="grid content-start gap-2 text-sm max-md:text-center">
-          <Link href="/catalog/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Catalog
-          </Link>
-          <Link href="/membership/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Membership
-          </Link>
-          <Link href="/documents/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Lab results
-          </Link>
-          <Link href="/shipping/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Shipping
-          </Link>
-          <Link href="/help/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Help
-          </Link>
-          <Link href="/blog/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Blog
-          </Link>
-          <Link href="/partners/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Partners
-          </Link>
-          <Link href="/terms/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Terms
-          </Link>
-          <Link href="/privacy/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Privacy
-          </Link>
-          <Link href="/research-policy/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Research use
-          </Link>
-        </nav>
-        <div className="grid content-start gap-2 text-sm max-md:text-center">
-          <p>{site.domainLabel}</p>
-          <Link href="/cart/" className="flex min-h-11 items-center hover:underline max-md:justify-center">
-            Your cart
-          </Link>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e1d8] pt-4 text-[12.5px] text-[#56655c]">
+          <span>© 2026 researchpx.com · Card payments are processed by Stripe.</span>
+          <span className="font-bold tracking-wide text-[#0e1712]">For research use only · 21+</span>
           <EligibilityReset />
-          <p className="text-muted-foreground">Card payments are processed by Stripe.</p>
         </div>
       </div>
     </footer>

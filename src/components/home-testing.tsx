@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 const stats = [
   ["99%+", "Purity Guaranteed"],
-  ["8x", "Third-Party Tested"],
+  ["Lab", "Third-Party Tested"],
   ["100%", "US Verified"],
 ] as const;
 
@@ -64,7 +64,7 @@ export function HomeTesting() {
       <div className="mx-auto w-full max-w-[1200px]">
         <header className="max-w-3xl max-md:mx-auto max-md:text-center">
           <h2 id="home-testing-title" className="text-3xl leading-tight font-bold tracking-tight text-balance text-[#14342f] md:text-5xl">
-            Every product, 8x tested.
+            Every peptide is independently 3rd-party tested.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-balance text-[#3e574c] md:text-lg">
             Each product is tested by independent third-party US labs, and the results are on its{" "}

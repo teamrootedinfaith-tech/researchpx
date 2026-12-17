@@ -6,7 +6,6 @@ import { citationHref, factsFor, type Citation } from "@/data/facts";
 import { componentNote, composition, materialForm, moneyExact } from "@/lib/catalog";
 import { freeShippingThreshold, shippingMethods } from "@/lib/commerce";
 import { CertificateCard } from "@/components/certificate-card";
-import { CoaQualityChecks } from "@/components/coa-report-card";
 import Link from "next/link";
 import { type ReactNode } from "react";
 
@@ -78,10 +77,7 @@ export function ProductDossier({ product, option, peek = null }: { product: Prod
             >
               Prepare a document request
             </Link>
-            <CoaQualityChecks />
-            <Link className="mt-4 inline-block font-medium underline underline-offset-4" href={`/documents/?product=${encodeURIComponent(product.slug)}#request`}>
-              Request COA
-            </Link>
+            <p className="mt-4 text-sm text-[#3e574c]">The full certificate is available on request.</p>
           </section>
         ) : (
           <div className="grid gap-4">

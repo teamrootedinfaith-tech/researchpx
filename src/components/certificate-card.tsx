@@ -1,4 +1,3 @@
-import { CoaQualityChecks } from "@/components/coa-report-card";
 import type { CoaPeek } from "@/lib/coa-public";
 import Link from "next/link";
 
@@ -59,9 +58,8 @@ export function CertificateCard({ certificate, requestHref }: { certificate: Coa
           </tbody>
         </table>
       )}
-      <CoaQualityChecks />
       <Link className="mt-4 inline-block font-medium underline underline-offset-4" href={requestHref}>
-        Request COA
+        View COA
       </Link>
     </article>
   );

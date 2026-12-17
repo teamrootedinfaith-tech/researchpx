@@ -45,12 +45,14 @@ export const researchPurposes = [
 /** Rates are fractions of the cart subtotal. Codes are matched after trim and uppercase. */
 export const promoCodes: Record<string, number> = {
   LAB10: 0.1,
-  "2027": 0.25,
 };
+
+const retiredPromoCodes = new Set(["2027"]);
 
 export function applyPromo(subtotal: number, rawCode: string, extraRates?: Record<string, number>) {
   const code = rawCode.trim().toUpperCase();
   if (!code) return { ok: true as const, code: "", discount: 0, total: roundMoney(subtotal) };
+  if (retiredPromoCodes.has(code)) return { ok: false as const, error: "That promo code is not valid." };
   const rate = promoCodes[code] ?? extraRates?.[code];
   if (rate == null) return { ok: false as const, error: "That promo code is not valid." };
   const discount = roundMoney(subtotal * rate);

@@ -9,12 +9,15 @@ import type { Product } from "@/data/catalog";
 import { catalog } from "@/data/catalog";
 import type { CoaPeek } from "@/lib/coa-public";
 import { BottleImage } from "@/components/bottle-image";
-import { materialForm, moneyExact, relatedProducts, vialCount } from "@/lib/catalog";
+import { materialForm, moneyExact, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { trackViewContent } from "@/lib/tiktok";
 import { stockLabel } from "@/lib/stock-label";
+import { CoaPreview } from "@/components/coa-preview";
+import { ComparePrice } from "@/components/compare-price";
+import { isStocked } from "@/lib/stocked";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -38,14 +41,18 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
   const sizes = [...new Set(options.map((item) => item.size))];
   const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [subscribe, setSubscribe] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [coaOpen, setCoaOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const [cadence] = useState<Cadence>("month");
   const galleryRef = useRef<HTMLDivElement>(null);
   const count = vialCount(option.pack);
   const peek = coaBySku[option.sku] ?? coaBySku[baseSku(option.sku)] ?? null;
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
-  const related = relatedProducts(product);
+  const related = catalog.filter((item) => {
+    if (!isStocked(item.slug) || item.slug === product.slug || item.slug === "px-h20") return false;
+    const sku = item.options.find((option) => vialCount(option.pack) === 1)?.sku;
+    return sku ? !stock.outOfStock(sku) : false;
+  }).slice(0, 4);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "px-h20");
   const countTiers = tiers.filter((item) => {
     const vials = vialCount(item.pack);
@@ -68,10 +75,14 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
     "PX-3-RT_30mg": "/images/w1080/PX-3-RT_30mg.webp",
     "PX-3-RT_10mg__x2": "/images/w1080/PX-3-RT_10mg_x2.webp",
   };
-  const slides = [sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
-    src: hiRes[item.sku] ?? item.image,
-    alt: `${product.name}, ${item.size}, ${item.pack}`,
-  }));
+  const infoSrc = `/images/info/${product.slug}.png`;
+  const slides = [
+    { src: infoSrc, alt: product.group === "Supplies" ? `${product.name} laboratory diluent. Ships from the USA.` : `${product.name} research vial. ${peek?.purity ? `${peek.purity}% purity, ` : ""}3rd-party tested, ships from the USA. New Year 50% OFF Storewide Sale.` },
+    ...[sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
+      src: hiRes[item.sku] ?? item.image,
+      alt: `${product.name}, ${item.size}, ${item.pack}`,
+    })),
+  ];
   const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
   function shownCompare(sku: string, price: number | null) {
     const saved = stock.compareAt(sku);
@@ -88,7 +99,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
   const saveDollars = displayPrice != null && compareDollars != null && compareDollars > displayPrice + 0.009 ? compareDollars - displayPrice : null;
 
   return (
-    <article className="pdp-page bg-[#efeee9] pb-8 text-[#0d0d0d] md:pb-16">
+    <article className="pdp-page bg-white pb-8 text-[#0e1712] md:pb-16">
       <div className="mx-auto grid w-full max-w-[1100px] items-start gap-4 px-4 pt-3 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-4 lg:px-8 lg:pt-8">
         <nav aria-label="Breadcrumb" className="order-1 flex flex-wrap items-center gap-2 text-sm text-[#4d6558] lg:order-none lg:col-start-2 lg:row-start-1">
           <Link href="/catalog/" className="underline underline-offset-4">Catalog</Link>
@@ -97,7 +108,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
         </nav>
 
         <div className="order-2 max-lg:-mx-4 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
-          <div className="relative overflow-hidden border-y border-[#dcdcd8] bg-[#fafaf8] lg:rounded-[26px] lg:border">
+          <div className="relative overflow-hidden border-y border-[#e6e1d8] bg-[#e2f0e8] lg:rounded-[26px] lg:border">
             <div
               ref={galleryRef}
               className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -110,7 +121,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
             >
               {slides.map((item, index) => (
                 <div key={item.src} className="relative aspect-square w-full shrink-0 snap-center">
-                  {item.src.includes("/images/w1080/") ? (
+                  {item.src.includes("/images/w1080/") || item.src.includes("/images/info/") ? (
                     <img
                       src={item.src}
                       alt={index === 0 && comingSoon ? `${product.name}, ${option.size}. Bottle photo coming soon.` : item.alt}
@@ -132,7 +143,6 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                 </div>
               ))}
             </div>
-            <span className="absolute top-4 left-4 rounded-full bg-[#2bf28a] px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.08em] text-[#031a0e] uppercase">99% Purity</span>
             <div className="absolute bottom-3 left-0 flex w-full justify-center gap-1.5" aria-hidden="true">
               {slides.map((item, index) => (
                 <i key={item.src} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
@@ -142,21 +152,16 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
         </div>
 
         <div className="order-3 text-left lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-2">
-          <h1 className="text-[3.25rem] leading-[0.9] font-black uppercase sm:text-6xl">{product.name}</h1>
-          <p className="mt-2 font-mono text-xs font-bold tracking-[0.12em] text-[#2c2f2d] uppercase">8x tested · 99%+ · COA</p>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-4xl leading-none font-extrabold tracking-tight lg:text-5xl">{product.name}</h1>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087a43]"><i className="size-2 rounded-full bg-[#087a43]" />{stock.ready && stock.outOfStock(option.sku) ? "Out of stock" : "In stock"}</span>
+          </div>
+          <p className="mt-2 text-sm text-[#56655c]">{materialForm(product)} · {option.size} vial · Research use only</p>
           <p className="mt-3 flex flex-nowrap items-baseline gap-2">
             {displayPrice == null ? (
               <span className="text-4xl font-black text-[#087a43]">Price to be confirmed</span>
             ) : (
-              <>
-                <b className="text-4xl font-black tracking-tight text-[#087a43]">{moneyExact(displayPrice)}</b>
-                {saveDollars != null && compareDollars != null ? (
-                  <>
-                    <s className="text-base font-semibold text-[#55585a]">{moneyExact(compareDollars)}</s>
-                    <em className="rounded-full bg-[#2bf28a] px-2 py-1 text-[11px] font-extrabold text-[#031a0e] not-italic">Save {moneyExact(saveDollars)}</em>
-                  </>
-                ) : null}
-              </>
+              <ComparePrice price={displayPrice} className="text-[32px] lg:text-4xl" />
             )}
           </p>
 
@@ -189,7 +194,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
 
           {countTiers.length > 0 && (
             <div className="mt-4">
-              <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Quantity</p>
+              <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Stock up &amp; save</p>
               <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Number of vials">
                 {countTiers.map((item) => {
                   const vials = vialCount(item.pack);
@@ -232,21 +237,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
             </div>
           )}
 
-          <button
-            type="button"
-            className="mt-2.5 flex min-h-[42px] w-full items-center gap-2 rounded-xl border-[1.5px] border-dashed border-[#087a43] bg-[#fafaf8] px-3 py-1 text-left"
-            onClick={() => {
-              navigator.clipboard?.writeText("2027").then(() => {
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 1600);
-              }).catch(() => undefined);
-            }}
-          >
-            <b className="font-black text-[#087a43]">25% OFF</b>
-            <span className="min-w-0 truncate text-[12.5px] text-[#2c2f2d]">your entire order</span>
-            <i className="ml-auto rounded-lg bg-[#2bf28a] px-2 py-1.5 font-mono text-[10px] font-extrabold tracking-wide text-[#031a0e] not-italic">{copied ? "Copied" : "Tap to copy · 2027"}</i>
-          </button>
-          <div className="mt-2.5">
+          <div className="mt-4">
             {displayPrice == null ? (
               <Button className="h-12 w-full rounded-2xl text-base" nativeButton={false} render={<Link href={`/help/?topic=${encodeURIComponent("Product question")}&ref=${encodeURIComponent(`${product.name} · ${option.size}`)}#inquiry`} />}>
                 Ask for price
@@ -255,7 +246,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
               <BuyButton
                 sku={option.sku}
                 label={`Add to cart · ${moneyExact(displayPrice)}`}
-                className="h-[58px] w-full rounded-2xl bg-[#2bf28a] text-[19px] font-extrabold text-[#031a0e]"
+                className="h-[60px] w-full rounded-[14px] bg-[#087a43] text-lg font-bold text-white"
                 onClick={() => (subscribed ? requestSubscribe(option.sku, cadence) : requestAdd(option.sku, 1))}
               />
             )}
@@ -270,22 +261,29 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
             </svg>
             <span>Ships Within 24 Hours, Or Your Order&apos;s Free</span>
           </p>
-          <p className="mt-2 text-center text-sm font-semibold whitespace-nowrap text-[#2c2f2d] max-[380px]:text-[12.5px]">
-            {peek?.purity ? (
-              <>
-                <span className="tabular-nums">{peek.purity.endsWith("%") ? peek.purity : `${peek.purity}%`}</span> Purity <span className="text-[#55585a]" aria-hidden="true">·</span>{" "}
-              </>
-            ) : null}
-            <Link className="text-[#087a43] underline decoration-[#087a43]/40 underline-offset-4 hover:decoration-[#087a43]" href={`/documents/?product=${encodeURIComponent(product.slug)}#request`}>
-              Request COA <span aria-hidden="true">→</span>
-            </Link>
-          </p>
           <p className="mt-2 text-center font-mono text-[11px] tracking-[0.12em] whitespace-nowrap text-[#55585a] uppercase">For research use only · 21+</p>
         </div>
       </div>
 
+      {product.group !== "Supplies" && peek?.purity ? (
+        <div className="mx-auto mt-6 flex max-w-[1100px] flex-wrap items-center justify-center gap-x-2 border-y border-[#e6e1d8] bg-[#faf8f5] px-4 py-3.5 text-sm">
+          <b className="text-[#087a43]">{peek.purity.endsWith("%") ? peek.purity : `${peek.purity}%`}</b>
+          <span>Purity · 3rd-party tested · {peek.lab}</span>
+          <button type="button" className="font-semibold text-[#087a43]" onClick={() => setCoaOpen(true)}>View COA →</button>
+        </div>
+      ) : null}
+      <CoaPreview open={coaOpen} onClose={() => setCoaOpen(false)} productName={product.name} purity={peek?.purity ?? null} lab={peek?.lab ?? null} date={peek?.date ?? null} />
+
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
       <ProductDossier product={product} option={option} peek={peek} />
+      <section className="mt-10 border-t border-[#e6e1d8] pt-8">
+        <h2 className="text-2xl font-bold tracking-tight">Why researchers choose ResearchPX</h2>
+        <ul className="mt-4 grid gap-4 lg:grid-cols-3">
+          <li><b className="block">{product.group === "Supplies" ? "Laboratory diluent" : `${peek?.purity ?? "Measured"} purity, 3rd-party tested`}</b><p className="text-sm text-[#56655c]">{product.group === "Supplies" ? "PX H20 is a laboratory diluent. It is not a tested peptide." : `${product.name} tested by ${peek?.lab ?? "an independent laboratory"}, with the COA available to view.`}</p></li>
+          <li><b className="block">Ships within 24 hours</b><p className="text-sm text-[#56655c]">Or your order&apos;s free.</p></li>
+          <li><b className="block">US support</b><p className="text-sm text-[#56655c]">Questions? Email contact@researchpx.com.</p></li>
+        </ul>
+      </section>
 
       <details className="group mt-8 border-y border-white/12">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
@@ -308,14 +306,12 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
       </details>
 
       {related.length > 0 && (
-        <section className="mt-14 min-w-0 overflow-x-clip" aria-labelledby="related">
-          <h2 id="related" className="text-2xl font-bold tracking-tight">Also in the catalog.</h2>
-          <p className="mt-2 text-base text-[#a3a8a5]">Other vials you can add to this order.</p>
-          <div className="mt-5 grid min-w-0 grid-cols-2 gap-3 md:flex md:snap-x md:gap-[14px] md:overflow-x-auto md:pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+        <section className="mt-10 border-t border-[#e6e1d8] pt-8" aria-labelledby="related">
+          <h2 id="related" className="text-2xl font-bold tracking-tight">Frequently Researched Together</h2>
+          <p className="mt-2 text-sm text-[#56655c]">Other vials you can add to this order.</p>
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {related.map((item) => (
-              <div key={item.slug} className="min-w-0 md:w-[78vw] md:max-w-[300px] md:shrink-0 md:snap-start lg:w-auto lg:max-w-none">
-                <RelatedCard product={item} />
-              </div>
+              <RelatedCard key={item.slug} product={item} />
             ))}
           </div>
         </section>
@@ -351,7 +347,7 @@ function DiluentCard({ productName, diluent }: { productName: string; diluent: P
           <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Also listed</p>
           <h2 className="mt-1 text-xl font-semibold">{diluent.name}</h2>
           <p className="mt-1 text-sm text-[#4d6558]">
-            A separate laboratory diluent. It is not a reconstitution volume for {productName}.
+            Laboratory diluent.
           </p>
         </div>
       </div>

@@ -25,14 +25,10 @@ test("free shipping applies to priority only", () => {
   assert.equal(shippingQuote(34, "overnight", { founder: true }).price, 29.99);
 });
 
-test("promo 2027 does not reduce the shipping charge", () => {
+test("retired code 2027 is rejected and does not change shipping", () => {
   const promo = applyPromo(34, "2027");
-  assert.equal(promo.ok, true);
-  if (!promo.ok) return;
-  const shipping = shippingQuote(promo.total, "priority").price;
-  assert.equal(promo.discount, 8.5);
-  assert.equal(shipping, 9.99);
-  assert.equal(Math.round((promo.total + shipping) * 100) / 100, 35.49);
+  assert.equal(promo.ok, false);
+  assert.equal(shippingQuote(34, "priority").price, 9.99);
 });
 
 test("arrival dates use business days", () => {

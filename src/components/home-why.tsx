@@ -16,7 +16,7 @@ const cards = [
     panel: "shipping" as const,
   },
   {
-    title: "8x Tested in Accredited U.S. Laboratories",
+    title: "Independently tested by a third-party laboratory",
     body: "Every product is independently screened across eight critical quality checks, so purity and potency are never left to chance.",
     href: "#home-testing",
     label: "See the eight tests",

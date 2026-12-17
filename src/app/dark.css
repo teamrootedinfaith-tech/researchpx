@@ -6,19 +6,19 @@
   --card-foreground: #0d0d0d;
   --popover: #fafaf8;
   --popover-foreground: #0d0d0d;
-  --primary: #2bf28a;
-  --primary-foreground: #031a0e;
+  --primary: #087a43;
+  --primary-foreground: #fff;
   --secondary: #fafaf8;
   --secondary-foreground: #0d0d0d;
   --muted: #e8e7e2;
   --muted-foreground: #55585a;
-  --accent: #2bf28a;
-  --accent-foreground: #031a0e;
+  --accent: #087a43;
+  --accent-foreground: #fff;
   --border: #dcdcd8;
   --input: #c9c9c3;
   --ring: #087a43;
-  background: #efeee9;
-  color: #0d0d0d;
+  background: #fff;
+  color: #0e1712;
 }
 
 .store h1,
@@ -69,7 +69,17 @@
   color: #1f1f1f !important;
 }
 .store .text-white { color: #fff; }
-.store :is(a, button).bg-\[\#2bf28a\] { color: #031a0e !important; }
+.store :is(a, button).bg-\[\#2bf28a\],
+.store .bg-\[\#2bf28a\] {
+  background-color: #087a43 !important;
+  color: #fff !important;
+}
+.store .bg-\[\#2bf28a\]\/15,
+.store .bg-\[\#2bf28a\]\/16,
+.store .bg-\[\#2bf28a\]\/12 {
+  background-color: #e9f4ee !important;
+}
+.store .text-\[\#2bf28a\] { color: #087a43 !important; }
 .store .border-\[\#e3ebe6\],
 .store .border-\[\#d5e0da\],
 .store .border-\[\#d8ded5\],

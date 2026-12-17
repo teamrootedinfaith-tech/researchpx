@@ -34,10 +34,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="border-b border-[#dcdcd8] bg-[#efeee9] text-[#0d0d0d]">
+    <header className="border-b border-[#e6e1d8] bg-white text-[#0e1712]">
       <div className="mx-auto grid h-[76px] w-full max-w-[1320px] grid-cols-[auto_1fr_auto] items-center gap-2 px-4 md:px-10">
-        <Link href="/" className="text-[27px] leading-none font-black tracking-[-0.03em]">
-          Research<span className="text-[#087a43]">PX</span>
+        <Link href="/" className="flex items-center gap-2.5 text-[21px] leading-none font-extrabold tracking-[-0.03em]">
+          <img src="/brand/px-mark.png" alt="" width={34} height={34} className="size-[34px] rounded-lg" />
+          <span>Research<span className="text-[#087a43]">PX</span></span>
         </Link>
         <nav aria-label="Primary" className="hidden items-center justify-center gap-6 md:flex">
           {links.map((link) => (
@@ -63,7 +64,7 @@ export function SiteHeader() {
             <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
               <path d="M6 7h15l-1.6 8.2a2 2 0 0 1-2 1.6H9.2a2 2 0 0 1-2-1.6L5.2 4.8H3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="absolute top-1 right-1 grid min-h-[22px] min-w-[22px] place-items-center rounded-full bg-[#2bf28a] px-1 text-[12px] leading-4 font-extrabold text-[#031a0e]">
+            <span className="absolute top-1 right-1 grid min-h-[22px] min-w-[22px] place-items-center rounded-full bg-[#087a43] px-1 text-[12px] leading-4 font-extrabold text-white">
               {count}
             </span>
           </IconButton>

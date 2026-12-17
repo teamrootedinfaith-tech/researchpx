@@ -430,7 +430,7 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                         <div className="text-right">
                           {compare != null ? <s className="block text-sm text-[#55585a]">{moneyExact(compare * line.quantity)}</s> : null}
                           <b className="tabular-nums">{moneyExact(line.unitPrice * line.quantity)}</b>
-                          {compare != null ? <span className="mt-0.5 block rounded-full bg-[#2bf28a] px-2 text-[11px] font-extrabold text-[#031a0e]">Save {moneyExact((compare - line.unitPrice) * line.quantity)}</span> : null}
+                          <span className="mt-0.5 block rounded-full bg-[#e9f4ee] px-2 text-[11px] font-extrabold text-[#065c33]">Save 50%</span>
                         </div>
                       </li>
                     );

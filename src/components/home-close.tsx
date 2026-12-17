@@ -15,7 +15,7 @@ export function HomeClose() {
           <h2 id="home-close-title" className="mx-auto max-w-[18rem] text-[1.7rem] leading-[1.15] font-bold tracking-tight text-balance text-[#14342f] md:max-w-[24rem] md:text-[1.65rem] lg:max-w-[40rem] lg:text-4xl lg:leading-[1.12]">
             <span className="home-highlight">Every research compound you need,</span>
             <span className="mt-2 block">backed by a Certificate of Analysis</span>
-            <span className="block">and 8x third-party testing.</span>
+            <span className="block">and independent 3rd-party testing.</span>
           </h2>
           <Link href="/catalog/" className="mx-auto mt-6 inline-flex h-[52px] items-center justify-center rounded-full bg-[#14342f] px-8 text-base font-bold text-white">
             Shop all products
