@@ -48,7 +48,7 @@ export function ProductCard({
   return (
     <Link
       href={`/products/${product.slug}/`}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)] outline-none transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgb(20_52_47/0.12)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
+      className="group flex min-w-0 flex-col bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)] outline-none transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgb(20_52_47/0.12)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
     >
       <span className="relative block aspect-square bg-[#e2f0e8]">
         {isStocked(product.slug) ? (

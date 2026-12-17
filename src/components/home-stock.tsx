@@ -39,7 +39,7 @@ export function HomeStock({ cards }: { cards: HomeCard[] }) {
           : null;
         const purity = card.purity ? (card.purity.endsWith("%") ? card.purity : `${card.purity}%`) : null;
         return (
-          <article key={card.slug} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#e6e1d8] bg-white">
+          <article key={card.slug} className="flex h-full min-w-0 flex-col border border-[#e6e1d8] bg-white">
             <Link href={`/products/${card.slug}/`} className="relative block aspect-square bg-[#e2f0e8]">
               <VialArt slug={card.slug} src={vialPhoto(card.slug, card.image)} alt={card.alt} purity={card.slug === "px-h20" ? null : purity} percent={salePercentFor(lowest, compareCents)} />
             </Link>

@@ -115,7 +115,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
         </nav>
 
         <div className="order-2 max-lg:-mx-4 lg:order-none lg:col-start-1 lg:row-span-3 lg:row-start-1">
-          <div className="relative overflow-hidden border-y border-[#e6e1d8] bg-[#e2f0e8] lg:rounded-[26px] lg:border">
+          <div className="relative border-y border-[#e6e1d8] bg-[#e2f0e8] lg:border">
             <div
               ref={galleryRef}
               className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -160,11 +160,11 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                 </div>
               ))}
             </div>
-            <div className="absolute top-3 left-0 flex w-full justify-center gap-1.5" aria-hidden="true">
-              {["art", ...slides.map((item) => item.src)].map((key, index) => (
-                <i key={key} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
-              ))}
-            </div>
+          </div>
+          <div className="mt-2.5 flex justify-center gap-1.5" aria-hidden="true">
+            {["art", ...slides.map((item) => item.src)].map((key, index) => (
+              <i key={key} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
+            ))}
           </div>
         </div>
 
