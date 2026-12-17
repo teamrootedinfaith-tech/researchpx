@@ -12,6 +12,7 @@ import { PromoBanner } from "@/components/promo-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/config";
+import { loadCompareAt, loadPriceOverrides } from "@/lib/stock-db";
 import "./globals.css";
 import "./dark.css";
 
@@ -70,14 +71,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [initialPrices, initialCompare] = await Promise.all([
+    loadPriceOverrides().catch(() => ({})),
+    loadCompareAt().catch(() => ({})),
+  ]);
   return (
     <html lang="en" className={`${archivo.variable} ${inter.variable} ${jetbrains.variable} h-full font-sans antialiased`}>
       <body className="store flex min-h-full flex-col bg-white font-sans text-[#0e1712]">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <StockProvider>
+        <StockProvider initialPrices={initialPrices} initialCompare={initialCompare}>
         <CartProvider>
           <div className="sticky top-0 z-40 bg-[#efeee9]">
             <PromoBanner />

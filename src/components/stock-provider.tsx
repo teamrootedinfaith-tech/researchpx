@@ -21,10 +21,18 @@ type StockValue = {
 
 const StockContext = createContext<StockValue | null>(null);
 
-export function StockProvider({ children }: { children: React.ReactNode }) {
+export function StockProvider({
+  children,
+  initialPrices = {},
+  initialCompare = {},
+}: {
+  children: React.ReactNode;
+  initialPrices?: Record<string, number>;
+  initialCompare?: Record<string, number>;
+}) {
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
-  const [compare, setCompare] = useState<Record<string, number>>({});
-  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [compare, setCompare] = useState<Record<string, number>>(initialCompare);
+  const [prices, setPrices] = useState<Record<string, number>>(initialPrices);
 
   useEffect(() => {
     let cancelled = false;
