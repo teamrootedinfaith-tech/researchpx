@@ -164,6 +164,7 @@ test("a partner code matches after trim and any letter case", () => {
   assert.equal(attributePartner("2027", "other1", ["OTHER1"]), "OTHER1");
   assert.equal(codeProblem("2027"), "That code is already in use.");
   assert.equal(codeProblem("lab10"), "That code is already in use.");
+  assert.equal(codeProblem("newyou"), "That code is already in use.");
 });
 
 test("the public estimate uses 20 percent then 25 percent and omits the first three", () => {

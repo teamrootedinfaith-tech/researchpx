@@ -8,7 +8,7 @@ export const approvalDays = 14;
 export const cookieDays = 60;
 export const rewardsTeaser = "15+? Our rewards are dropping soon";
 
-const reserved = new Set(["LAB10", "2027"]);
+const reserved = new Set(["LAB10", "2027", "NEWYOU"]);
 
 function roundMoney(amount: number) {
   return Math.round(amount * 100) / 100;

@@ -45,6 +45,7 @@ export const researchPurposes = [
 /** Rates are fractions of the cart subtotal. Codes are matched after trim and uppercase. */
 export const promoCodes: Record<string, number> = {
   LAB10: 0.1,
+  NEWYOU: 0.25,
 };
 
 const retiredPromoCodes = new Set(["2027"]);

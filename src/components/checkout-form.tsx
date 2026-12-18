@@ -484,7 +484,7 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                 </form>
                 {promoCode && quote.promo > 0 ? (
                   <p className="mt-2 text-sm font-semibold text-[#087a43]">
-                    Code {promoCode} applied{promoCode === "2027" ? ": 25% off your entire order." : "."}{" "}
+                    Code {promoCode} applied{promoCode === "NEWYOU" ? ": 25% off your entire order." : "."}{" "}
                     <button type="button" className="font-medium text-[#55585a] underline" onClick={() => { setStoredPromo(""); setPromoInput(""); setPromoNote(""); }}>Remove</button>
                   </p>
                 ) : promoNote ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{promoNote}</p> : null}
