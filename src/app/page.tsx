@@ -57,8 +57,8 @@ export default function HomePage() {
       <section className="bg-gradient-to-b from-[#f4f9f6] to-white">
         <div className="mx-auto grid w-full max-w-[1240px] items-center gap-8 px-5 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-16">
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-[#087a43] uppercase"><i className="size-1.5 rounded-full bg-[#087a43]" />Purity verified · Accumark Labs</p>
-            <h1 className="mt-4 text-[40px] leading-[1.02] font-extrabold tracking-[-0.025em] lg:text-[64px]">Research peptides,<br /><span className="text-[#087a43]">purity verified.</span></h1>
+            <p className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-[#087a43] uppercase"><i className="size-1.5 shrink-0 rounded-full bg-[#087a43]" />Purity verified · 3rd Party Independently Tested</p>
+            <h1 className="mt-4 text-[32px] leading-[1.05] font-extrabold tracking-[-0.025em] lg:text-[52px] lg:leading-[1.02]">Research Compounds,<br /><span className="text-[#087a43]">Independently<br />Tested &amp; Verified</span></h1>
             <p className="mt-4 max-w-[520px] text-base text-[#56655c] lg:text-lg">Every peptide is independently 3rd-party tested, with COAs available.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/catalog/" className="inline-flex h-[52px] items-center justify-center rounded-[10px] bg-[#087a43] px-6 font-bold text-white">Shop compounds →</Link>
@@ -70,7 +70,7 @@ export default function HomePage() {
             <Image src="/images/studio-vials/hero-home.webp" alt="GLOW, PX 3-RT, and PX 2-TZ research vials" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 520px" />
             <div className="absolute bottom-4 left-4 flex max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_8px_28px_rgba(7,61,36,0.14)] sm:bottom-5 sm:left-5">
               <img src="/brand/px-mark.png" alt="" width={34} height={34} className="size-[34px] rounded-lg" />
-              <p className="text-[13px]"><strong className="block text-lg leading-none font-extrabold text-[#087a43]">99.879%</strong>PX 3-RT purity · Accumark Labs</p>
+              <p className="text-[13px] leading-snug"><strong className="block text-lg leading-none font-extrabold text-[#087a43]">99.879%</strong>PX 3-RT purity · 3rd Party Independently Tested</p>
             </div>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function HomePage() {
           </div>
           <div className="grid gap-3 lg:grid-cols-3">
             {[
-              ["01", "Independent lab", "Tested by Accumark Labs, a 3rd-party lab."],
+              ["01", "Independent lab", "3rd Party Independently Tested for verified purity."],
               ["02", "Real purity, listed", "Shown on every product, like 99.879% for PX 3-RT."],
               ["03", "COA on every peptide", "Open it with View COA on the product page."],
             ].map(([n, title, body]) => (
