@@ -1,6 +1,7 @@
 "use client";
 
 import { moneyExact } from "@/lib/catalog";
+import { vialPhoto } from "@/components/vial-art";
 import { h20CartUpsell } from "@/lib/offers";
 import { useStock } from "@/components/stock-provider";
 import { useState } from "react";
@@ -19,12 +20,12 @@ export function CartH20Upsell({
   const [sku, setSku] = useState("");
   if (!offer) return null;
   const chosen = offer.options.find((option) => option.sku === sku) ?? offer.options[0];
-  const image = chosen.image.includes("/images/w720/") ? chosen.image : chosen.image.replace("/images/", "/images/w720/");
+  const image = vialPhoto("px-h20", chosen.image);
 
   return (
     <section data-testid="cart-h20-upsell" className={`min-w-0 rounded-2xl border border-[#d8ded5] bg-white p-4 ${className}`}>
       <div className="flex min-w-0 items-start gap-3">
-        <img src={image} alt="" width={1080} height={1080} className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center" />
+        <img src={image} alt="" width={1024} height={1024} className="aspect-square size-16 shrink-0 bg-[#e2f0e8] object-cover object-center" />
         <div className="min-w-0">
           <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Required for proper research</p>
           <h2 className="mt-1 text-xl font-semibold">{offer.name}</h2>

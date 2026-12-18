@@ -77,10 +77,12 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
     "PX-3-RT_30mg": "/images/w1080/PX-3-RT_30mg.webp",
     "PX-3-RT_10mg__x2": "/images/w1080/PX-3-RT_10mg_x2.webp",
   };
-  const slides = [sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
-    src: hiRes[item.sku] ?? item.image,
-    alt: `${product.name}, ${item.size}, ${item.pack}`,
-  }));
+  const slides = isStocked(product.slug)
+    ? []
+    : [sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
+        src: hiRes[item.sku] ?? item.image,
+        alt: `${product.name}, ${item.size}, ${item.pack}`,
+      }));
   const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
   function shownCompare(sku: string, price: number | null) {
     const saved = stock.compareAt(sku);
@@ -161,11 +163,13 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
               ))}
             </div>
           </div>
-          <div className="mt-2.5 flex justify-center gap-1.5" aria-hidden="true">
-            {["art", ...slides.map((item) => item.src)].map((key, index) => (
-              <i key={key} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
-            ))}
-          </div>
+          {slides.length > 0 ? (
+            <div className="mt-2.5 flex justify-center gap-1.5" aria-hidden="true">
+              {["art", ...slides.map((item) => item.src)].map((key, index) => (
+                <i key={key} className={`size-2 rounded-full ${index === slide ? "bg-[#087a43]" : "bg-[#b9b9b3]"}`} />
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="order-3 text-left lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-2">
@@ -353,11 +357,11 @@ function DiluentCard({ productName, diluent }: { productName: string; diluent: P
     <aside className="mt-8 min-w-0 rounded-2xl border border-[#d8ded5] bg-white p-4">
       <div className="flex min-w-0 items-start gap-3">
         <img
-          src={chosen.image.includes("/images/w720/") ? chosen.image : chosen.image.replace("/images/", "/images/w720/")}
+          src={vialPhoto(diluent.slug, chosen.image)}
           alt=""
           width={1080}
           height={1080}
-          className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center"
+          className="aspect-square size-16 shrink-0 bg-[#e2f0e8] object-cover object-center"
           decoding="async"
           loading="lazy"
         />

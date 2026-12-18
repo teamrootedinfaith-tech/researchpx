@@ -4,6 +4,7 @@ import { accountLabel, useAccount, welcomeTitle } from "@/app/account/_component
 import { EmptyOrders, ProductRail, StatusPill, VerifyBanner, buyAgain, cardClass, orderStatus, paymentLabel, placedStamp, pointsHint } from "@/app/account/_components/account-bits";
 import { useCart } from "@/components/cart-provider";
 import { getOption, moneyExact } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { membershipPerks, membershipPrices, type MembershipTier } from "@/lib/membership";
 import { cadenceLabel, isCadence, subscribeUnitPrice } from "@/lib/subscribe";
 import { Check, RefreshCw, ShoppingBag, Star } from "lucide-react";
@@ -51,7 +52,7 @@ export function Overview() {
   const bagLines = Object.entries(bag).flatMap(([sku, quantity]) => {
     const match = getOption(sku);
     if (!match) return [];
-    return [{ sku, quantity, name: match.product.name, size: match.option.size, pack: match.option.pack, price: match.option.price, image: match.option.image }];
+    return [{ sku, quantity, name: match.product.name, size: match.option.size, pack: match.option.pack, price: match.option.price, image: listedImage(sku, match.option.image) }];
   });
   return (
     <section className="grid min-w-0 gap-4">
@@ -159,7 +160,7 @@ export function Overview() {
                 const price = match?.option.price == null ? null : subscribeUnitPrice(match.option.price) * line.quantity;
                 return (
                   <li key={`${line.sku}-${line.cadence}`} className="flex items-center gap-3 text-sm">
-                    {match?.option.image ? <img src={match.option.image} alt="" className="size-10 object-contain" /> : null}
+                    {match?.option.image ? <img src={listedImage(match.option.sku, match.option.image)} alt="" className="size-10 bg-[#e2f0e8] object-cover" /> : null}
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{match?.product.name ?? line.sku}</span>
                       <span className="text-[#4d6558]">

@@ -1,20 +1,27 @@
 import { compareSavings } from "@/lib/compare-at";
+import { getOption } from "@/lib/catalog";
 
-const vialCutout: Record<string, string> = {
-  "px-3-rt": "/images/vials/px-3-rt.webp",
-  "px-2-tz": "/images/vials/px-2-tz.webp",
-  klow: "/images/vials/klow.webp",
-  glow: "/images/vials/glow.webp",
-  wolverine: "/images/vials/wolverine.webp",
-  "nad-plus": "/images/vials/nad-plus.webp",
-  "ghk-cu": "/images/vials/ghk-cu.webp",
-  "px-h20": "/images/vials/px-h20.webp",
+const studioPhoto: Record<string, string> = {
+  "px-3-rt": "/images/studio-vials/px-3-rt.webp",
+  "px-2-tz": "/images/studio-vials/px-2-tz.webp",
+  klow: "/images/studio-vials/klow.webp",
+  glow: "/images/studio-vials/glow.webp",
+  wolverine: "/images/studio-vials/wolverine.webp",
+  "nad-plus": "/images/studio-vials/nad-plus.webp",
+  "ghk-cu": "/images/studio-vials/ghk-cu.webp",
+  "px-h20": "/images/studio-vials/px-h20.webp",
 };
 
 const face = "var(--font-archivo), Archivo, sans-serif";
 
 export function vialPhoto(slug: string, fallback: string) {
-  return vialCutout[slug] ?? fallback;
+  return studioPhoto[slug] ?? fallback;
+}
+
+export function listedImage(sku: string, fallback: string) {
+  const match = getOption(sku);
+  if (!match) return fallback;
+  return vialPhoto(match.product.slug, fallback);
 }
 
 type TileIcon = "flask" | "doc" | "pin" | "drop" | "clock";
@@ -153,34 +160,12 @@ export function VialArt({
       className="@container"
       style={{ position: "relative", width: "100%", height: "100%", background: "#e2f0e8", containerType: "inline-size", overflow: "hidden" }}
     >
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          top: "79.17cqw",
-          left: "35cqw",
-          transform: "translateX(-50%)",
-          width: "28.33cqw",
-          height: "3cqw",
-          borderRadius: "50%",
-          background: "rgba(20,50,32,.22)",
-          filter: "blur(1.17cqw)",
-        }}
-      />
       <img
         src={src}
         alt={alt}
         decoding="async"
         fetchPriority={priority ? "high" : "auto"}
-        style={{
-          position: "absolute",
-          height: "63.33cqw",
-          width: "auto",
-          maxWidth: "none",
-          top: "5.83cqw",
-          left: "35cqw",
-          transform: "translateX(-50%)",
-        }}
+        className="absolute inset-0 h-full w-full object-cover"
       />
       <div style={{ position: "absolute", right: "3.67cqw", top: "11.67cqw", width: "26.5cqw", display: "flex", flexDirection: "column", gap: "2.17cqw" }}>
         {tiles.map((tile) => (

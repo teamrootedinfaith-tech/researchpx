@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { checkoutPaymentMethodTypes } from "@/lib/checkout-payments";
 import { arrivalFor, freeShippingThreshold, researchPurposes, roundMoney, shippingMethods, shippingProtectionHook, shippingQuote } from "@/lib/commerce";
@@ -242,7 +243,7 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
     const compareCents = stock.compareAt(sku);
     const compare = compareCents != null && compareCents / 100 > price + 0.009 ? compareCents / 100 : null;
     const meta = match.product.slug === "px-h20" ? `${match.product.kind} · ${match.option.size}` : `${match.option.size} · ${match.option.pack}`;
-    return [{ sku, name: match.product.name, meta, price, compare, image: match.option.image }];
+    return [{ sku, name: match.product.name, meta, price, compare, image: listedImage(sku, match.option.image) }];
   });
   const merchandise = quote.ok ? quote.amountTowardFreeShipping : 0;
   const gap = quote.ok ? roundMoney(Math.max(0, freeShippingThreshold - quote.amountTowardFreeShipping)) : 0;
@@ -425,7 +426,7 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                     return (
                       <li key={`${line.sku}-${line.cadence ?? "once"}`} className="flex items-center gap-3">
                         <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-[#dcdcd8] bg-white">
-                          {match ? <img src={match.option.image} alt="" className="size-full object-contain" /> : null}
+                          {match ? <img src={listedImage(line.sku, match.option.image)} alt="" className="size-full bg-[#e2f0e8] object-cover" /> : null}
                           <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#0d0d0d] px-1 text-[11px] font-bold text-white">{line.quantity}</span>
                         </div>
                         <div className="min-w-0 flex-1">

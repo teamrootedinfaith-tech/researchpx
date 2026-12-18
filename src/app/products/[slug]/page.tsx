@@ -54,7 +54,9 @@ export default async function ProductPage({ params }: Props) {
     "@type": "Product",
     name: product.name,
     description: `${product.overview} For laboratory research only. Not for human or veterinary use.`,
-    image: product.options.map((option) => `${site.url}${option.image.split("?")[0]}`),
+    image: isStocked(product.slug)
+      ? [`${site.url}/images/studio-vials/${product.slug}.webp`]
+      : product.options.map((option) => `${site.url}${option.image.split("?")[0]}`),
     sku: product.options[0].sku,
     brand: { "@type": "Brand", name: "ResearchPX" },
     category: product.group,

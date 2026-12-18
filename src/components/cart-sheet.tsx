@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ComparePrice } from "@/components/compare-price";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
@@ -82,11 +83,11 @@ export function CartSheet() {
                 return (
                   <li key={sku} className="flex gap-3 py-4">
                     <img
-                      src={option.image}
+                      src={listedImage(sku, option.image)}
                       alt=""
                       width={1080}
                       height={1080}
-                      className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center"
+                      className="aspect-square size-16 shrink-0 bg-[#e2f0e8] object-cover object-center"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-tight">
@@ -135,7 +136,7 @@ export function CartSheet() {
                 const price = subscribeUnitPrice(stock.priceOf(line.sku, match.option.price) ?? 0);
                 return (
                   <li key={`${line.sku}-${line.cadence}`} className="flex gap-3 py-4">
-                    <img src={match.option.image} alt="" width={1080} height={1080} className="aspect-square size-16 shrink-0 bg-[#f6f7f5] object-contain object-center" />
+                    <img src={listedImage(line.sku, match.option.image)} alt="" width={1024} height={1024} className="aspect-square size-16 shrink-0 bg-[#e2f0e8] object-cover object-center" />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-tight">{match.product.name}</p>
                       <p className="mt-1 text-sm text-muted-foreground">

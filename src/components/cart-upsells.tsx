@@ -1,6 +1,7 @@
 "use client";
 
 import { moneyExact } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { drawerUpsells, type DrawerUpsell } from "@/lib/offers";
 import { useStock } from "@/components/stock-provider";
 
@@ -32,7 +33,7 @@ function UpsellCard({ item, onAdd }: { item: DrawerUpsell; onAdd: (sku: string) 
     <li className="w-[8.25rem] shrink-0 snap-start">
       <article className="flex h-full flex-col rounded-xl border border-[#e4ece7] bg-white p-1.5">
         <div className="overflow-hidden rounded-lg bg-[#f6f7f5]">
-          <img src={item.image} alt="" width={1080} height={1080} className="h-24 w-full object-contain object-center" />
+          <img src={listedImage(item.sku, item.image)} alt="" width={1024} height={1024} className="h-24 w-full bg-[#e2f0e8] object-cover object-center" />
         </div>
         <p className="mt-1.5 line-clamp-2 min-h-[28px] text-[12px] leading-4 font-medium text-[#14342f]">
           {item.name}

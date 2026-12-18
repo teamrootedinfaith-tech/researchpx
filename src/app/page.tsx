@@ -66,9 +66,9 @@ export default function HomePage() {
             </div>
             <p className="mt-5 flex items-center gap-2 text-sm font-semibold"><i className="grid size-[18px] place-items-center rounded-full bg-[#087a43] text-[10px] text-white">✓</i>Ships within 24 hours, or your order&apos;s free</p>
           </div>
-          <div className="relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-[20px] bg-[#e2f0e8]">
-            <Image src="/images/PX-3-RT_10mg_x2.webp" alt="Two PX 3-RT research vials" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 520px" />
-            <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_8px_28px_rgba(7,61,36,0.14)]">
+          <div className="relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-[24px] bg-[#e2f0e8]">
+            <Image src="/images/studio-vials/hero-home.webp" alt="GLOW, PX 3-RT, and PX 2-TZ research vials" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 520px" />
+            <div className="absolute bottom-4 left-4 flex max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_8px_28px_rgba(7,61,36,0.14)] sm:bottom-5 sm:left-5">
               <img src="/brand/px-mark.png" alt="" width={34} height={34} className="size-[34px] rounded-lg" />
               <p className="text-[13px]"><strong className="block text-lg leading-none font-extrabold text-[#087a43]">99.879%</strong>PX 3-RT purity · Accumark Labs</p>
             </div>

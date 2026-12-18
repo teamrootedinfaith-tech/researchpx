@@ -11,6 +11,7 @@ import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
 import { ComparePrice } from "@/components/compare-price";
 import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { shippingHint } from "@/lib/offers";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
@@ -40,7 +41,7 @@ export function CartPage() {
               if (!match) return null;
               return (
                 <li key={sku} className="flex gap-4 py-4">
-                  <img src={match.option.image} alt="" width={1080} height={1080} className="aspect-square size-20 shrink-0 bg-[#f6f7f5] object-contain object-center" />
+                  <img src={listedImage(sku, match.option.image)} alt="" width={1024} height={1024} className="aspect-square size-20 shrink-0 bg-[#e2f0e8] object-cover object-center" />
                   <div className="min-w-0 flex-1">
                     <Link href={`/products/${match.product.slug}/?sku=${encodeURIComponent(sku)}`} className="font-medium hover:underline">
                       {match.product.name}
@@ -75,7 +76,7 @@ export function CartPage() {
               const price = subscribeUnitPrice(stock.priceOf(line.sku, match.option.price) ?? 0);
               return (
                 <li key={`${line.sku}-${line.cadence}`} className="flex gap-4 py-4">
-                  <img src={match.option.image} alt="" width={1080} height={1080} className="aspect-square size-20 shrink-0 bg-[#f6f7f5] object-contain object-center" />
+                  <img src={listedImage(line.sku, match.option.image)} alt="" width={1024} height={1024} className="aspect-square size-20 shrink-0 bg-[#e2f0e8] object-cover object-center" />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{match.product.name}</p>
                     <p className="text-sm text-muted-foreground">{match.option.size} · {match.option.pack}</p>

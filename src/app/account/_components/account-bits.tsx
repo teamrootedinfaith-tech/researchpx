@@ -3,6 +3,7 @@
 import { type AccountUser } from "@/app/account/_components/account-data";
 import { useCart } from "@/components/cart-provider";
 import { getOption, moneyExact } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { pointsMultiplier } from "@/lib/membership";
 import { Check, Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
@@ -69,7 +70,7 @@ export function ProductRail() {
   const cards = railSkus.flatMap((sku) => {
     const match = getOption(sku);
     if (!match || match.option.price == null) return [];
-    return [{ sku, name: match.product.name, size: match.option.size, pack: match.option.pack, price: match.option.price, image: match.option.image }];
+    return [{ sku, name: match.product.name, size: match.option.size, pack: match.option.pack, price: match.option.price, image: listedImage(sku, match.option.image) }];
   });
   return (
     <section className={`${cardClass} p-4`}>

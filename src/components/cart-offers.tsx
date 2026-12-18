@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { moneyExact, packSavings, vialCount } from "@/lib/catalog";
+import { listedImage } from "@/components/vial-art";
 import { cartOffers, shippingHint, type CartOffer } from "@/lib/offers";
 import { useStock } from "@/components/stock-provider";
 import { useEffect, useRef, useState } from "react";
@@ -120,7 +121,7 @@ function OfferCard({
 
   return (
     <li className="w-full min-w-0 max-w-full shrink-0 snap-start rounded-2xl border border-[#c5dccb] bg-[#e5f2e8] p-3 md:w-[17.5rem] md:max-w-[calc(100%-1.5rem)]">
-      <img src={option.image} alt="" width={1080} height={1080} className="mx-auto aspect-square w-full object-contain object-center" />
+      <img src={listedImage(option.sku, option.image)} alt="" width={1024} height={1024} className="mx-auto aspect-square w-full bg-[#e2f0e8] object-cover object-center" />
       <p className="mt-2 text-[0.68rem] font-medium tracking-[0.14em] text-[#1a5c3a] uppercase">{offer.reason}</p>
       <p className="font-medium leading-tight">{offer.product.name}</p>
       <p className="mt-1 text-sm tabular-nums">
