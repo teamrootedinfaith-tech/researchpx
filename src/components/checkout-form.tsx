@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getOption, moneyExact } from "@/lib/catalog";
+import { resolveCompareCents } from "@/lib/compare-at";
 import { checkoutPaymentMethodTypes } from "@/lib/checkout-payments";
 import { arrivalFor, freeShippingThreshold, researchPurposes, roundMoney, shippingMethods, shippingProtectionHook, shippingQuote } from "@/lib/commerce";
 import { acceptPromo, setStoredPromo, usePromoCode } from "@/components/promo-code";
@@ -22,6 +23,7 @@ import { StreetAddressInput } from "@/components/street-address-input";
 import { phoneError } from "@/lib/phone";
 import { useTikTokCheckout } from "@/components/tiktok-pixel";
 import { useStock } from "@/components/stock-provider";
+import { unitsFor } from "@/lib/stock";
 import { stockLabel } from "@/lib/stock-label";
 import { isResearcherType, researcherTypes } from "@/lib/researcher";
 
@@ -409,8 +411,17 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                 <ul className="grid gap-3">
                   {quote.lines.map((line) => {
                     const match = getOption(line.sku);
-                    const compareCents = stock.compareAt(line.sku);
-                    const compare = compareCents != null && compareCents / 100 > line.unitPrice + 0.009 ? compareCents / 100 : null;
+                    const base = unitsFor(line.sku, 1).stockSku;
+                    const baseMatch = getOption(base);
+                    const basePrice = baseMatch ? stock.priceOf(base, baseMatch.option.price) : null;
+                    const resolved = resolveCompareCents({
+                      price: line.listPrice,
+                      compareAtCents: stock.compareAt(line.sku),
+                      basePrice,
+                      baseCompareAtCents: stock.compareAt(base),
+                    });
+                    const percent = resolved == null ? null : Math.round((1 - line.listPrice / (resolved / 100)) * 100);
+                    const compare = percent != null && percent > 0 ? line.unitPrice / (1 - percent / 100) : null;
                     return (
                       <li key={`${line.sku}-${line.cadence ?? "once"}`} className="flex items-center gap-3">
                         <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-[#dcdcd8] bg-white">
@@ -430,7 +441,7 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                         <div className="text-right">
                           {compare != null ? <s className="block text-sm text-[#55585a]">{moneyExact(compare * line.quantity)}</s> : null}
                           <b className="tabular-nums">{moneyExact(line.unitPrice * line.quantity)}</b>
-                          <span className="mt-0.5 block rounded-full bg-[#e9f4ee] px-2 text-[11px] font-extrabold text-[#065c33]">Save 50%</span>
+                          {compare != null ? <span className="mt-0.5 block rounded-full bg-[#e9f4ee] px-2 text-[11px] font-extrabold text-[#065c33]">Save {Math.round((1 - line.unitPrice / compare) * 100)}%</span> : null}
                         </div>
                       </li>
                     );

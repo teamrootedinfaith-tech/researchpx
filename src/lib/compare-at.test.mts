@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareSavings, parseCompareAt } from "./compare-at.ts";
+import { compareSavings, parseCompareAt, resolveCompareCents } from "./compare-at.ts";
 
 test("savings percent comes from the two prices", () => {
   const save = compareSavings(75, 10000);
@@ -10,6 +10,13 @@ test("savings percent comes from the two prices", () => {
   assert.equal(compareSavings(49.99, 7999)?.saved, 30);
   assert.equal(compareSavings(75, 7500), null);
   assert.equal(compareSavings(75, null), null);
+});
+
+test("a pack without its own compare-at uses the vial discount", () => {
+  assert.equal(resolveCompareCents({ price: 40, compareAtCents: 8000 }), 8000);
+  assert.equal(resolveCompareCents({ price: 141, compareAtCents: null, basePrice: 40, baseCompareAtCents: 8000 }), 28200);
+  assert.equal(resolveCompareCents({ price: 40, compareAtCents: null }), null);
+  assert.equal(resolveCompareCents({ price: 40, compareAtCents: 4000 }), null);
 });
 
 test("compare-at must be blank or greater than the price", () => {

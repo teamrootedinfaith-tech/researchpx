@@ -3,7 +3,8 @@
 import { useCart } from "@/components/cart-provider";
 import { ComparePrice } from "@/components/compare-price";
 import { useStock } from "@/components/stock-provider";
-import Image from "next/image";
+import { VialArt, salePercentFor, vialPhoto } from "@/components/vial-art";
+import { resolveCompareCents } from "@/lib/compare-at";
 import Link from "next/link";
 
 export type HomeCard = {
@@ -28,13 +29,19 @@ export function HomeStock({ cards }: { cards: HomeCard[] }) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
       {cards.map((card) => {
-        const amounts = card.quotes.map((quote) => stock.priceOf(quote.sku, quote.price)).filter((price): price is number => price != null);
-        const lowest = amounts.length ? Math.min(...amounts) : null;
+        const priced = card.quotes
+          .map((quote) => ({ ...quote, amount: stock.priceOf(quote.sku, quote.price) }))
+          .filter((quote): quote is typeof quote & { amount: number } => quote.amount != null);
+        const best = priced.reduce<(typeof priced)[number] | undefined>((low, quote) => (!low || quote.amount < low.amount ? quote : low), undefined);
+        const lowest = best?.amount ?? null;
+        const compareCents = best
+          ? resolveCompareCents({ price: best.amount, compareAtCents: stock.compareAt(best.sku) })
+          : null;
         const purity = card.purity ? (card.purity.endsWith("%") ? card.purity : `${card.purity}%`) : null;
         return (
-          <article key={card.slug} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#e6e1d8] bg-white">
-            <Link href={`/products/${card.slug}/`} className="relative block aspect-square bg-[#f4f9f6]">
-              <Image src={card.image} alt={card.alt} fill sizes="(max-width: 1024px) 46vw, 280px" className="object-cover" />
+          <article key={card.slug} className="flex h-full min-w-0 flex-col border border-[#e6e1d8] bg-white">
+            <Link href={`/products/${card.slug}/`} className="relative block aspect-square bg-[#e2f0e8]">
+              <VialArt slug={card.slug} src={vialPhoto(card.slug, card.image)} alt={card.alt} purity={card.slug === "px-h20" ? null : purity} percent={salePercentFor(lowest, compareCents)} />
             </Link>
             <div className="flex flex-1 flex-col gap-2 p-3 lg:p-3.5">
               <p className="text-[11px] font-bold tracking-[0.1em] text-[#56655c] uppercase">{card.category}</p>
@@ -45,7 +52,7 @@ export function HomeStock({ cards }: { cards: HomeCard[] }) {
                 <span>{card.sizes}</span>
                 {purity ? <span className="inline-flex items-center gap-1 font-semibold text-[#087a43]"><i className="size-1.5 rounded-full bg-[#087a43]" />{purity} purity</span> : <span>Lab supply</span>}
               </p>
-              {lowest != null ? <ComparePrice price={lowest} prefix={card.multi ? "From " : ""} className="text-[17px] lg:text-xl" /> : <p>Price to be confirmed</p>}
+              {lowest != null ? <ComparePrice price={lowest} compareCents={compareCents} prefix={card.multi ? "From " : ""} className="text-[17px] lg:text-xl" /> : <p>Price to be confirmed</p>}
               {card.multi || !card.sku ? (
                 <Link href={`/products/${card.slug}/`} className={actionClass}>Choose size</Link>
               ) : (
