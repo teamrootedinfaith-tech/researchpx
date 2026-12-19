@@ -10,7 +10,7 @@ import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
 import { ComparePrice } from "@/components/compare-price";
-import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { getOption, moneyExact, packSavings, vialCount } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { shippingHint } from "@/lib/offers";
@@ -66,7 +66,7 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, match.option.price) ?? 0) * quantity} compareCents={(() => { const unit = stock.priceOf(sku, match.option.price) ?? 0; const base = unitsFor(sku, 1).stockSku; const baseMatch = getOption(base); const basePrice = baseMatch ? stock.priceOf(base, baseMatch.option.price) : null; const cents = resolveCompareCents({ price: unit, compareAtCents: stock.compareAt(sku), basePrice, baseCompareAtCents: stock.compareAt(base) }); return cents == null ? null : cents * quantity; })()} /></p>
+                  <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, match.option.price) ?? 0) * quantity} compareCents={(() => { const unit = stock.priceOf(sku, match.option.price) ?? 0; const single = match.product.options.find((item) => item.size === match.option.size && vialCount(item.pack) === 1); const base = single?.sku ?? sku; const basePrice = single ? stock.priceOf(single.sku, single.price) : null; const cents = resolveCompareCents({ price: unit, compareAtCents: stock.compareAt(sku), basePrice, baseCompareAtCents: stock.compareAt(base), units: vialCount(match.option.pack) }); return cents == null ? null : cents * quantity; })()} /></p>
                 </li>
               );
             })}

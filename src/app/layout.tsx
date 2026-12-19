@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { TikTokPixel } from "@/components/tiktok-pixel";
+import { XClick, XPixel } from "@/components/x-pixel";
 import localFont from "next/font/local";
 import { CartProvider } from "@/components/cart-provider";
 import { StockProvider } from "@/components/stock-provider";
@@ -98,6 +99,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </CartProvider>
         </StockProvider>
         <PartnerRef />
+        <XClick />
+        <XPixel />
         <Analytics />
         <TikTokPixel />
       </body>

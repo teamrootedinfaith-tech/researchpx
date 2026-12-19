@@ -14,6 +14,7 @@ import { baseSku, sellableOptions } from "@/lib/packs";
 import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { trackViewContent } from "@/lib/tiktok";
+import { trackXContentView } from "@/lib/x-events";
 import { stockLabel } from "@/lib/stock-label";
 import { CoaPreview } from "@/components/coa-preview";
 import { ComparePrice } from "@/components/compare-price";
@@ -67,7 +68,9 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
   }
 
   useEffect(() => {
-    trackViewContent({ slug: product.slug, name: product.name, price: listed(option.sku, option.price) });
+    const viewed = { slug: product.slug, name: product.name, price: listed(option.sku, option.price) };
+    trackViewContent(viewed);
+    trackXContentView(viewed);
   }, [option.price, option.sku, product.name, product.slug]);
 
   const sizeSingle = options.find((item) => item.size === option.size && vialCount(item.pack) === 1) ?? option;
@@ -99,7 +102,8 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
     price: selling,
     compareAtCents: stock.compareAt(option.sku),
     basePrice,
-    baseCompareAtCents: stock.compareAt(base),
+    baseCompareAtCents: stock.compareAt(sizeSingle.sku),
+    units: vialCount(option.pack),
   });
   const subscribed = selling != null && subscribe && canSubscribe(option.sku);
   const displayPrice = selling == null ? null : subscribed ? subscribeUnitPrice(selling) : selling;

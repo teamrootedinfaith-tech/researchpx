@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Product } from "@/data/catalog";
 import { vialCount } from "@/lib/catalog";
-import { effectivePrice, dollarOverrides } from "@/lib/price";
+import { dollarOverrides } from "@/lib/price";
+import { liveListPrice } from "@/lib/live-price";
 import { isOutOfStock, stockIssue, unitsFor, type StockLine } from "@/lib/stock";
 import { isStocked } from "@/lib/stocked";
 
@@ -59,7 +60,7 @@ export function StockProvider({
       compareAt: (sku) => compare[sku] ?? compare[unitsFor(sku, 1).stockSku] ?? null,
       prices,
       compareMap: compare,
-      priceOf: (sku, codePrice) => effectivePrice(codePrice, prices[sku] ?? null),
+      priceOf: (sku, codePrice) => liveListPrice(sku, codePrice, dollarOverrides(prices)),
       dollars: dollarOverrides(prices),
       outOfStock: (sku) => ready && isOutOfStock(known[unitsFor(sku, 1).stockSku]),
       issue: (lines) => (ready ? stockIssue(lines, known) : null),

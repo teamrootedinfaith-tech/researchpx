@@ -10,6 +10,7 @@ export type CardCharge = {
   orderNumber: string;
   amountCents: number;
   email: string;
+  twclid?: string;
 };
 
 export type RecurringItem = {
@@ -49,7 +50,10 @@ export function getCardProcessor(): CardProcessor | null {
         amount: charge.amountCents,
         currency: "usd",
         allowed_payment_method_types: [...checkoutPaymentMethodTypes],
-        metadata: { orderNumber: charge.orderNumber },
+        metadata: {
+          orderNumber: charge.orderNumber,
+          ...(charge.twclid ? { twclid: charge.twclid } : {}),
+        },
       });
       if (!intent.client_secret) throw new Error("Stripe did not return a client secret.");
       return { clientSecret: intent.client_secret, paymentIntentId: intent.id };

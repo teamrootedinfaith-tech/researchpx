@@ -21,15 +21,22 @@ export function scaledCompareCents(price: number, basePrice: number, baseCompare
   return Math.round((price * 100) / (1 - base.percent / 100));
 }
 
-/** Direct compare-at when it is above the selling price, otherwise the base vial's discount percent. */
+/** Direct compare-at when it is above the selling price. A pack uses units times the single-vial compare-at. */
 export function resolveCompareCents(input: {
   price: number;
   compareAtCents?: number | null;
   basePrice?: number | null;
   baseCompareAtCents?: number | null;
+  units?: number;
 }) {
-  const direct = compareSavings(input.price, input.compareAtCents);
+  const units = input.units && input.units > 1 ? input.units : 1;
+  const own = units > 1 && input.compareAtCents === input.baseCompareAtCents ? null : input.compareAtCents;
+  const direct = compareSavings(input.price, own);
   if (direct) return direct.compareCents;
+  if (units > 1 && input.baseCompareAtCents != null) {
+    const multiplied = input.baseCompareAtCents * units;
+    return compareSavings(input.price, multiplied)?.compareCents ?? null;
+  }
   if (input.basePrice == null) return null;
   return scaledCompareCents(input.price, input.basePrice, input.baseCompareAtCents);
 }

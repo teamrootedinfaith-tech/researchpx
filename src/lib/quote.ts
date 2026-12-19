@@ -10,7 +10,7 @@ import {
 } from "@/lib/commerce";
 import { memberDiscountEligible, membershipRate, pointsMultiplier, type MembershipTier } from "@/lib/membership";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
-import { quotedListPrice } from "@/lib/price";
+import { liveListPrice } from "@/lib/live-price";
 
 export type PaymentChoice = "card" | "bank" | "crypto";
 
@@ -40,7 +40,7 @@ export function quoteCart(input: {
     if (cadence && !canSubscribe(line.sku)) {
       return { ok: false as const, error: `${match.product.name} ${match.option.size} is not available on Subscribe & Save.` };
     }
-    const listPrice = quotedListPrice(match.option.price, input.prices?.[line.sku]);
+    const listPrice = liveListPrice(line.sku, match.option.price, input.prices);
     if (listPrice == null) return { ok: false as const, error: `${line.sku} does not have a confirmed price.` };
     priced.push({
       sku: line.sku,

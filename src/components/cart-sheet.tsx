@@ -10,7 +10,7 @@ import { CartUpsells } from "@/components/cart-upsells";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ComparePrice } from "@/components/compare-price";
-import { getOption, moneyExact, packSavings } from "@/lib/catalog";
+import { getOption, moneyExact, packSavings, vialCount } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
@@ -126,7 +126,7 @@ export function CartSheet() {
                         </button>
                       </div>
                     </div>
-                    <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, option.price) ?? 0) * quantity} compareCents={(() => { const unit = stock.priceOf(sku, option.price) ?? 0; const base = unitsFor(sku, 1).stockSku; const baseMatch = getOption(base); const basePrice = baseMatch ? stock.priceOf(base, baseMatch.option.price) : null; const cents = resolveCompareCents({ price: unit, compareAtCents: stock.compareAt(sku), basePrice, baseCompareAtCents: stock.compareAt(base) }); return cents == null ? null : cents * quantity; })()} /></p>
+                    <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, option.price) ?? 0) * quantity} compareCents={(() => { const unit = stock.priceOf(sku, option.price) ?? 0; const single = product.options.find((item) => item.size === option.size && vialCount(item.pack) === 1); const base = single?.sku ?? sku; const basePrice = single ? stock.priceOf(single.sku, single.price) : null; const cents = resolveCompareCents({ price: unit, compareAtCents: stock.compareAt(sku), basePrice, baseCompareAtCents: stock.compareAt(base), units: vialCount(option.pack) }); return cents == null ? null : cents * quantity; })()} /></p>
                   </li>
                 );
               })}

@@ -19,6 +19,8 @@ import { withDb } from "@/lib/db-error";
 import { loadPriceOverrides, stockErrorFor } from "@/lib/stock-db";
 import { dollarOverrides } from "@/lib/price";
 import { stockLabel } from "@/lib/stock-label";
+import { requestClick } from "@/lib/x-click";
+import { reportPurchase } from "@/lib/x-conversions-api";
 
 async function listOrders() {
   const user = await getCurrentUser();
@@ -270,10 +272,12 @@ async function placeOrder(request: Request) {
   if (paymentMethod === "card" && getCardProcessor()) {
     const processor = getCardProcessor();
     if (!processor) return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
+    const click = requestClick(request);
     const payment = await processor.createPayment({
       orderNumber: order.number,
       amountCents: order.totalCents,
       email: order.email,
+      twclid: click.twclid,
     });
     await prisma.order.update({
       where: { id: order.id },
@@ -286,6 +290,20 @@ async function placeOrder(request: Request) {
     });
   }
 
+  if (paymentMethod !== "card") {
+    const click = requestClick(request);
+    await reportPurchase({
+      conversionId: order.number,
+      eventSourceUrl: `${new URL(request.url).origin}/checkout/`,
+      identifiers: {
+        twclid: click.twclid,
+        email: order.email,
+        phone: order.phone,
+        ipAddress: click.ipAddress,
+        userAgent: click.userAgent,
+      },
+    });
+  }
   return NextResponse.json({
     ...confirmation,
     instructions:

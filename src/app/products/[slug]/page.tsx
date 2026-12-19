@@ -5,7 +5,8 @@ import { catalog } from "@/data/catalog";
 import { site } from "@/config";
 import { getProduct, isListed, money } from "@/lib/catalog";
 import { coaBySku } from "@/lib/coa-public";
-import { effectivePrice } from "@/lib/price";
+import { dollarOverrides } from "@/lib/price";
+import { liveListPrice } from "@/lib/live-price";
 import { sellableOptions } from "@/lib/packs";
 import { loadPriceOverrides } from "@/lib/stock-db";
 import { isStocked } from "@/lib/stocked";
@@ -65,7 +66,7 @@ export default async function ProductPage({ params }: Props) {
       .map((option) => ({
         "@type": "Offer",
         sku: option.sku,
-        price: effectivePrice(option.price, overrides[option.sku] ?? null),
+        price: liveListPrice(option.sku, option.price, dollarOverrides(overrides)),
         priceCurrency: "USD",
         availability: isStocked(product.slug) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         url: `${site.url}/products/${product.slug}/`,

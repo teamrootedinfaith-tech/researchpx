@@ -3,6 +3,7 @@
 import { getOption } from "@/lib/catalog";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { trackAddToCart } from "@/lib/tiktok";
+import { trackXAddToCart } from "@/lib/x-events";
 import { useStock } from "@/components/stock-provider";
 import { stockLabel } from "@/lib/stock-label";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -192,7 +193,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setCartOpen(true);
         const match = getOption(sku);
         if (match) {
-          trackAddToCart({ slug: match.product.slug, name: match.product.name, quantity: safeQuantity, price: match.option.price });
+          const line = { slug: match.product.slug, name: match.product.name, quantity: safeQuantity, price: match.option.price };
+          trackAddToCart(line);
+          trackXAddToCart(line);
         }
       });
     },
@@ -212,12 +215,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setCartOpen(true);
       const match = getOption(sku);
       if (match && match.option.price != null) {
-        trackAddToCart({
+        const line = {
           slug: match.product.slug,
           name: match.product.name,
           quantity: 1,
           price: subscribeUnitPrice(match.option.price),
-        });
+        };
+        trackAddToCart(line);
+        trackXAddToCart(line);
       }
     });
   }, [allow]);
@@ -232,7 +237,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setCartOpen(true);
       const match = getOption(queued.sku);
       if (match) {
-        trackAddToCart({ slug: match.product.slug, name: match.product.name, quantity: queued.quantity, price: match.option.price });
+        const line = { slug: match.product.slug, name: match.product.name, quantity: queued.quantity, price: match.option.price };
+        trackAddToCart(line);
+        trackXAddToCart(line);
       }
     }
   }, [add]);

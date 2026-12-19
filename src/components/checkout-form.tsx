@@ -4,7 +4,7 @@ import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getOption, moneyExact } from "@/lib/catalog";
+import { getOption, moneyExact, vialCount } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { checkoutPaymentMethodTypes } from "@/lib/checkout-payments";
@@ -412,14 +412,15 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                 <ul className="grid gap-3">
                   {quote.lines.map((line) => {
                     const match = getOption(line.sku);
-                    const base = unitsFor(line.sku, 1).stockSku;
-                    const baseMatch = getOption(base);
-                    const basePrice = baseMatch ? stock.priceOf(base, baseMatch.option.price) : null;
+                    const single = match?.product.options.find((item) => item.size === match.option.size && vialCount(item.pack) === 1);
+                    const base = single?.sku ?? line.sku;
+                    const basePrice = single ? stock.priceOf(single.sku, single.price) : null;
                     const resolved = resolveCompareCents({
                       price: line.listPrice,
                       compareAtCents: stock.compareAt(line.sku),
                       basePrice,
                       baseCompareAtCents: stock.compareAt(base),
+                      units: match ? vialCount(match.option.pack) : 1,
                     });
                     const percent = resolved == null ? null : Math.round((1 - line.listPrice / (resolved / 100)) * 100);
                     const compare = percent != null && percent > 0 ? line.unitPrice / (1 - percent / 100) : null;

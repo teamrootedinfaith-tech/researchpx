@@ -3,6 +3,8 @@ import type Stripe from "stripe";
 import { prisma } from "@/lib/db";
 import { decrementPaidStock } from "@/lib/stock-db";
 import { prepareOrderConfirmation } from "@/lib/send-order-confirmation";
+import { reportPurchase } from "@/lib/x-conversions-api";
+import { site } from "@/config";
 import {
   membershipEffect,
   planStripeEvent,
@@ -187,10 +189,16 @@ export async function dispatchStripeEventPrisma(event: Stripe.Event) {
     throw error;
   }
   for (const prior of waiting) {
-    if (!shouldEmailPaidOrder(prior.status)) continue;
     const current = await prisma.order.findUnique({ where: { id: prior.id }, include: { lines: true } });
     if (!current || current.status !== "paid") continue;
-    await prepareOrderConfirmation(current, { send: true });
+    if (shouldEmailPaidOrder(prior.status)) await prepareOrderConfirmation(current, { send: true });
+    const intent = event.type === "payment_intent.succeeded" ? event.data.object : null;
+    const twclid = intent && "metadata" in intent ? intent.metadata?.twclid?.trim() || "" : "";
+    await reportPurchase({
+      conversionId: current.number,
+      eventSourceUrl: `${site.url}/checkout/`,
+      identifiers: { twclid, email: current.email, phone: current.phone },
+    });
   }
   return { duplicate: false as const, plan };
 }

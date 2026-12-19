@@ -4,6 +4,7 @@ import { useCart, useCartHydrated } from "@/components/cart-provider";
 import { getOption } from "@/lib/catalog";
 import { subscribeUnitPrice } from "@/lib/subscribe";
 import { flushTikTok, TIKTOK_PIXEL_ID, trackInitiateCheckout, trackTikTokPage } from "@/lib/tiktok";
+import { trackXInitiateCheckout } from "@/lib/x-events";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef } from "react";
@@ -56,5 +57,6 @@ export function useTikTokCheckout() {
       });
     }
     trackInitiateCheckout(lines, subtotal);
+    trackXInitiateCheckout(subtotal);
   }, [hydrated, bag, subscriptions, subtotal]);
 }

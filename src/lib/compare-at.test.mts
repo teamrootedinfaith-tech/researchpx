@@ -15,6 +15,8 @@ test("savings percent comes from the two prices", () => {
 test("a pack without its own compare-at uses the vial discount", () => {
   assert.equal(resolveCompareCents({ price: 40, compareAtCents: 8000 }), 8000);
   assert.equal(resolveCompareCents({ price: 141, compareAtCents: null, basePrice: 40, baseCompareAtCents: 8000 }), 28200);
+  assert.equal(resolveCompareCents({ price: 75, compareAtCents: 8000, basePrice: 40, baseCompareAtCents: 8000, units: 2 }), 16000);
+  assert.equal(resolveCompareCents({ price: 106, compareAtCents: 8000, basePrice: 40, baseCompareAtCents: 8000, units: 3 }), 24000);
   assert.equal(resolveCompareCents({ price: 40, compareAtCents: null }), null);
   assert.equal(resolveCompareCents({ price: 40, compareAtCents: 4000 }), null);
 });
