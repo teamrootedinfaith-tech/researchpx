@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       [`/products/${legacy([103, 108, 112, 49, 45, 115, 109])}`, "/products/px-1-sm/"],
       [`/products/${legacy([103, 108, 112, 49, 115, 109])}`, "/products/px-1-sm/"],
       ["/account/sign-up", "/account/signup/"],
+      ["/documents", "/lab-results/"],
     ];
     const images = [
       [`${legacy([82, 101, 116, 97, 116, 114, 117, 116, 105, 100, 101])}_10mg.webp`, "PX-3-RT_10mg.webp"],

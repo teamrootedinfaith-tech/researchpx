@@ -298,7 +298,17 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
           <button type="button" className="font-semibold text-[#087a43]" onClick={() => setCoaOpen(true)}>View COA →</button>
         </div>
       ) : null}
-      <CoaPreview open={coaOpen} onClose={() => setCoaOpen(false)} productName={product.name} purity={peek?.purity ?? null} lab={peek?.lab ?? null} date={peek?.date ?? null} />
+      <CoaPreview
+        open={coaOpen}
+        onClose={() => setCoaOpen(false)}
+        productName={product.name}
+        purity={peek?.purity ?? null}
+        lab={peek?.lab ?? null}
+        date={peek?.date ?? null}
+        lot={peek?.lot ?? null}
+        file={peek ? `/coas/${product.slug}.pdf` : null}
+        lotNote={product.slug === "px-3-rt" || product.slug === "px-2-tz" ? "30 mg lot" : null}
+      />
 
       <div className="mx-auto w-full max-w-[1100px] px-4 pb-8 md:px-8">
       <ProductDossier product={product} option={option} peek={peek} />
@@ -321,7 +331,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
           {[
             ["Form", materialForm(product)],
             ["Size", option.size],
-            ["COA", peek ? "Available on request" : "Not on file"],
+            ["COA", peek ? "Posted" : "Not on file"],
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="font-mono text-[0.68rem] tracking-[0.14em] text-[#48745e] uppercase">{label}</dt>

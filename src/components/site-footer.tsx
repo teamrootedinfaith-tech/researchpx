@@ -2,7 +2,7 @@ import { EligibilityReset } from "@/components/eligibility-reset";
 import Link from "next/link";
 
 const columns = [
-  { title: "Shop", links: [["/catalog/", "Catalog"], ["/membership/", "Membership"], ["/documents/", "Lab results"], ["/cart/", "Your cart"]] },
+  { title: "Shop", links: [["/catalog/", "Catalog"], ["/membership/", "Membership"], ["/lab-results/", "Lab results"], ["/cart/", "Your cart"]] },
   { title: "Help", links: [["/shipping/", "Shipping"], ["/help/", "Help"], ["/blog/", "Blog"], ["/partners/", "Partners"]] },
   { title: "Legal", links: [["/terms/", "Terms"], ["/privacy/", "Privacy"], ["/research-policy/", "Research use"]] },
 ];

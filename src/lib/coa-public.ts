@@ -3,11 +3,13 @@ import { certificates } from "@/data/certificates";
 import type { Product } from "@/data/catalog";
 import { baseSku } from "@/lib/packs";
 
-/** Public results only. No file path, source URL, or lot number. */
+/** Public results. Source URLs stay off the page. */
 export type CoaPeek = {
   lab: string;
   purity: string | null;
   date: string;
+  lot: string;
+  file: string;
   puritySpec: string;
   conforms: boolean | null;
   tests: string[];
@@ -39,6 +41,8 @@ function toPeek(item: (typeof certificates)[number]): CoaPeek {
     lab: item.lab,
     purity: item.purity,
     date: item.date,
+    lot: item.lot,
+    file: item.file,
     puritySpec: item.puritySpec,
     conforms: item.conforms,
     tests: item.tests,

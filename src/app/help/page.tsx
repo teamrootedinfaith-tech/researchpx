@@ -44,10 +44,10 @@ const faqs = [
           compound name and lot number to the label, then check the issuing laboratory, report date, and tests listed.
         </p>
         <p>
-          Certificates of Analysis are available on request. We share the full certificate directly rather than posting it publicly. Include the product name and, if you have it, the order number.
+          Certificates of Analysis are posted on the lab results page. Open the PDF and match the lot to the vial.
         </p>
-        <Link href="/documents/" className="underline underline-offset-4">
-          Request a COA
+        <Link href="/lab-results/" className="underline underline-offset-4">
+          View lab results
         </Link>
       </>
     ),

@@ -1,7 +1,5 @@
 import type { CoaPeek } from "@/lib/coa-public";
-import Link from "next/link";
-
-export function CertificateCard({ certificate, requestHref }: { certificate: CoaPeek; requestHref: string }) {
+export function CertificateCard({ certificate, fileHref }: { certificate: CoaPeek; fileHref: string }) {
   const purity = certificate.purity ? `${certificate.purity}%` : "Not printed";
   const status =
     certificate.conforms === false
@@ -15,6 +13,10 @@ export function CertificateCard({ certificate, requestHref }: { certificate: Coa
       <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Certificate on file</p>
       <h3 className="mt-2 text-xl">{certificate.productName}</h3>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-[#526559]">Lot / sample code</dt>
+          <dd className="font-medium">{certificate.lot}</dd>
+        </div>
         <div>
           <dt className="text-[#526559]">Report date</dt>
           <dd className="font-medium">{certificate.date}</dd>
@@ -58,9 +60,10 @@ export function CertificateCard({ certificate, requestHref }: { certificate: Coa
           </tbody>
         </table>
       )}
-      <Link className="mt-4 inline-block font-medium underline underline-offset-4" href={requestHref}>
-        View COA
-      </Link>
+      <div className="mt-4 flex flex-wrap gap-4">
+        <a className="font-medium text-[#087a43] underline underline-offset-4" href={fileHref} target="_blank" rel="noreferrer">View COA</a>
+        <a className="font-medium text-[#087a43] underline underline-offset-4" href={fileHref} download>Download PDF</a>
+      </div>
     </article>
   );
 }

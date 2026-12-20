@@ -62,7 +62,7 @@ export default function HomePage() {
             <p className="mt-4 max-w-[520px] text-base text-[#56655c] lg:text-lg">Every peptide is independently 3rd-party tested, with COAs available.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/catalog/" className="inline-flex h-[52px] items-center justify-center rounded-[10px] bg-[#087a43] px-6 font-bold text-white">Shop compounds →</Link>
-              <Link href="/documents/" className="inline-flex h-[52px] items-center justify-center rounded-[10px] border-[1.5px] border-[#087a43] bg-white px-6 font-bold text-[#087a43]">View lab results</Link>
+              <Link href="/lab-results/" className="inline-flex h-[52px] items-center justify-center rounded-[10px] border-[1.5px] border-[#087a43] bg-white px-6 font-bold text-[#087a43]">View lab results</Link>
             </div>
             <p className="mt-5 flex items-center gap-2 text-sm font-semibold"><i className="grid size-[18px] place-items-center rounded-full bg-[#087a43] text-[10px] text-white">✓</i>Ships within 24 hours, or your order&apos;s free</p>
           </div>
@@ -111,7 +111,7 @@ export default function HomePage() {
             <p className="text-xs font-bold tracking-[0.12em] text-[#7fd3a6] uppercase">How we verify</p>
             <h2 className="mt-3 text-[32px] leading-none font-extrabold tracking-tight lg:text-[44px]">See the<br /><span className="text-[#7fd3a6]">lab results.</span></h2>
             <p className="mt-3 max-w-[440px] text-[#bcd6c7]">Every certificate of analysis is available on request, so you can check the purity yourself.</p>
-            <Link href="/documents/" className="mt-6 inline-flex h-[52px] items-center rounded-[10px] bg-white px-6 font-bold text-[#073d24]">View lab results →</Link>
+            <Link href="/lab-results/" className="mt-6 inline-flex h-[52px] items-center rounded-[10px] bg-white px-6 font-bold text-[#073d24]">View lab results →</Link>
           </div>
           <div className="grid gap-3 lg:grid-cols-3">
             {[

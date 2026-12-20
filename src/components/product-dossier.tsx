@@ -77,12 +77,12 @@ export function ProductDossier({ product, option, peek = null }: { product: Prod
             >
               Prepare a document request
             </Link>
-            <p className="mt-4 text-sm text-[#3e574c]">The full certificate is available on request.</p>
+            <p className="mt-4 text-sm text-[#3e574c]">No certificate is posted for this size.</p>
           </section>
         ) : (
           <div className="grid gap-4">
             {lotReports.map((report) => (
-              <CertificateCard key={report.productName} certificate={report} requestHref={`/documents/?product=${encodeURIComponent(product.slug)}#request`} />
+              <CertificateCard key={report.productName} certificate={report} fileHref={`/coas/${product.slug}.pdf`} />
             ))}
           </div>
         )}
@@ -110,7 +110,7 @@ export function ProductDossier({ product, option, peek = null }: { product: Prod
               <dd className="mt-1 font-medium">
                 {option.image.endsWith("/image-coming-soon.webp")
                   ? "No bottle photograph is on file for this size."
-                  : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. The full certificate is available on request."}
+                  : "The vial photo is the ResearchPX bottle photograph for this size. Words such as “COA verified” on the label are not the certificate. Open the posted PDF and match the lot."}
               </dd>
             </div>
           </dl>
@@ -255,7 +255,7 @@ export function ProductDossier({ product, option, peek = null }: { product: Prod
               {
                 q: "Is a certificate of analysis available?",
                 a: lotReports.length
-                  ? "Yes. Certificates of Analysis are available on request. This page shows the laboratory, printed purity, and report date."
+                  ? "Yes. Use View COA to open the posted certificate, including the laboratory, lot, report date, and printed purity."
                   : "Not for this size. A certificate for a different size is not treated as a match.",
               },
               {

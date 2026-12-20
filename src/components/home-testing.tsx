@@ -68,7 +68,7 @@ export function HomeTesting() {
           </h2>
           <p className="mt-3 text-base leading-relaxed text-balance text-[#3e574c] md:text-lg">
             Each product is tested by independent third-party US labs, and the results are on its{" "}
-            <Link href="/documents/" className="font-semibold text-[#14342f] underline underline-offset-4">
+            <Link href="/lab-results/" className="font-semibold text-[#14342f] underline underline-offset-4">
               Certificate of Analysis
             </Link>
             .

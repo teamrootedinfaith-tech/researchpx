@@ -23,7 +23,7 @@ export default function CatalogPage() {
           <CatalogBrowser />
         </div>
       </section>
-      <CtaBand tone="sage" title="Need the certificate too?" sub="Every peptide is independently 3rd-party tested, with COAs available." href="/documents/" label="View lab results" />
+      <CtaBand tone="sage" title="Need the certificate too?" sub="Every peptide is independently 3rd-party tested, with COAs available." href="/lab-results/" label="View lab results" />
     </div>
   );
 }
