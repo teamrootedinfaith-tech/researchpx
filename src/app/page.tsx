@@ -1,9 +1,9 @@
+import { HomeSaleHero } from "@/components/home-sale-hero";
 import { HomeStock, type HomeCard } from "@/components/home-stock";
 import { catalog } from "@/data/catalog";
 import { coaBySku } from "@/lib/coa-public";
 import { vialCount } from "@/lib/catalog";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 const homeOrder = ["px-3-rt", "px-2-tz", "klow", "glow", "wolverine", "nad-plus", "ghk-cu", "px-h20"] as const;
@@ -54,47 +54,9 @@ function homeCards(): HomeCard[] {
 export default function HomePage() {
   return (
     <div className="bg-white text-[#0e1712]">
-      <section className="bg-gradient-to-b from-[#f4f9f6] to-white">
-        <div className="mx-auto grid w-full max-w-[1240px] items-center gap-8 px-5 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-16">
-          <div>
-            <p className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-[#087a43] uppercase"><i className="size-1.5 shrink-0 rounded-full bg-[#087a43]" />Purity verified · 3rd Party Independently Tested</p>
-            <h1 className="mt-4 text-[32px] leading-[1.05] font-extrabold tracking-[-0.025em] lg:text-[52px] lg:leading-[1.02]">Research Compounds,<br /><span className="text-[#087a43]">Independently<br />Tested &amp; Verified</span></h1>
-            <p className="mt-4 max-w-[520px] text-base text-[#56655c] lg:text-lg">Every peptide is independently 3rd-party tested, with COAs available.</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link href="/catalog/" className="inline-flex h-[52px] items-center justify-center rounded-[10px] bg-[#087a43] px-6 font-bold text-white">Shop compounds →</Link>
-              <Link href="/lab-results/" className="inline-flex h-[52px] items-center justify-center rounded-[10px] border-[1.5px] border-[#087a43] bg-white px-6 font-bold text-[#087a43]">View lab results</Link>
-            </div>
-            <p className="mt-5 flex items-center gap-2 text-sm font-semibold"><i className="grid size-[18px] place-items-center rounded-full bg-[#087a43] text-[10px] text-white">✓</i>Ships within 24 hours, or your order&apos;s free</p>
-          </div>
-          <div className="relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-[24px] bg-[#e2f0e8]">
-            <Image src="/images/studio-vials/hero-home.webp" alt="GLOW, PX 3-RT, and PX 2-TZ research vials" fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 520px" />
-            <div className="absolute bottom-4 left-4 flex max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_8px_28px_rgba(7,61,36,0.14)] sm:bottom-5 sm:left-5">
-              <img src="/brand/px-mark.png" alt="" width={34} height={34} className="size-[34px] rounded-lg" />
-              <p className="text-[13px] leading-snug"><strong className="block text-lg leading-none font-extrabold text-[#087a43]">99.879%</strong>PX 3-RT purity · 3rd Party Independently Tested</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HomeSaleHero />
 
-      <section className="border-y border-[#e6e1d8]" aria-label="Why ResearchPX">
-        <div className="mx-auto grid w-full max-w-[1240px] grid-cols-2 lg:grid-cols-4">
-          {[
-            ["COAs available", "View the lab report for each peptide"],
-            ["Ships within 24 hours", "Or your order's free"],
-            ["$9.99 Priority, 2–3 day", "Free on orders $200+"],
-            ["Secure checkout", "Card payments by Stripe"],
-          ].map(([title, detail], index) => (
-            <div key={title} className={`flex gap-3 px-4 py-4 lg:px-5 lg:py-6 ${index % 2 === 1 ? "border-l border-[#e6e1d8]" : ""} ${index > 1 ? "border-t border-[#e6e1d8] lg:border-t-0" : ""} ${index > 0 ? "lg:border-l lg:border-[#e6e1d8]" : ""}`}>
-              <div>
-                <b className="block text-sm">{title}</b>
-                <small className="text-[12.5px] text-[#56655c]">{detail}</small>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="shop" className="mx-auto w-full max-w-[1240px] px-5 py-11 lg:px-8 lg:py-[72px]">
+      <section id="in-stock" className="mx-auto w-full max-w-[1240px] px-5 py-11 lg:px-8 lg:py-[72px]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-[30px] font-extrabold tracking-tight lg:text-[40px]">In stock now</h2>
