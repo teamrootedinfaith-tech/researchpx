@@ -77,7 +77,7 @@ export default async function AdminPartnerPage({ params }: { params: Promise<{ i
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-[#4d6558]">Rewards: vial {partner.vialReward}, $100 credit {partner.creditReward}. Fulfill those outside this payout list, then they stay recorded here.</p>
+        <p className="mt-3 text-sm text-[#4d6558]">Commission is 20% of the discounted product subtotal on every paid referred order, then 25% for life after 15 buyers. A blank percent override uses that ladder.</p>
       </div>
     </section>
   );

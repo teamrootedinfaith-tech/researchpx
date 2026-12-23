@@ -12,7 +12,7 @@ export default async function AdminCostsPage() {
     <section>
       <h1 className="text-[22px] font-semibold">Product cost</h1>
       {table.missing ? (
-        <p className="mt-3 rounded-xl border border-[#e7c56a] bg-[#fff8eb] px-4 py-3 text-sm">Costs are blank until you save them. Orders that include a blank product cost, and profit-share orders without a shipping cost, stay in pending review. Do not guess a cost.</p>
+        <p className="mt-3 rounded-xl border border-[#e7c56a] bg-[#fff8eb] px-4 py-3 text-sm">Costs are blank until you save them. Partner commission no longer waits on product or shipping cost. Do not guess a cost.</p>
       ) : null}
       <form action={shippingCostAction} className="mt-4 flex flex-wrap items-end gap-2 rounded-xl border border-[#e3e8e5] bg-white p-4">
         <label className="grid gap-1 text-xs uppercase tracking-wide text-[#4d6558]">

@@ -31,7 +31,7 @@ function money(cents: number) {
   return moneyExact(cents / 100);
 }
 
-function commissionLabel(cents: number | null, tooltip = "Product cost or shipping cost is not on file, so profit on this order cannot be calculated.") {
+function commissionLabel(cents: number | null, tooltip = "Commission is not available for this order.") {
   if (cents == null) return <span title={tooltip}>—</span>;
   return money(cents);
 }
@@ -98,10 +98,10 @@ export function AffiliatePortal({ data, base, range = "30" }: { data: PortalData
           ))}
           <div className="rounded-2xl border border-[#e3ebe6] bg-white p-4 shadow-[0_10px_28px_rgb(20_52_47/0.05)]">
             <dt className="text-sm text-[#3e574c]">Commission</dt>
-            <dd className="mt-1 text-2xl font-bold tabular-nums">{commissionLabel(data.summary.commissionCents, "One or more paid orders are missing a product or shipping cost, so the total profit cannot be calculated.")}</dd>
+            <dd className="mt-1 text-2xl font-bold tabular-nums">{commissionLabel(data.summary.commissionCents, "Commission is not available for one or more paid orders.")}</dd>
           </div>
         </dl>
-        <p className="mt-2 text-sm text-[#3e574c]">Refunded or canceled orders in this range: {data.summary.excludedOrders}. They are not in the totals. A dash means product cost or shipping cost is not on file, so that profit is not shown.</p>
+        <p className="mt-2 text-sm text-[#3e574c]">Refunded or canceled orders in this range: {data.summary.excludedOrders}. They are not in the totals. Commission is 20% of the discounted product subtotal, then 25% for life after 15 buyers.</p>
 
         <section className="mt-8">
           <h2 className="text-xl font-bold">Daily sales</h2>

@@ -1,215 +1,192 @@
 import type { Metadata } from "next";
-import { PartnerCalculator } from "@/components/partner-calculator";
-import { PartnerFaq } from "@/components/partner-faq";
-import { PartnerStickyCta } from "@/components/partner-sticky-cta";
 import Image from "next/image";
 import Link from "next/link";
-import { CircleDollarSign, CreditCard, Crown, FlaskConical } from "lucide-react";
+import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Partner program",
-  description: "Create a ResearchPX partner code. Buyers save 10%. You keep the profit on your first 3 referred paid orders, then earn 20% or 25% of the product subtotal.",
+  description: "Earn 20% on every referred order, then 25% for life at 15 buyers. Your audience gets an extra 10% off their entire order, on top of storewide sales.",
 };
 
-const cta = "Claim your partner code";
+const applyHref = "/partners/apply/";
+const cta = "Claim your partner code →";
 
-const faqs: [string, string][] = [
-  ["How do commissions work?", "Your first 3 referred paid orders pay you the profit on each order, never below $0. From the 4th, you earn 20% of the discounted product subtotal. Shipping is not included. Once 15 different buyers have a counted paid order, later orders earn 25%."],
-  ["How do I get paid?", "Cash payouts start at $50 and are sent after the 14-day window following shipment. PayPal, Venmo, Zelle, and ACH are paid manually. Store credit pays double. Refunds and orders you place yourself are reversed."],
-  ["How does referral tracking work?", "Share your code or your link. The link’s cookie lasts 60 days. If both are present, the code wins. A referral is a different buyer with a counted paid order."],
-  ["What happens at each milestone?", "5 buyers: a free vial. 9 buyers: $100 store credit. 15 buyers: 25% on orders after your first 3. The first 3 orders still pay the profit."],
-  ["Do I need a large audience?", "No. One buyer can use your code. The free vial unlocks at 5 buyers."],
-  ["How do I get my partner code?", "Sign in, choose 4 to 16 letters or numbers, and submit. The code is active immediately. Your buyers save 10% on the product subtotal. Codes do not stack."],
+const faqs: { q: string; a: ReactNode }[] = [
+  {
+    q: "Does my 10% code work on top of store sales?",
+    a: (
+      <>
+        <b className="text-[#0d1f17]">Yes.</b> Buyers get an extra 10% off their entire order <b className="text-[#0d1f17]">on top of whatever storewide sale is already running</b> — including our current 50% OFF sale.
+      </>
+    ),
+  },
+  {
+    q: "When do I hit 25% for life?",
+    a: (
+      <>
+        As soon as <b className="text-[#0d1f17]">15 different buyers</b> place a paid order with your code or link. Every order after that pays you <b className="text-[#0d1f17]">25%</b>.
+      </>
+    ),
+  },
+  {
+    q: "How and when do I get paid?",
+    a: (
+      <>
+        By <b className="text-[#0d1f17]">PayPal, Venmo, Zelle, or ACH</b> once you reach <b className="text-[#0d1f17]">$50</b>, after the 14-day window following shipment.
+      </>
+    ),
+  },
+  {
+    q: "Do I need a big following?",
+    a: (
+      <>
+        <b className="text-[#0d1f17]">No.</b> Your code is active immediately, and you earn <b className="text-[#0d1f17]">20% starting on your very first referral</b>.
+      </>
+    ),
+  },
 ];
 
 export default function PartnersPage() {
   return (
-    <div className="overflow-x-clip bg-[#efeee9] text-[#0d0d0d]">
-      <section id="partner-hero" className="px-6 pt-10 pb-8">
-        <div className="mx-auto grid w-full max-w-[1100px] items-center gap-10 md:grid-cols-[1.05fr_0.95fr]">
+    <div className="overflow-x-clip bg-white text-[#0d1f17]">
+      <section className="overflow-hidden bg-[radial-gradient(120%_140%_at_85%_20%,#0b8f4f_0%,#087a43_38%,#06582f_100%)] text-white">
+        <div className="mx-auto grid w-full max-w-[1240px] items-center gap-14 px-10 pt-16 pb-16 max-[600px]:grid-cols-1 max-[600px]:gap-0 max-[600px]:px-[18px] max-[600px]:pt-[26px] max-[600px]:pb-[30px] max-[600px]:text-center min-[601px]:grid-cols-[1.12fr_0.88fr]">
           <div>
-            <p className="text-sm font-semibold tracking-[0.16em] text-[#184a3c] uppercase">ResearchPX partner program</p>
-            <h1 className="mt-4 max-w-[14ch] text-[40px] leading-[0.95] font-bold tracking-tight text-balance text-[#14342f] md:text-6xl">Your network buys. Now make every referral count.</h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#3e574c] md:text-lg">Your audience saves 10%. You keep the profit on their first 3 orders, unlock exclusive partner rewards, and earn up to 25% lifetime commission.</p>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {["10% off for your buyers", "Profit on the first 3 orders", "25% after 15 buyers"].map((item) => (
-                <li key={item} className="rounded-full border border-[#d5e0da] bg-white px-4 py-2 text-sm font-semibold text-[#14342f]">{item}</li>
-              ))}
-            </ul>
-            <Link href="/partners/apply/" className="mt-8 flex h-14 w-full items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white transition hover:bg-[#184a3c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f] sm:max-w-md">{cta}</Link>
-            <p className="mt-3 text-sm text-[#3e574c]">1. Sign in · 2. Choose your code · 3. Share it</p>
-          </div>
-          <VialFan mid={220} side={170} className="hidden lg:block" />
-          <VialFan mid={150} side={120} className="mx-auto hidden md:block lg:hidden" />
-        </div>
-          <VialFan mid={130} side={105} className="mx-auto mt-6 md:hidden" />
-      </section>
-
-      <section id="partner-milestones" className="px-6 py-16">
-        <div className="mx-auto w-full max-w-[1100px]">
-          <p className="text-sm font-semibold tracking-[0.16em] text-[#184a3c] uppercase">Rewards</p>
-          <h2 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-balance text-[#14342f] md:text-6xl">Four levels. One path.</h2>
-          <div className="relative mt-10">
-            <div className="pointer-events-none absolute top-6 right-[12%] left-[12%] hidden h-px overflow-hidden md:block" aria-hidden="true">
-              <div className="partner-level-fill-x h-full w-full bg-gradient-to-r from-[#b7e0c8] to-[#438362]" />
+            <p className="inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-white/[0.13] px-3.5 py-2 font-heading text-[13.5px] font-extrabold tracking-[0.14em] uppercase max-[600px]:justify-self-center max-[600px]:gap-2 max-[600px]:px-3 max-[600px]:py-1.5 max-[600px]:text-[11px] max-[600px]:tracking-[0.12em]">
+              <i className="size-2 rounded-full bg-white" aria-hidden="true" />
+              ResearchPX Partner Program
+            </p>
+            <h1 className="mt-[22px] font-heading text-[70px] leading-[0.96] font-black tracking-[-0.035em] max-[600px]:mt-4 max-[600px]:text-[40px] max-[600px]:leading-none max-[600px]:tracking-[-0.03em]">
+              <span className="block">Earn 20% on every order.</span>
+              <span className="block text-[#d8f3e4]">25% for life.</span>
+            </h1>
+            <p className="mt-[22px] max-w-[600px] text-[21px] leading-[1.5] text-white max-[600px]:mx-auto max-[600px]:mt-3.5 max-[600px]:text-[16.5px] max-[600px]:leading-[1.45]">
+              Your audience gets an <b className="font-bold">extra 10% off their entire order</b> — <b className="font-bold">on top of whatever sale is already running in our store.</b>
+            </p>
+            <div className="mt-[34px] flex flex-wrap items-center gap-[22px] max-[600px]:mt-5 max-[600px]:flex-col max-[600px]:gap-3">
+              <Link href={applyHref} className="inline-flex h-[60px] items-center justify-center rounded-full bg-white px-[34px] font-heading text-[18px] font-extrabold tracking-[0.03em] whitespace-nowrap text-[#087a43] uppercase shadow-[0_12px_28px_rgba(0,0,0,.18)] max-[600px]:h-[54px] max-[600px]:w-full max-[600px]:px-5 max-[600px]:text-[16px]">
+                {cta}
+              </Link>
+              <span className="text-[15px] font-semibold text-[#e6f6ec] max-[600px]:text-[13.5px]">Free to join · Your code is active immediately</span>
             </div>
-            <ol className="grid gap-5 md:grid-cols-4 md:items-start md:gap-4">
-              <Milestone level="1" figure="Keep the profit" detail="First 3 orders" icon="profit" />
-              <Milestone level="2" figure="Free vial" detail="5 referrals" icon="vial" />
-              <Milestone level="3" figure="$100 credit" detail="9 referrals" icon="credit" />
-              <Milestone level="4" figure="25% lifetime commission" detail="15+ referrals" icon="crown" featured />
-            </ol>
           </div>
-          <details className="relative z-0 mt-12 rounded-2xl border border-[#e3ebe6] bg-[#f6f7f5] px-5 py-2">
-            <summary className="flex min-h-11 cursor-pointer items-center text-base font-semibold text-[#14342f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]">How the rewards work</summary>
-            <ul className="grid gap-2 pb-4 text-sm leading-relaxed text-[#3e574c]">
-              <li>A referral is a different buyer with a counted paid order. Not yours, and not refunded.</li>
-              <li>The first 3 referred orders pay you the profit.</li>
-              <li>Order 4 onward earns 20% of the discounted product subtotal.</li>
-              <li>At 15 buyers that becomes 25%, and it stays on future orders.</li>
-              <li>The free vial unlocks at 5 buyers. The $100 credit unlocks at 9.</li>
-              <li>Cash payouts start at $50, sent after the 14-day window following shipment.</li>
-            </ul>
-          </details>
+          <div className="relative max-[600px]:mx-2 max-[600px]:mt-[30px] max-[600px]:mb-2">
+            <div className="overflow-hidden rounded-[26px] border-[6px] border-white/90 bg-[#eef6f1] shadow-[0_26px_60px_rgba(0,0,0,.28)] max-[600px]:rounded-[20px] max-[600px]:border-4">
+              <Image
+                src="/images/studio-vials/hero-home.webp"
+                alt="ResearchPX vials"
+                width={900}
+                height={900}
+                loading="eager"
+                fetchPriority="high"
+                className="aspect-square h-auto w-full object-cover"
+              />
+            </div>
+            <div className="absolute -top-[18px] -left-[22px] flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-[#0d1f17] shadow-[0_14px_30px_rgba(0,0,0,.22)] max-[600px]:-top-4 max-[600px]:-left-2.5 max-[600px]:gap-[9px] max-[600px]:rounded-[13px] max-[600px]:px-3 max-[600px]:py-[9px]">
+              <span className="grid h-10 min-w-10 shrink-0 place-items-center rounded-[11px] bg-[#087a43] px-1.5 font-heading text-[13px] font-black whitespace-nowrap text-white max-[600px]:h-8 max-[600px]:min-w-8 max-[600px]:rounded-[9px] max-[600px]:px-1 max-[600px]:text-[11px]">+10%</span>
+              <span>
+                <small className="block font-heading text-[11.5px] font-extrabold tracking-[0.1em] text-[#4d6358] uppercase max-[600px]:text-[9.5px] max-[600px]:tracking-[0.08em]">Your audience gets</small>
+                <b className="mt-px block font-heading text-[18px] font-black tracking-[-0.01em] text-[#0d1f17] max-[600px]:text-[14.5px]">Extra 10% off + storewide sales</b>
+              </span>
+            </div>
+            <div className="absolute -right-5 -bottom-[18px] flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-[#0d1f17] shadow-[0_14px_30px_rgba(0,0,0,.22)] max-[600px]:-right-2.5 max-[600px]:-bottom-4 max-[600px]:gap-[9px] max-[600px]:rounded-[13px] max-[600px]:px-3 max-[600px]:py-[9px]">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[#087a43] font-heading text-[15px] font-black text-white max-[600px]:size-8 max-[600px]:rounded-[9px] max-[600px]:text-[12px]">%</span>
+              <span>
+                <small className="block font-heading text-[11.5px] font-extrabold tracking-[0.1em] text-[#4d6358] uppercase max-[600px]:text-[9.5px] max-[600px]:tracking-[0.08em]">You earn</small>
+                <b className="mt-px block font-heading text-[18px] font-black tracking-[-0.01em] text-[#0d1f17] max-[600px]:text-[14.5px]">20% → 25% commission</b>
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <CodeCta />
-
-      <section id="partner-why" className="bg-[#f6f7f5] px-6 py-12">
-        <div className="mx-auto w-full max-w-[760px] text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-balance text-[#14342f] md:text-4xl">Don&apos;t leave your referrals on the table.</h2>
-          <p className="mt-4 text-base leading-relaxed text-[#3e574c] md:text-lg">If you&apos;re already connected to people who purchase research products, there&apos;s an opportunity to earn rewards when you refer them to ResearchPX.</p>
+      <section className="bg-white py-20 max-[600px]:py-[52px]">
+        <div className="mx-auto w-full max-w-[1240px] px-10 max-[600px]:px-[18px]">
+          <div className="mb-10 text-center max-[600px]:mb-[26px]">
+            <p className="font-heading text-[13px] font-extrabold tracking-[0.16em] text-[#087a43] uppercase">The deal at a glance</p>
+            <h2 className="mt-2.5 font-heading text-[44px] leading-[1.02] font-black tracking-[-0.03em] max-[600px]:text-[31px]">Simple for you. Better for your buyers.</h2>
+          </div>
+          <div className="grid grid-cols-3 gap-[22px] max-[600px]:grid-cols-1 max-[600px]:gap-3.5">
+            <article className="rounded-[22px] border-[1.5px] border-[#087a43] bg-[#087a43] px-[30px] pt-8 pb-[30px] text-white shadow-[0_20px_44px_rgba(8,122,67,.24)] max-[600px]:rounded-[18px] max-[600px]:px-[22px] max-[600px]:py-6">
+              <p className="font-heading text-[46px] leading-none font-black tracking-[-0.035em] text-white max-[600px]:text-[38px]">Extra 10% Off</p>
+              <h3 className="mt-3.5 font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-2.5 max-[600px]:text-[20px]">For your audience</h3>
+              <p className="mt-2.5 text-[16.5px] leading-[1.55] text-[#eaf7ef] max-[600px]:text-[15.5px]">On their <b className="text-white">entire order</b>, stacked <b className="text-white">on top of any storewide sale</b> — including our current 50% OFF sale.</p>
+              <div className="mt-[18px] flex flex-nowrap items-center gap-2 font-heading text-[13px] font-extrabold tracking-[0.04em] uppercase">
+                <span className="rounded-[9px] border border-white/35 bg-white/[0.16] px-[11px] py-[7px] whitespace-nowrap">Store sale</span>
+                <i className="text-[17px] not-italic">+</i>
+                <span className="rounded-[9px] border border-white/35 bg-white/[0.16] px-[11px] py-[7px] whitespace-nowrap">Extra 10% off</span>
+              </div>
+            </article>
+            <article className="rounded-[22px] border-[1.5px] border-[#d6e6dc] bg-white px-[30px] pt-8 pb-[30px] max-[600px]:rounded-[18px] max-[600px]:px-[22px] max-[600px]:py-6">
+              <p className="font-heading text-[46px] leading-none font-black tracking-[-0.035em] text-[#087a43] max-[600px]:text-[38px]">20% Every Order</p>
+              <h3 className="mt-3.5 font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-2.5 max-[600px]:text-[20px]">Paid in cash</h3>
+              <p className="mt-2.5 text-[16.5px] leading-[1.55] text-[#4d6358] max-[600px]:text-[15.5px]">Earn <b className="text-[#0d1f17]">20% cash commission</b> on every referred order, starting with your very first referral. No minimums to start earning.</p>
+            </article>
+            <article className="rounded-[22px] border-[1.5px] border-[#d6e6dc] bg-white px-[30px] pt-8 pb-[30px] max-[600px]:rounded-[18px] max-[600px]:px-[22px] max-[600px]:py-6">
+              <p className="font-heading text-[46px] leading-none font-black tracking-[-0.035em] text-[#087a43] max-[600px]:text-[38px]">25% For Life</p>
+              <h3 className="mt-3.5 font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-2.5 max-[600px]:text-[20px]">Unlocked at 15 buyers</h3>
+              <p className="mt-2.5 text-[16.5px] leading-[1.55] text-[#4d6358] max-[600px]:text-[15.5px]">Refer <b className="text-[#0d1f17]">15 different buyers</b> and your commission goes up to <b className="text-[#0d1f17]">25% permanently</b> on every order after that.</p>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section id="partner-calculator" className="px-6 py-16">
-        <div className="mx-auto w-full max-w-[900px]">
-          <PartnerCalculator />
-        </div>
-      </section>
-
-      <CodeCta />
-
-      <section aria-label="Why buyers trust the catalog" className="px-6 pb-4">
-        <ul className="mx-auto grid w-full max-w-[1100px] gap-3 md:grid-cols-3">
-          {[
-            "Certificates of analysis are available on request.",
-            "Vial labels print 99% Purity.",
-            "Orders ship in one business day. 2–3 Day Priority Shipping or Overnight Shipping.",
-          ].map((item) => (
-            <li key={item} className="rounded-2xl border border-[#e3ebe6] bg-white px-4 py-4 text-sm leading-relaxed text-[#3e574c] shadow-[0_10px_28px_rgb(20_52_47/0.05)]">{item}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="partner-steps" className="px-6 py-16">
-        <div className="mx-auto w-full max-w-[1100px]">
-          <h2 className="text-4xl font-bold tracking-tight text-[#14342f]">How it works</h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {[
-              ["1", "Create the code", "Sign in and choose 4 to 16 letters or numbers. The code is active when you submit it."],
-              ["2", "Share it", "Send the code or the link. The link’s cookie lasts 60 days. Say that you are a partner. Research use only."],
-              ["3", "Get attributed", "A paid order on your code or cookie can earn a commission. If both are present, the code wins."],
-            ].map(([step, title, body]) => (
-              <li key={step} className="rounded-3xl border border-[#e3ebe6] bg-white p-6 shadow-[0_10px_28px_rgb(20_52_47/0.05)]">
-                <span className="flex size-11 items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white">{step}</span>
-                <h3 className="mt-4 text-2xl font-bold text-[#14342f]">{title}</h3>
-                <p className="mt-2 text-base leading-relaxed text-[#3e574c]">{body}</p>
-              </li>
-            ))}
+      <section className="border-y border-[#d6e6dc] bg-[#f4f9f6] py-20 max-[600px]:py-[52px]">
+        <div className="mx-auto w-full max-w-[1240px] px-10 max-[600px]:px-[18px]">
+          <div className="mb-10 text-center max-[600px]:mb-[26px]">
+            <p className="font-heading text-[13px] font-extrabold tracking-[0.16em] text-[#087a43] uppercase">How it works</p>
+            <h2 className="mt-2.5 font-heading text-[44px] leading-[1.02] font-black tracking-[-0.03em] max-[600px]:text-[31px]">3 simple steps</h2>
+          </div>
+          <ol className="grid grid-cols-3 gap-[22px] max-[600px]:grid-cols-1 max-[600px]:gap-3.5">
+            <li className="rounded-[22px] border-[1.5px] border-[#d6e6dc] bg-white px-7 py-[30px] max-[600px]:grid max-[600px]:grid-cols-[42px_1fr] max-[600px]:gap-x-4 max-[600px]:rounded-[18px] max-[600px]:px-5 max-[600px]:py-[22px]">
+              <span className="grid size-[46px] place-items-center rounded-full bg-[#087a43] font-heading text-[21px] font-black text-white max-[600px]:row-span-2 max-[600px]:size-[42px] max-[600px]:text-[19px]">1</span>
+              <h3 className="mt-[18px] font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-0 max-[600px]:self-center max-[600px]:text-[20px]">Claim your code</h3>
+              <p className="mt-[9px] text-[16.5px] leading-[1.55] text-[#4d6358] max-[600px]:col-start-2 max-[600px]:text-[15.5px]">Sign in and pick your custom code (4–16 letters or numbers). It’s <b className="text-[#0d1f17]">active immediately</b>.</p>
+            </li>
+            <li className="rounded-[22px] border-[1.5px] border-[#d6e6dc] bg-white px-7 py-[30px] max-[600px]:grid max-[600px]:grid-cols-[42px_1fr] max-[600px]:gap-x-4 max-[600px]:rounded-[18px] max-[600px]:px-5 max-[600px]:py-[22px]">
+              <span className="grid size-[46px] place-items-center rounded-full bg-[#087a43] font-heading text-[21px] font-black text-white max-[600px]:row-span-2 max-[600px]:size-[42px] max-[600px]:text-[19px]">2</span>
+              <h3 className="mt-[18px] font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-0 max-[600px]:self-center max-[600px]:text-[20px]">Share your code or link</h3>
+              <p className="mt-[9px] text-[16.5px] leading-[1.55] text-[#4d6358] max-[600px]:col-start-2 max-[600px]:text-[15.5px]">Your link tracks for <b className="text-[#0d1f17]">60 days</b>, and your code gives buyers an <b className="text-[#0d1f17]">extra 10% off on top of any store sale</b>.</p>
+            </li>
+            <li className="rounded-[22px] border-[1.5px] border-[#d6e6dc] bg-white px-7 py-[30px] max-[600px]:grid max-[600px]:grid-cols-[42px_1fr] max-[600px]:gap-x-4 max-[600px]:rounded-[18px] max-[600px]:px-5 max-[600px]:py-[22px]">
+              <span className="grid size-[46px] place-items-center rounded-full bg-[#087a43] font-heading text-[21px] font-black text-white max-[600px]:row-span-2 max-[600px]:size-[42px] max-[600px]:text-[19px]">3</span>
+              <h3 className="mt-[18px] font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-0 max-[600px]:self-center max-[600px]:text-[20px]">Get paid</h3>
+              <p className="mt-[9px] text-[16.5px] leading-[1.55] text-[#4d6358] max-[600px]:col-start-2 max-[600px]:text-[15.5px]">Earn <b className="text-[#0d1f17]">20% on every order</b> (25% for life at 15 buyers). Paid via PayPal, Venmo, Zelle, or ACH — $50 minimum, 14 days after shipment.</p>
+            </li>
           </ol>
         </div>
       </section>
 
-      <section id="partner-faq" className="px-6 py-16">
-        <div className="mx-auto w-full max-w-[800px]">
-          <h2 className="text-4xl font-bold tracking-tight text-[#14342f]">Questions</h2>
-          <div className="mt-6">
-            <PartnerFaq items={faqs} />
+      <section className="bg-white py-20 max-[600px]:py-[52px]">
+        <div className="mx-auto w-full max-w-[860px] px-10 max-[600px]:px-[18px]">
+          <div className="mb-10 text-center max-[600px]:mb-[26px]">
+            <p className="font-heading text-[13px] font-extrabold tracking-[0.16em] text-[#087a43] uppercase">Quick FAQ</p>
+            <h2 className="mt-2.5 font-heading text-[44px] leading-[1.02] font-black tracking-[-0.03em] max-[600px]:text-[31px]">Your questions, answered</h2>
+          </div>
+          {faqs.map((item) => (
+            <article key={item.q} className="mb-3.5 rounded-[18px] border-[1.5px] border-[#d6e6dc] bg-white px-7 py-6 max-[600px]:rounded-2xl max-[600px]:px-[18px] max-[600px]:py-[18px]">
+              <h3 className="flex items-start gap-3 font-heading text-[20px] font-extrabold tracking-[-0.005em] max-[600px]:gap-2.5 max-[600px]:text-[17.5px]">
+                <em className="shrink-0 font-black text-[#087a43] not-italic">Q.</em>
+                {item.q}
+              </h3>
+              <p className="mt-2 pl-7 text-[16.5px] leading-[1.6] text-[#4d6358] max-[600px]:pl-6 max-[600px]:text-[15.5px]">{item.a}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-[#f4f9f6] pb-20 max-[600px]:pb-[52px]">
+        <div className="mx-auto w-full max-w-[1240px] px-10 max-[600px]:px-[18px]">
+          <div className="rounded-[28px] bg-[#087a43] px-12 py-14 text-center text-white max-[600px]:rounded-[22px] max-[600px]:px-[22px] max-[600px]:py-[38px]">
+            <h2 className="font-heading text-[44px] leading-[1.02] font-black tracking-[-0.03em] max-[600px]:text-[31px]">Ready to start earning?</h2>
+            <p className="mx-auto mt-3.5 max-w-[620px] text-[18px] leading-[1.5] text-[#eaf7ef] max-[600px]:text-[16px]">Claim your code in under a minute. Earn 20% on every order, and your audience saves an extra 10% on top of any store sale.</p>
+            <Link href={applyHref} className="mt-7 inline-flex h-[60px] items-center justify-center rounded-full bg-white px-[34px] font-heading text-[18px] font-extrabold tracking-[0.03em] whitespace-nowrap text-[#087a43] uppercase shadow-[0_12px_28px_rgba(0,0,0,.18)] max-[600px]:h-[54px] max-[600px]:w-full max-[600px]:px-4 max-[600px]:text-[15px]">
+              {cta}
+            </Link>
+            <small className="mt-4 block text-[14px] font-semibold text-[#d8f3e4]">Sign in · Choose your code · Share it</small>
           </div>
         </div>
       </section>
-
-      <section id="partner-final" className="px-6 pt-8 pb-28">
-        <div className="mx-auto w-full max-w-[800px] text-center">
-          <h2 className="text-4xl font-bold tracking-tight text-balance text-[#14342f] md:text-6xl">The buyers you already talk to can use your code.</h2>
-          <p className="mt-4 text-base leading-relaxed text-[#3e574c]">Sign in. Choose the code. It is active immediately.</p>
-          <Link href="/partners/apply/" className="mx-auto mt-8 flex h-14 w-full items-center justify-center rounded-full bg-[#14342f] text-base font-bold text-white transition hover:bg-[#184a3c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f] sm:max-w-sm">{cta}</Link>
-        </div>
-      </section>
-      <PartnerStickyCta />
-    </div>
-  );
-}
-
-function CodeCta() {
-  return (
-    <section className="px-6 py-4">
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-start gap-4 rounded-3xl bg-[#e7f3ea] px-6 py-8 text-[#14342f] md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-2xl font-bold tracking-tight md:text-3xl">Your code is active when you submit it.</p>
-          <p className="mt-2 text-sm leading-relaxed text-[#3e574c]">1. Sign in · 2. Choose your code · 3. Share it</p>
-        </div>
-        <Link href="/partners/apply/" className="flex h-14 w-full items-center justify-center rounded-full bg-[#14342f] px-8 text-base font-bold text-white transition hover:bg-[#184a3c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f] md:w-auto">{cta}</Link>
-      </div>
-    </section>
-  );
-}
-
-function Milestone({ level, figure, detail, icon, featured = false }: { level: string; figure: string; detail: string; icon: "profit" | "vial" | "credit" | "crown"; featured?: boolean }) {
-  return (
-    <li className="relative flex items-stretch gap-4 md:flex-col md:items-center md:text-center">
-      {level !== "4" ? (
-        <span className="absolute top-12 left-6 h-[calc(100%-1.75rem)] w-px overflow-hidden md:hidden" aria-hidden="true">
-          <span className="partner-level-fill-y block h-full w-full bg-[#b7e0c8]" style={{ animationDelay: `${(Number(level) - 1) * 0.18}s` }} />
-        </span>
-      ) : null}
-      <span className={`relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full text-base font-bold ${featured ? "bg-[#14342f] text-white" : "border border-[#d5e0da] bg-white text-[#14342f]"}`}>{level}</span>
-      <div className={`min-w-0 flex-1 rounded-3xl border p-5 transition md:w-full md:flex-none ${featured ? "border-[#9dcfb4] bg-[#e7f3ea] shadow-[0_10px_28px_rgb(20_52_47/0.06)]" : "border-[#e3ebe6] bg-white shadow-[0_10px_28px_rgb(20_52_47/0.05)] hover:border-[#b7e0c8]"}`}>
-        <LevelIcon name={icon} />
-        {featured ? <p className="mt-4 text-xs font-semibold tracking-[0.16em] text-[#184a3c] uppercase">Top tier</p> : null}
-        {featured ? (
-          <p className="mt-2 font-bold tracking-tight">
-            <span className="block text-4xl leading-none">{figure.split(" ")[0]}</span>
-            <span className="mt-1 block text-lg leading-tight">{figure.split(" ").slice(1).join(" ")}</span>
-          </p>
-        ) : (
-          <p className="mt-4 text-3xl leading-none font-bold tracking-tight text-balance text-[#14342f]">{figure}</p>
-        )}
-        <p className="mt-3 text-sm font-semibold text-[#184a3c]">{detail}</p>
-      </div>
-    </li>
-  );
-}
-
-function LevelIcon({ name }: { name: "profit" | "vial" | "credit" | "crown" }) {
-  const className = "size-7 text-[#184a3c]";
-  if (name === "profit") return <CircleDollarSign className={className} aria-hidden="true" />;
-  if (name === "vial") return <FlaskConical className={className} aria-hidden="true" />;
-  if (name === "credit") return <CreditCard className={className} aria-hidden="true" />;
-  return <Crown className={className} aria-hidden="true" />;
-}
-
-function VialFan({ mid, side, className = "" }: { mid: number; side: number; className?: string }) {
-  const midW = Math.round((mid * 371) / 911);
-  const sideW = Math.round((side * 371) / 911);
-  const overlap = Math.round(sideW * 0.25);
-  const width = sideW * 2 + midW - overlap * 2;
-  return (
-    <div className={`partner-fan relative ${className}`} style={{ height: mid + 20, width: width + 48 }} aria-hidden="true">
-      <div className="partner-fan-shadow" style={{ width: width + 24 }} />
-      <div className="relative mx-auto h-full" style={{ width, height: mid }}>
-        <div className="partner-fan-bottle absolute bottom-0 left-0 z-0 origin-bottom -rotate-[8deg]" style={{ height: side, width: sideW }}>
-          <Image src="/images/partners/vial-px1.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
-        </div>
-        <div className="partner-fan-bottle absolute right-0 bottom-0 z-0 origin-bottom rotate-[8deg]" style={{ height: side, width: sideW }}>
-          <Image src="/images/partners/vial-px2.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
-        </div>
-        <div className="partner-fan-bottle absolute bottom-0 left-1/2 z-10 -translate-x-1/2" style={{ height: mid, width: midW }}>
-          <Image src="/images/partners/vial-px3.webp" alt="" width={371} height={911} priority loading="eager" className="h-full w-full object-contain" />
-        </div>
-      </div>
     </div>
   );
 }

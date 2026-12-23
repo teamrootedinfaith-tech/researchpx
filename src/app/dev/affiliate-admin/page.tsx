@@ -46,7 +46,7 @@ export default function AffiliateAdminPreviewPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-[22px] font-semibold">Affiliates</h1>
-            <p className="mt-1 text-sm text-[#4d6558]">Paid orders only. Commission uses the partner ladder. A dash means a cost is missing, so profit is not shown.</p>
+            <p className="mt-1 text-sm text-[#4d6558]">Paid orders only. Commission is 20% of the discounted product subtotal, then 25% for life after 15 buyers.</p>
           </div>
           <div className="flex gap-3 text-sm font-semibold">
             <span className="underline">Orders CSV</span>
@@ -82,7 +82,7 @@ export default function AffiliateAdminPreviewPage() {
                   <td className="px-3 py-3 tabular-nums">{row.orders}</td>
                   <td className="px-3 py-3 tabular-nums">{moneyCents(row.revenue)}</td>
                   <td className="px-3 py-3 tabular-nums">{row.units}</td>
-                  <td className="px-3 py-3" title={row.commission === "—" ? "Product cost or shipping cost is not on file, so profit cannot be calculated." : undefined}>{row.commission}</td>
+                  <td className="px-3 py-3">{row.commission}</td>
                   <td className="px-3 py-3">{row.owed}</td>
                 </tr>
               ))}

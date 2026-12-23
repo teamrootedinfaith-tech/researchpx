@@ -10,39 +10,42 @@ import {
   discountedProductSubtotal,
   estimatePartnerEarnings,
   isSelfReferral,
+  ladderProgress,
   medianPrice,
   normalizeCode,
-  orderProfitCents,
+  percentForCustomers,
   reverseFor,
 } from "./partners.ts";
 
 const day = 24 * 60 * 60 * 1000;
 
-test("profit on the first three orders floors at zero", () => {
-  const negative = orderProfitCents({ discountedSubtotalCents: 1000, productCostCents: 900, shippingCostCents: 200 });
-  assert.equal(negative.pending, false);
-  assert.equal(negative.profitCents, 0);
-  const positive = commissionForOrder({
+test("every referred paid order pays 20 percent from the first order", () => {
+  const first = commissionForOrder({
     orderIndex: 1,
     qualifiedCustomers: 1,
     discountedSubtotalCents: 10000,
-    productCostCents: 2000,
-    shippingCostCents: 500,
+    productCostCents: null,
+    shippingCostCents: null,
   });
-  assert.equal(positive.kind, "profit");
-  assert.equal(positive.status, "accruing");
-  assert.equal(positive.amountCents, 7200);
+  assert.equal(first.kind, "percent");
+  assert.equal(first.status, "accruing");
+  assert.equal(first.rate, 0.2);
+  assert.equal(first.amountCents, 2000);
+  assert.equal(first.creditCents, 2000);
+  assert.equal(first.note, "");
   const third = commissionForOrder({
     orderIndex: 3,
-    qualifiedCustomers: 20,
+    qualifiedCustomers: 3,
     discountedSubtotalCents: 10000,
     productCostCents: 2000,
     shippingCostCents: 500,
   });
-  assert.equal(third.kind, "profit");
+  assert.equal(third.kind, "percent");
+  assert.equal(third.rate, 0.2);
+  assert.equal(third.amountCents, 2000);
 });
 
-test("a missing product cost or shipping cost stays pending review", () => {
+test("a missing product cost or shipping cost still accrues commission", () => {
   const missingCost = commissionForOrder({
     orderIndex: 2,
     qualifiedCustomers: 1,
@@ -50,8 +53,8 @@ test("a missing product cost or shipping cost stays pending review", () => {
     productCostCents: null,
     shippingCostCents: 800,
   });
-  assert.equal(missingCost.status, "pending_review");
-  assert.equal(missingCost.amountCents, 0);
+  assert.equal(missingCost.status, "accruing");
+  assert.equal(missingCost.amountCents, 1000);
   const missingShip = commissionForOrder({
     orderIndex: 2,
     qualifiedCustomers: 1,
@@ -59,8 +62,8 @@ test("a missing product cost or shipping cost stays pending review", () => {
     productCostCents: 1000,
     shippingCostCents: null,
   });
-  assert.equal(missingShip.status, "pending_review");
-  assert.equal(missingShip.note, "missing_shipping_cost");
+  assert.equal(missingShip.status, "accruing");
+  assert.equal(missingShip.note, "");
   const later = commissionForOrder({
     orderIndex: 4,
     qualifiedCustomers: 4,
@@ -68,12 +71,12 @@ test("a missing product cost or shipping cost stays pending review", () => {
     productCostCents: null,
     shippingCostCents: null,
   });
-  assert.equal(later.status, "pending_review");
+  assert.equal(later.status, "accruing");
   assert.equal(later.kind, "percent");
   assert.equal(later.amountCents, 1000);
 });
 
-test("the fourth order pays 20 percent and the rate is 25 percent after 15 customers", () => {
+test("the rate is 25 percent after 15 customers and a manual override still wins", () => {
   const fourth = commissionForOrder({
     orderIndex: 4,
     qualifiedCustomers: 4,
@@ -93,9 +96,19 @@ test("the fourth order pays 20 percent and the rate is 25 percent after 15 custo
   });
   assert.equal(lifetime.rate, 0.25);
   assert.equal(lifetime.amountCents, 2500);
+  assert.equal(percentForCustomers(15), 0.25);
+  assert.equal(percentForCustomers(15, 3000), 0.3);
+  const override = commissionForOrder({
+    orderIndex: 1,
+    qualifiedCustomers: 1,
+    discountedSubtotalCents: 10000,
+    overrideBps: 1800,
+  });
+  assert.equal(override.rate, 0.18);
+  assert.equal(override.amountCents, 1800);
 });
 
-test("store credit doubles the commission", () => {
+test("store credit matches the cash commission", () => {
   const credit = commissionForOrder({
     orderIndex: 4,
     qualifiedCustomers: 4,
@@ -105,7 +118,20 @@ test("store credit doubles the commission", () => {
     asCredit: true,
   });
   assert.equal(credit.amountCents, 2000);
-  assert.equal(credit.creditCents, 4000);
+  assert.equal(credit.creditCents, 2000);
+});
+
+test("ladder progress tracks 15 buyers for 25 percent for life", () => {
+  const early = ladderProgress(4);
+  assert.equal(early.next?.at, 15);
+  assert.equal(early.next?.label, "25% for life");
+  assert.equal(early.lifetime, false);
+  assert.equal(early.rate, 0.2);
+  const unlocked = ladderProgress(15);
+  assert.equal(unlocked.next, null);
+  assert.equal(unlocked.lifetime, true);
+  assert.equal(unlocked.rate, 0.25);
+  assert.equal(unlocked.progress, 1);
 });
 
 test("a refund or a self-referral reverses the commission", () => {
@@ -129,7 +155,7 @@ test("a refund or a self-referral reverses the commission", () => {
   assert.equal(reverseFor("self_referral").note, "self_referral");
 });
 
-test("commission approves 14 days after shipment and not while cost is pending", () => {
+test("commission approves 14 days after shipment and not while a row is pending review", () => {
   const shipped = new Date("2026-11-01T00:00:00Z");
   assert.equal(approvalStatus({ status: "accruing", shippedAt: shipped, now: new Date(shipped.getTime() + 13 * day) }), "accruing");
   assert.equal(approvalStatus({ status: "accruing", shippedAt: shipped, now: new Date(shipped.getTime() + 14 * day) }), "approved");
@@ -167,34 +193,31 @@ test("a partner code matches after trim and any letter case", () => {
   assert.equal(codeProblem("newyou"), "That code is already in use.");
 });
 
-test("the public estimate uses 20 percent then 25 percent and omits the first three", () => {
+test("the public estimate uses 20 percent then 25 percent from the first order", () => {
   const subtotalCents = 3060;
   const one = estimatePartnerEarnings({ paidOrders: 4, averageDiscountedSubtotalCents: subtotalCents });
-  assert.equal(one.profitOrders, 3);
-  assert.equal(one.ordersAt20, 1);
+  assert.equal(one.ordersAt20, 4);
   assert.equal(one.ordersAt25, 0);
-  assert.equal(one.percentCents, 612);
+  assert.equal(one.percentCents, 4 * 612);
   const community = estimatePartnerEarnings({ paidOrders: 10, averageDiscountedSubtotalCents: subtotalCents });
-  assert.equal(community.ordersAt20, 7);
-  assert.equal(community.percentCents, 4284);
+  assert.equal(community.ordersAt20, 10);
+  assert.equal(community.percentCents, 10 * 612);
   const audience = estimatePartnerEarnings({ paidOrders: 20, averageDiscountedSubtotalCents: subtotalCents });
-  assert.equal(audience.ordersAt20, 11);
+  assert.equal(audience.ordersAt20, 14);
   assert.equal(audience.ordersAt25, 6);
-  assert.equal(audience.percentCents, 11 * 612 + 6 * 765);
-  assert.equal(estimatePartnerEarnings({ paidOrders: 2, averageDiscountedSubtotalCents: subtotalCents }).percentCents, 0);
+  assert.equal(audience.percentCents, 14 * 612 + 6 * 765);
+  assert.equal(estimatePartnerEarnings({ paidOrders: 2, averageDiscountedSubtotalCents: subtotalCents }).percentCents, 2 * 612);
   const repeat = estimatePartnerEarnings({ buyers: 10, ordersPerBuyer: 2, averageDiscountedSubtotalCents: subtotalCents });
-  assert.equal(repeat.profitOrders, 3);
   assert.equal(repeat.ordersAt25, 0);
-  assert.equal(repeat.ordersAt20, 17);
-  assert.equal(repeat.percentCents, 17 * 612);
+  assert.equal(repeat.ordersAt20, 20);
+  assert.equal(repeat.percentCents, 20 * 612);
   const lifetimeBuyers = estimatePartnerEarnings({ buyers: 15, ordersPerBuyer: 1, averageDiscountedSubtotalCents: subtotalCents });
-  assert.equal(lifetimeBuyers.ordersAt20, 11);
+  assert.equal(lifetimeBuyers.ordersAt20, 14);
   assert.equal(lifetimeBuyers.ordersAt25, 1);
   const lifetimeRepeat = estimatePartnerEarnings({ buyers: 15, ordersPerBuyer: 2, averageDiscountedSubtotalCents: subtotalCents });
-  assert.equal(lifetimeRepeat.profitOrders, 3);
-  assert.equal(lifetimeRepeat.ordersAt20, 25);
+  assert.equal(lifetimeRepeat.ordersAt20, 28);
   assert.equal(lifetimeRepeat.ordersAt25, 2);
-  assert.equal(lifetimeRepeat.percentCents, 25 * 612 + 2 * 765);
+  assert.equal(lifetimeRepeat.percentCents, 28 * 612 + 2 * 765);
   assert.equal(discountedProductSubtotal(34), 30.6);
   assert.equal(medianPrice([40, 10, 30]), 30);
   assert.equal(medianPrice([10, 40]), 25);

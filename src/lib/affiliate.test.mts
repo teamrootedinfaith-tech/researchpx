@@ -87,7 +87,7 @@ test("affiliate commission equals the partner-desk commission for the same order
     shippingCostCents: 500,
   });
   assert.equal(ladder.rows.get("order-1")?.draft?.amountCents, missing.amountCents);
-  assert.equal(ladder.rows.get("order-1")?.displayCents, null);
+  assert.equal(ladder.rows.get("order-1")?.displayCents, missing.amountCents);
   for (let index = 1; index < orders.length; index += 1) {
     const order = orders[index];
     const desk = commissionForOrder({
