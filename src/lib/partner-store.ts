@@ -193,14 +193,6 @@ export async function syncPartner(partnerId: string) {
       update: data,
     });
   }
-  const count = ladder.customers;
-  await prisma.partner.update({
-    where: { id: partnerId },
-    data: {
-      vialReward: partner.vialReward === "none" && count >= 5 ? "earned" : partner.vialReward,
-      creditReward: partner.creditReward === "none" && count >= 9 ? "earned" : partner.creditReward,
-    },
-  });
 }
 
 function payableOf(row: { status: string; amountCents: number; creditCents: number }, credit: boolean) {
@@ -314,10 +306,10 @@ export function previewView(range: RangeKey = "30"): PartnerView {
     conversions: 4,
     range,
     ledger: [
-      { id: "s1", orderNumber: "SAMPLE-1001", status: "approved", kind: "profit", amountCents: 2200, creditCents: 4400, note: "", createdAt: "2026-11-02T00:00:00.000Z" },
-      { id: "s2", orderNumber: "SAMPLE-1002", status: "accruing", kind: "profit", amountCents: 1800, creditCents: 3600, note: "", createdAt: "2026-11-18T00:00:00.000Z" },
-      { id: "s3", orderNumber: "SAMPLE-1003", status: "pending_review", kind: "profit", amountCents: 0, creditCents: 0, note: "missing_cost", createdAt: "2026-11-20T00:00:00.000Z" },
-      { id: "s4", orderNumber: "SAMPLE-1004", status: "approved", kind: "percent", amountCents: 2000, creditCents: 4000, note: "", createdAt: "2026-11-25T00:00:00.000Z" },
+      { id: "s1", orderNumber: "SAMPLE-1001", status: "approved", kind: "percent", amountCents: 2200, creditCents: 2200, note: "", createdAt: "2026-11-02T00:00:00.000Z" },
+      { id: "s2", orderNumber: "SAMPLE-1002", status: "accruing", kind: "percent", amountCents: 1800, creditCents: 1800, note: "", createdAt: "2026-11-18T00:00:00.000Z" },
+      { id: "s3", orderNumber: "SAMPLE-1003", status: "accruing", kind: "percent", amountCents: 1600, creditCents: 1600, note: "", createdAt: "2026-11-20T00:00:00.000Z" },
+      { id: "s4", orderNumber: "SAMPLE-1004", status: "approved", kind: "percent", amountCents: 2000, creditCents: 2000, note: "", createdAt: "2026-11-25T00:00:00.000Z" },
     ],
     payoutMethod: "",
     payoutDetail: "",

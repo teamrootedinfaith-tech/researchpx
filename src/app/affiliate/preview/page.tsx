@@ -34,6 +34,7 @@ function sample(): PortalData {
   });
   const fourth = ladder.rows.get("sample-3");
   const first = ladder.rows.get("sample-0");
+  const commissionCents = counted.reduce((sum, _order, index) => sum + (ladder.rows.get(`sample-${index}`)?.displayCents ?? 0), 0);
   return {
     sample: true,
     name: "Sample affiliate",
@@ -42,7 +43,7 @@ function sample(): PortalData {
       { code: "SAMPLE1", link: "https://researchpx.com/?ref=SAMPLE1" },
       { code: "SAMPLE2", link: "https://researchpx.com/?ref=SAMPLE2" },
     ],
-    summary: { paidOrders: 4, revenueCents: 57000, units: 7, commissionCents: null, excludedOrders: 1 },
+    summary: { paidOrders: 4, revenueCents: 57000, units: 7, commissionCents, excludedOrders: 1 },
     days,
     orders: [
       {

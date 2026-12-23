@@ -37,11 +37,11 @@ export default async function AdminAffiliatePage({ params, searchParams }: { par
         </label>
         <button type="submit" className="h-10 self-end rounded-lg bg-[#14342f] px-3 text-sm font-semibold text-white">Save</button>
       </form>
-      <p className="text-sm text-[#4d6558]">Commission uses the partner ladder: profit on the first 3 counted orders, then 20% of the discounted product subtotal, then 25% after 15 buyers. A dash means a cost is missing, so that profit is not shown.</p>
+      <p className="text-sm text-[#4d6558]">Commission is 20% of the discounted product subtotal on every counted paid order, then 25% for life after 15 buyers.</p>
       <div className="grid gap-3 md:grid-cols-4">
         <p className="rounded-xl border bg-white p-3 text-sm">Paid orders <strong className="block text-xl">{summary.paidOrders}</strong></p>
         <p className="rounded-xl border bg-white p-3 text-sm">Net revenue <strong className="block text-xl">{moneyCents(summary.revenueCents)}</strong></p>
-        <p className="rounded-xl border bg-white p-3 text-sm">Commission <strong className="block text-xl" title={summary.commissionCents == null ? "Product cost or shipping cost is not on file, so profit cannot be calculated." : undefined}>{moneyOrDash(summary.commissionCents)}</strong></p>
+        <p className="rounded-xl border bg-white p-3 text-sm">Commission <strong className="block text-xl">{moneyOrDash(summary.commissionCents)}</strong></p>
         <p className="rounded-xl border bg-white p-3 text-sm">Owed <strong className="block text-xl">{moneyOrDash(detail.owedCents)}</strong></p>
       </div>
       <div className="rounded-xl border border-[#e3e8e5] bg-white p-4">

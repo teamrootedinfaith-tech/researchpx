@@ -13,7 +13,7 @@ export default async function AdminPartnersPage() {
   return (
     <section>
       <h1 className="text-[22px] font-semibold">Partners</h1>
-      <p className="mt-2 max-w-2xl text-sm text-[#4d6558]">Product costs start empty. Orders with a missing cost stay in pending review until you enter a cost and a shipping cost.</p>
+      <p className="mt-2 max-w-2xl text-sm text-[#4d6558]">Every paid referred order earns 20% of the discounted product subtotal, then 25% for life after 15 buyers. A manual rate override still applies.</p>
       <div className="mt-4 overflow-x-auto rounded-xl border border-[#e3e8e5] bg-white shadow-sm">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-[#4d6558]">

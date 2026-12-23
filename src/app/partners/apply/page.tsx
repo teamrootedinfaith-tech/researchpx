@@ -24,7 +24,7 @@ export default async function PartnerApplyPage() {
     <div className="bg-[#f6f7f5]">
       <div className="mx-auto w-full max-w-[640px] px-5 py-12">
         <h1 className="text-4xl font-bold tracking-tight">Apply</h1>
-        <p className="mt-3 text-sm leading-relaxed text-[#3e574c]">Sign in with an existing account. Approval is immediate. Your code gives buyers 10% off products.</p>
+        <p className="mt-3 text-sm leading-relaxed text-[#3e574c]">Sign in with an existing account. Your code is active immediately. Buyers get an extra 10% off their entire order, on top of storewide sales. You earn 20% on every referred order, and 25% for life at 15 buyers.</p>
         {!user ? (
           <p className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
             <Link href="/account/sign-in/?next=/partners/apply/" className="font-semibold underline">Sign in</Link> to choose a code.

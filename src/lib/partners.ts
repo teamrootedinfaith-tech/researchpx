@@ -1,12 +1,9 @@
 export const partnerDiscount = 0.1;
-export const processingRate = 0.03;
 export const percentRate = 0.2;
 export const lifetimeRate = 0.25;
-export const creditMultiplier = 2;
 export const cashMinimumCents = 5000;
 export const approvalDays = 14;
 export const cookieDays = 60;
-export const rewardsTeaser = "15+? Our rewards are dropping soon";
 
 const reserved = new Set(["LAB10", "2027", "NEWYOU"]);
 
@@ -60,14 +57,6 @@ export function isSelfReferral(input: SelfReferralInput) {
   return Boolean(partnerEmail && buyerEmail && partnerEmail === buyerEmail);
 }
 
-export function orderProfitCents(input: { discountedSubtotalCents: number; productCostCents: number | null; shippingCostCents: number | null }) {
-  if (input.productCostCents == null) return { pending: true as const, reason: "missing_cost" as const, profitCents: 0 };
-  if (input.shippingCostCents == null) return { pending: true as const, reason: "missing_shipping_cost" as const, profitCents: 0 };
-  const processing = Math.round(input.discountedSubtotalCents * processingRate);
-  const raw = input.discountedSubtotalCents - input.productCostCents - input.shippingCostCents - processing;
-  return { pending: false as const, reason: "" as const, profitCents: Math.max(0, raw) };
-}
-
 export function percentForCustomers(qualifiedCustomers: number, overrideBps?: number | null) {
   if (overrideBps != null) return overrideBps / 10000;
   return qualifiedCustomers >= 15 ? lifetimeRate : percentRate;
@@ -83,35 +72,17 @@ export type CommissionDraft = {
 };
 
 export function commissionForOrder(input: {
-  orderIndex: number;
+  orderIndex?: number;
   qualifiedCustomers: number;
   discountedSubtotalCents: number;
-  productCostCents: number | null;
-  shippingCostCents: number | null;
+  productCostCents?: number | null;
+  shippingCostCents?: number | null;
   overrideBps?: number | null;
   asCredit?: boolean;
 }): CommissionDraft {
-  const scale = input.asCredit ? creditMultiplier : 1;
-  if (input.orderIndex <= 3) {
-    const profit = orderProfitCents(input);
-    if (profit.pending) {
-      return { kind: "profit", rate: 0, amountCents: 0, creditCents: 0, status: "pending_review", note: profit.reason };
-    }
-    return {
-      kind: "profit",
-      rate: 0,
-      amountCents: profit.profitCents,
-      creditCents: profit.profitCents * scale,
-      status: "accruing",
-      note: "",
-    };
-  }
   const rate = percentForCustomers(input.qualifiedCustomers, input.overrideBps);
   const amount = Math.round(input.discountedSubtotalCents * rate);
-  if (input.productCostCents == null) {
-    return { kind: "percent", rate, amountCents: amount, creditCents: amount * scale, status: "pending_review", note: "missing_cost" };
-  }
-  return { kind: "percent", rate, amountCents: amount, creditCents: amount * scale, status: "accruing", note: "" };
+  return { kind: "percent", rate, amountCents: amount, creditCents: amount, status: "accruing", note: "" };
 }
 
 export type CountedOrder = {
@@ -129,19 +100,17 @@ export type LadderRow = {
   reversed: boolean;
   note: string;
   draft: CommissionDraft | null;
-  /** Null when profit cannot be calculated. Otherwise the same cents the partner desk stores. */
+  /** Null when the order is reversed. Otherwise the same cents the partner desk stores. */
   displayCents: number | null;
   tooltip: string;
 };
 
-const missingProfitTip = "Product cost or shipping cost is not on file, so profit on this order cannot be calculated.";
-
-/** Same order index, buyer count, and commissionForOrder call the partner desk uses. */
+/** Same buyer count and commissionForOrder call the partner desk uses. */
 export function commissionDraftsForOrders(input: {
   orders: CountedOrder[];
   partnerUserId: string;
   partnerEmail: string;
-  shippingCostCents: number | null;
+  shippingCostCents?: number | null;
   overrideBps?: number | null;
   asCredit?: boolean;
 }) {
@@ -173,13 +142,12 @@ export function commissionDraftsForOrders(input: {
       overrideBps: input.overrideBps,
       asCredit: input.asCredit,
     });
-    const missingProfit = draft.kind === "profit" && draft.status === "pending_review";
     rows.set(order.id, {
       reversed: false,
       note: draft.note,
       draft,
-      displayCents: missingProfit ? null : input.asCredit ? draft.creditCents : draft.amountCents,
-      tooltip: missingProfit ? missingProfitTip : "",
+      displayCents: draft.amountCents,
+      tooltip: "",
     });
   }
   return { rows, customers: customers.size };
@@ -197,14 +165,11 @@ export function reverseFor(reason: "refund" | "self_referral") {
 }
 
 export function ladderProgress(customers: number) {
-  const next = customers < 5 ? { at: 5, label: "Free vial, fulfilled by admin" } : customers < 9 ? { at: 9, label: "$100 ResearchPX store credit" } : customers < 15 ? { at: 15, label: "25% for life" } : null;
+  const next = customers < 15 ? { at: 15, label: "25% for life" } : null;
   return {
     customers,
     rate: percentForCustomers(customers),
-    vial: customers >= 5,
-    credit100: customers >= 9,
     lifetime: customers >= 15,
-    teaser: rewardsTeaser,
     next,
     progress: next ? Math.min(1, customers / next.at) : 1,
   };
@@ -213,9 +178,9 @@ export function ladderProgress(customers: number) {
 export function captionsFor(code: string) {
   const token = normalizeCode(code);
   return [
-    `ResearchPX lists reference-grade compounds, and a COA is available on request. Partner code ${token} takes 10% off the product subtotal. Research use only.`,
+    `ResearchPX lists reference-grade compounds, and a COA is available on request. Partner code ${token} takes an extra 10% off the product subtotal, on top of storewide sales. Research use only.`,
     `The catalog includes PX 3-RT, GHK-Cu, and PX H20. Certificates are available on request. Code ${token}. I am a ResearchPX partner.`,
-    `I point labs to ResearchPX because a certificate is available on request for each product. Code ${token} is 10% off products. Research use only. 21+.`,
+    `I point labs to ResearchPX because a certificate is available on request for each product. Code ${token} is an extra 10% off products, on top of storewide sales. Research use only. 21+.`,
     `Restocking reference compounds is easier when you can request the COA. My partner code is ${token}.`,
     `No medical claims from me. These are research materials, not for human or veterinary use. If your lab orders, ${token} is my code.`,
   ];
@@ -260,12 +225,11 @@ export type PartnerView = {
 };
 
 /**
- * Dollar estimate for the percent orders only.
+ * Dollar estimate for referred paid orders.
  * Buyers are counted in order. Each buyer places ordersPerBuyer orders,
  * or one order each when only paidOrders is passed.
- * The first three orders pay profit instead, and that profit is omitted
- * because it depends on recorded product and shipping costs.
- * Once 15 buyers are counted, later percent orders use the 25% rate.
+ * Every order pays 20% of the discounted product subtotal.
+ * Once 15 buyers are counted, later orders use the 25% rate.
  */
 export function estimatePartnerEarnings(input: { paidOrders?: number; buyers?: number; ordersPerBuyer?: number; averageDiscountedSubtotalCents: number }) {
   const perBuyer = Math.max(1, Math.floor(input.ordersPerBuyer ?? 1));
@@ -276,15 +240,10 @@ export function estimatePartnerEarnings(input: { paidOrders?: number; buyers?: n
   let percentCents = 0;
   let ordersAt20 = 0;
   let ordersAt25 = 0;
-  let profitOrders = 0;
   for (let buyer = 1; buyer <= buyers; buyer += 1) {
     customers += 1;
     for (let order = 1; order <= perBuyer; order += 1) {
       orderIndex += 1;
-      if (orderIndex <= 3) {
-        profitOrders += 1;
-        continue;
-      }
       const rate = percentForCustomers(customers);
       percentCents += Math.round(subtotal * rate);
       if (rate >= lifetimeRate) ordersAt25 += 1;
@@ -294,7 +253,6 @@ export function estimatePartnerEarnings(input: { paidOrders?: number; buyers?: n
   return {
     paidOrders: orderIndex,
     distinctCustomers: customers,
-    profitOrders,
     ordersAt20,
     ordersAt25,
     percentCents,

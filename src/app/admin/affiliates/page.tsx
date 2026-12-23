@@ -25,7 +25,7 @@ export default async function AdminAffiliatesPage({ searchParams }: { searchPara
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold">Affiliates</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#4d6558]">Paid orders only. Commission is the partner ladder. A dash means product cost or shipping cost is not on file, so that profit cannot be calculated.</p>
+          <p className="mt-1 max-w-2xl text-sm text-[#4d6558]">Paid orders only. Commission is 20% of the discounted product subtotal, then 25% for life after 15 buyers.</p>
         </div>
         <div className="flex gap-3 text-sm font-semibold">
           <a className="underline" href={`/api/admin/affiliates/export/?kind=orders&${query.toString()}`}>Orders CSV</a>
@@ -68,7 +68,7 @@ export default async function AdminAffiliatesPage({ searchParams }: { searchPara
                 <td className="px-3 py-3 tabular-nums">{row.paidOrders}</td>
                 <td className="px-3 py-3 tabular-nums">{moneyCents(row.revenueCents)}</td>
                 <td className="px-3 py-3 tabular-nums">{row.units}</td>
-                <td className="px-3 py-3" title={row.commissionCents == null ? "Product cost or shipping cost is not on file, so profit cannot be calculated." : undefined}>{moneyOrDash(row.commissionCents)}</td>
+                <td className="px-3 py-3">{moneyOrDash(row.commissionCents)}</td>
                 <td className="px-3 py-3" title={row.owedCents == null ? "Owed cannot be totaled until every paid order in the range has a commission." : undefined}>{moneyOrDash(row.owedCents)}</td>
               </tr>
             ))}

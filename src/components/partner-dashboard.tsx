@@ -1,7 +1,7 @@
 import { CopyText } from "@/components/copy-text";
 import { PayoutStrip, ShareLink } from "@/components/partner-share";
 import { moneyExact } from "@/lib/catalog";
-import { cashMinimumCents, ladderProgress, rewardsTeaser } from "@/lib/partners";
+import { cashMinimumCents, ladderProgress } from "@/lib/partners";
 import type { PartnerView } from "@/lib/partners";
 import { requestPayoutAction, savePayoutAction, toggleCodeAction } from "@/app/partners/actions";
 import { BarChart3, Home, Link2, Megaphone, Wallet } from "lucide-react";
@@ -97,7 +97,7 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
 function CodeHero({ view }: { view: PartnerView }) {
   return (
     <article className="rounded-3xl bg-[#14342f] p-5 text-white max-md:text-center">
-      <p className="text-sm text-[#c9dbd2]">Your code · 10% off for your audience</p>
+      <p className="text-sm text-[#c9dbd2]">Your code · extra 10% off on top of storewide sales</p>
       <p className="mt-1 text-4xl font-bold tracking-tight break-all">{view.code}</p>
       <div className="mt-4 grid gap-2">
         <CopyText value={view.link} label="Copy link" className="h-12 w-full border-white bg-white text-[#14342f]" />
@@ -112,11 +112,7 @@ function Overview({ view }: { view: PartnerView }) {
   const remaining = ladder.next ? Math.max(0, ladder.next.at - view.customers) : 0;
   const nextLine = !ladder.next
     ? "25% for life is unlocked."
-    : ladder.next.at === 5
-      ? `${remaining} more ${remaining === 1 ? "referral" : "referrals"} to a free vial`
-      : ladder.next.at === 9
-        ? `${remaining} more referrals to $100 credit`
-        : `${remaining} more referrals to 25% for life`;
+    : `${remaining} more ${remaining === 1 ? "buyer" : "buyers"} to 25% for life`;
   const tiles = [
     ["Payable", dollars(view.payableCents), true],
     ["Accruing", dollars(view.accruingCents), false],
@@ -136,12 +132,12 @@ function Overview({ view }: { view: PartnerView }) {
         ))}
       </div>
       <article className="rounded-2xl bg-white p-4 max-md:text-center">
-        <h2 className="text-lg font-bold">Next reward</h2>
+        <h2 className="text-lg font-bold">25% for life</h2>
         <p className="mt-1 text-base font-semibold">{nextLine}</p>
-        <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#e6ebe6] max-md:mx-auto max-md:max-w-[240px]" role="progressbar" aria-valuenow={Math.round(ladder.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to the next reward">
+        <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#e6ebe6] max-md:mx-auto max-md:max-w-[240px]" role="progressbar" aria-valuenow={Math.round(ladder.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to 25% for life">
           <div className="h-full rounded-full bg-[#184a3c]" style={{ width: `${Math.round(ladder.progress * 100)}%` }} />
         </div>
-        <p className="mt-3 text-sm text-[#4d6558]">{rewardsTeaser}</p>
+        <p className="mt-3 text-sm text-[#4d6558]">You earn 20% on every referred order. At 15 different buyers, that becomes 25% for life.</p>
       </article>
     </section>
   );
@@ -240,8 +236,7 @@ function Ledger({ view }: { view: PartnerView }) {
     <section className="grid gap-3">
       <article className="rounded-2xl bg-white p-4 text-base leading-relaxed">
         <h2 className="text-lg font-bold">How the rate works</h2>
-        <p className="mt-2">Orders 1 to 3 pay the order profit: discounted product subtotal, minus product cost, minus the recorded shipping cost, minus 3% processing, and never below $0. If a cost is missing, the row stays in pending review.</p>
-        <p className="mt-2">From order 4, the rate is 20% of the discounted product subtotal. Shipping is not included. After 15 referred customers with a paid order, the rate is 25%. Store credit pays double. A refund or a self-referral reverses the row. Approval is 14 days after the order ships.</p>
+        <p className="mt-2">Every referred paid order earns 20% of the discounted product subtotal, starting with the first order. Shipping is not included. After 15 different buyers with a paid order, the rate is 25% for life. A refund or a self-referral reverses the row. Approval is 14 days after the order ships.</p>
       </article>
       <div className="grid gap-2 md:hidden">
         {view.ledger.map((row) => (
@@ -264,18 +259,16 @@ function Ledger({ view }: { view: PartnerView }) {
               <th className="px-4 py-3">Order</th>
               <th className="px-4 py-3">Kind</th>
               <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Cash</th>
-              <th className="px-4 py-3">Credit</th>
+              <th className="px-4 py-3">Amount</th>
             </tr>
           </thead>
           <tbody>
             {view.ledger.map((row) => (
               <tr key={row.id} className="border-t border-[#e6ebe6]">
                 <td className="px-4 py-3 font-mono">{row.orderNumber}</td>
-                <td className="px-4 py-3">{row.kind === "profit" ? "Profit" : "Percent"}</td>
+                <td className="px-4 py-3">Percent</td>
                 <td className="px-4 py-3">{statusLabel(row.status)}{row.note ? ` · ${row.note.replace(/_/g, " ")}` : ""}</td>
                 <td className="px-4 py-3 tabular-nums">{dollars(row.amountCents)}</td>
-                <td className="px-4 py-3 tabular-nums">{dollars(row.creditCents)}</td>
               </tr>
             ))}
           </tbody>
@@ -291,7 +284,7 @@ function Money({ view }: { view: PartnerView }) {
     <div className="grid gap-4">
       <section className="rounded-2xl bg-white p-5">
         <h2 className="text-lg font-bold">Payouts</h2>
-        <p className="mt-2 text-base text-[#4d6558]">Cash payouts start at {minimum}. PayPal, Venmo, Zelle, and ACH are paid manually by admin. Store credit pays 2× the commission. Nothing is sent automatically.</p>
+        <p className="mt-2 text-base text-[#4d6558]">Cash payouts start at {minimum}. PayPal, Venmo, Zelle, and ACH are paid manually by admin. Nothing is sent automatically.</p>
         {view.preview ? <p className="mt-4 text-base">Payout choices are saved on a signed-in partner account.</p> : (
           <form action={savePayoutAction} className="mt-4 grid gap-3">
             <fieldset className="grid gap-2 text-base">
@@ -318,7 +311,7 @@ function Money({ view }: { view: PartnerView }) {
                 <option value="venmo">Venmo</option>
                 <option value="zelle">Zelle</option>
                 <option value="ach">ACH</option>
-                <option value="credit">ResearchPX store credit (2×)</option>
+                {view.payoutMethod === "credit" ? <option value="credit">ResearchPX store credit</option> : null}
               </select>
             </label>
             <label className="grid gap-1 text-base font-semibold">
