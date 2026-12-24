@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 const STORAGE_KEY = "rpx.ageUntil";
 const COOKIE = "rpx_age_ok";
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+
+type Pending = { kind: "href"; href: string } | { kind: "click"; node: HTMLElement };
 
 function expiry() {
   return Date.now() + THIRTY_DAYS;
@@ -35,27 +37,99 @@ function remember() {
   document.cookie = `${COOKIE}=${until}; Max-Age=${THIRTY_DAYS / 1000}; Path=/; SameSite=Lax`;
 }
 
+function normalize(pathname: string) {
+  if (!pathname || pathname === "/") return "/";
+  return pathname.endsWith("/") ? pathname : `${pathname}/`;
+}
+
 function legalPath(pathname: string) {
-  return pathname.startsWith("/terms") || pathname.startsWith("/privacy") || pathname.startsWith("/research-policy");
+  const path = normalize(pathname);
+  return path.startsWith("/terms/") || path.startsWith("/privacy/") || path.startsWith("/research-policy/");
+}
+
+function homePath(pathname: string) {
+  return normalize(pathname) === "/";
+}
+
+function destination(href: string) {
+  try {
+    const url = new URL(href, window.location.origin);
+    if (url.origin !== window.location.origin) return url.href;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return href;
+  }
+}
+
+function staysOnHome(href: string) {
+  const next = destination(href);
+  if (next.startsWith("http")) return false;
+  const path = next.split("?")[0]?.split("#")[0] || "/";
+  return normalize(path) === "/" || legalPath(path);
 }
 
 export function AgeGate() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [age, setAge] = useState(false);
   const [research, setResearch] = useState(false);
+  const [direct, setDirect] = useState(false);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const pendingRef = useRef<Pending | null>(null);
+  const pathRef = useRef(pathname);
   const ready = age && research;
-  const legal = legalPath(pathname);
+  pathRef.current = pathname;
 
   useEffect(() => {
-    if (legal) {
+    if (readUntil() || legalPath(pathname)) {
       setOpen(false);
+      setDirect(false);
       return;
     }
-    setOpen(!readUntil());
-  }, [legal]);
+    if (!homePath(pathname)) {
+      pendingRef.current = null;
+      setDirect(true);
+      setOpen(true);
+      return;
+    }
+    if (!pendingRef.current) {
+      setDirect(false);
+      setOpen(false);
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (readUntil() || event.defaultPrevented || event.button !== 0) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".age-gate")) return;
+      if (!homePath(pathRef.current) || legalPath(pathRef.current)) return;
+
+      const control = target.closest("a[href], button");
+      if (!(control instanceof HTMLElement)) return;
+      if (control instanceof HTMLAnchorElement) {
+        const href = control.getAttribute("href");
+        if (!href || href.startsWith("#") || staysOnHome(href)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        pendingRef.current = { kind: "href", href: destination(href) };
+      } else {
+        event.preventDefault();
+        event.stopPropagation();
+        pendingRef.current = { kind: "click", node: control };
+      }
+      setDirect(false);
+      setAge(false);
+      setResearch(false);
+      setOpen(true);
+    }
+
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +150,11 @@ export function AgeGate() {
     focusable()[0]?.focus();
 
     function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        decline();
+        return;
+      }
       if (event.key !== "Tab") return;
       const items = focusable();
       if (!items.length) return;
@@ -97,84 +176,97 @@ export function AgeGate() {
       document.removeEventListener("keydown", onKey);
       previous?.focus();
     };
-  }, [open]);
+  }, [open, direct]);
+
+  function decline() {
+    pendingRef.current = null;
+    setAge(false);
+    setResearch(false);
+    if (direct || !homePath(pathRef.current)) {
+      setOpen(false);
+      router.push("/");
+      return;
+    }
+    setOpen(false);
+  }
+
+  function confirm() {
+    if (!ready) return;
+    remember();
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    setOpen(false);
+    setDirect(false);
+    if (!pending) return;
+    if (pending.kind === "href") {
+      if (pending.href.startsWith("http")) window.location.assign(pending.href);
+      else router.push(pending.href);
+      return;
+    }
+    pending.node.click();
+  }
 
   if (!open) return null;
 
   return (
-    <div
-      ref={panelRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      className="age-gate fixed inset-0 z-[80] grid min-h-dvh min-w-0 grid-cols-1 overflow-x-hidden overflow-y-auto bg-[#0b1614] lg:h-dvh lg:grid-cols-2 lg:overflow-hidden"
-    >
-      <div className="flex min-w-0 flex-col justify-between px-5 py-6 text-white sm:px-10 sm:py-10 lg:overflow-y-auto lg:px-14 lg:py-12">
-        <div className="mx-auto w-full max-w-[34rem]">
-          <p className="text-[1.35rem] font-[750] tracking-[-0.05em]">
-            Research<span className="text-[#2bf28a]">PX</span>
+    <div className="age-gate fixed inset-0 z-[80] grid place-items-end bg-[#0e1712]/45 p-0 sm:place-items-center sm:p-6" role="presentation">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="grid max-h-[100dvh] w-full max-w-[920px] overflow-y-auto rounded-t-[22px] bg-white text-[#0e1712] shadow-[0_24px_80px_rgba(7,61,36,0.28)] sm:max-h-[min(92dvh,760px)] sm:rounded-[22px] lg:grid-cols-[1.05fr_0.95fr] lg:overflow-hidden"
+      >
+        <div className="flex min-w-0 flex-col px-5 py-6 sm:px-8 sm:py-8">
+          <p className="text-[1.2rem] font-extrabold tracking-[-0.04em]">
+            Research<span className="text-[#087a43]">PX</span>
           </p>
-          <h2 id={titleId} className="mt-8 text-[2.65rem] leading-[0.9] font-[750] tracking-[-0.055em] text-balance sm:mt-12 sm:text-6xl lg:text-[4.4rem]">
-            Researcher
-            <br />
-            verification<span className="text-[#2bf28a]">.</span>
+          <p className="mt-5 text-xs font-bold tracking-[0.14em] text-[#087a43] uppercase">Researcher confirmation</p>
+          <h2 id={titleId} className="mt-2 text-[2rem] leading-[0.95] font-extrabold tracking-[-0.04em] sm:text-[2.6rem]">
+            Confirm you are a researcher.
           </h2>
-          <p className="mt-4 max-w-[36rem] text-sm leading-relaxed text-[#c5d0cb] sm:mt-6 sm:text-[0.95rem]">
-            ResearchPX supplies research compounds strictly for in-vitro laboratory research — not for human or veterinary consumption. By entering you confirm you are at least 21 and agree to our{" "}
-            <Link href="/terms/" className="text-white underline underline-offset-4">
-              Terms
-            </Link>
+          <p className="mt-3 text-sm leading-relaxed text-[#56655c]">
+            ResearchPX supplies research compounds strictly for in-vitro laboratory research — not for human or veterinary consumption. Confirm you are at least 21 and agree to our{" "}
+            <Link href="/terms/" className="font-semibold text-[#087a43] underline underline-offset-4">Terms</Link>
             ,{" "}
-            <Link href="/research-policy/" className="text-white underline underline-offset-4">
-              Research Use Only Policy
-            </Link>
+            <Link href="/research-policy/" className="font-semibold text-[#087a43] underline underline-offset-4">Research Use Only Policy</Link>
             , and{" "}
-            <Link href="/privacy/" className="text-white underline underline-offset-4">
-              Privacy Policy
-            </Link>
+            <Link href="/privacy/" className="font-semibold text-[#087a43] underline underline-offset-4">Privacy Policy</Link>
             .
           </p>
-          <div className="mt-5 grid gap-2.5 sm:mt-8">
+          <div className="mt-5 grid gap-2.5">
             <CheckCard checked={age} onChange={setAge}>
-              I am at least <strong className="font-semibold text-white">21 years of age.</strong>
+              I am at least <strong className="font-semibold text-[#0e1712]">21 years of age.</strong>
             </CheckCard>
             <CheckCard checked={research} onChange={setResearch}>
-              I confirm I am a <strong className="font-semibold text-white">qualified researcher</strong> purchasing for{" "}
-              <strong className="font-semibold text-white">in vitro / laboratory research</strong> only — not for human or veterinary use.
+              I confirm I am a <strong className="font-semibold text-[#0e1712]">qualified researcher</strong> purchasing for{" "}
+              <strong className="font-semibold text-[#0e1712]">in vitro / laboratory research</strong> only — not for human or veterinary use.
             </CheckCard>
           </div>
           <button
             type="button"
-            className={`mt-5 inline-flex h-12 w-full items-center justify-center rounded-full px-6 text-base font-extrabold transition sm:mt-6 sm:w-auto sm:min-w-56 ${ready ? "bg-[#2bf28a] text-[#031a0e] hover:bg-[#5df6a6]" : "cursor-not-allowed bg-[#2bf28a]/35 text-[#031a0e]/45"}`}
+            className={`mt-5 inline-flex h-12 w-full items-center justify-center rounded-[10px] px-6 text-base font-extrabold ${ready ? "bg-[#087a43] text-white hover:bg-[#066536]" : "cursor-not-allowed bg-[#087a43]/30 text-white"}`}
             disabled={!ready}
-            onClick={() => {
-              if (!ready) return;
-              remember();
-              setOpen(false);
-            }}
+            onClick={confirm}
           >
-            Enter ResearchPX →
+            I Confirm — Enter
           </button>
-          <p className="mt-4 max-w-[34rem] text-xs leading-relaxed text-[#9aaba4]">
+          <p className="mt-3 text-xs leading-relaxed text-[#56655c]">
             By proceeding you affirm the statements above are true. Products are not for human or veterinary use, not for use in diagnostic procedures, and have not been evaluated by the U.S. Food and Drug Administration.
           </p>
-          <p className="mt-5 text-sm text-[#c5d0cb]">
-            Not a researcher?{" "}
-            <a href="https://www.google.com" className="underline underline-offset-4">
-              Exit
-            </a>
-          </p>
+          <button type="button" className="mt-4 self-start text-sm font-semibold text-[#087a43] underline underline-offset-4" onClick={decline}>
+            {direct ? "Exit to homepage" : "Not now"}
+          </button>
         </div>
-      </div>
-      <div className="relative aspect-[3/4] w-full min-w-0 bg-[#10211c] lg:aspect-auto lg:h-full lg:min-h-dvh">
-        <Image
-          src="/images/welcome-gate-vials.jpg"
-          alt="A gloved hand holding ResearchPX BPC-157 10 mg and GHK-Cu 50 mg vials."
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover object-center"
-        />
+        <div className="relative hidden min-h-[280px] bg-[#e2f0e8] lg:block">
+          <Image
+            src="/images/welcome-gate-vials.jpg"
+            alt="A gloved hand holding ResearchPX BPC-157 10 mg and GHK-Cu 50 mg vials."
+            fill
+            sizes="420px"
+            className="object-cover object-center"
+          />
+        </div>
       </div>
     </div>
   );
@@ -191,17 +283,17 @@ function CheckCard({
 }) {
   return (
     <label
-      className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-snug text-[#d5dfdb] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#2bf28a] sm:px-4 sm:py-3.5 ${
-        checked ? "border-[#2bf28a] bg-[#2bf28a]/12" : "border-[#ffffff14] hover:border-[#2bf28a40] hover:bg-white/[0.03]"
+      className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-snug text-[#2c2f2d] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#087a43] ${
+        checked ? "border-[#087a43] bg-[#f4f9f6]" : "border-[#e6e1d8] hover:border-[#087a43]/40"
       }`}
     >
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="sr-only" />
       <span
         aria-hidden="true"
-        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border ${checked ? "border-[#2bf28a] bg-[#2bf28a] text-[#031a0e]" : "border-white/35 bg-transparent"}`}
+        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border ${checked ? "border-[#087a43] bg-[#087a43] text-white" : "border-[#b7c4bc] bg-white"}`}
       >
         {checked && (
-          <svg viewBox="0 0 16 16" className="size-3.5 text-[#031a0e]">
+          <svg viewBox="0 0 16 16" className="size-3.5">
             <path d="M3.2 8.2 6.4 11.4 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         )}
