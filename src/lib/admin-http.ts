@@ -11,7 +11,7 @@ export function adminNotFound() {
   });
 }
 
-export const orderStatusFilters = ["all", "pending_card", "pending_bank", "pending_crypto", "paid", "payment_failed"] as const;
+export const orderStatusFilters = ["all", "pending_zelle", "pending_card", "pending_bank", "pending_crypto", "paid", "payment_failed"] as const;
 export type OrderStatusFilter = (typeof orderStatusFilters)[number];
 
 export function parseOrderStatus(value: string | undefined): OrderStatusFilter {

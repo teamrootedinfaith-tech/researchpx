@@ -41,6 +41,7 @@ export function StatusPill({ label, tone }: { label: string; tone: "green" | "am
 export function orderStatus(status: string) {
   if (status === "paid") return { label: "Paid", tone: "green" as const };
   if (status === "payment_failed") return { label: "Failed", tone: "red" as const };
+  if (status === "pending_zelle") return { label: "Awaiting Zelle payment", tone: "amber" as const };
   if (status === "pending_card") return { label: "Card pending", tone: "amber" as const };
   if (status === "pending_bank") return { label: "Bank pending", tone: "amber" as const };
   if (status === "pending_crypto") return { label: "Crypto pending", tone: "amber" as const };
@@ -48,6 +49,7 @@ export function orderStatus(status: string) {
 }
 
 export function paymentLabel(method: string) {
+  if (method === "zelle") return "Zelle";
   if (method === "card") return "Card";
   if (method === "bank") return "Bank";
   if (method === "crypto") return "Crypto";

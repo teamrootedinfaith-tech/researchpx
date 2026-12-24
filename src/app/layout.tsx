@@ -5,13 +5,8 @@ import { XClick, XPixel } from "@/components/x-pixel";
 import localFont from "next/font/local";
 import { CartProvider } from "@/components/cart-provider";
 import { StockProvider } from "@/components/stock-provider";
-import { CartSheet } from "@/components/cart-sheet";
-import { AgeGate } from "@/components/age-gate";
-import { EligibilityDialog } from "@/components/eligibility-dialog";
 import { PartnerRef } from "@/components/partner-ref";
-import { PromoBanner } from "@/components/promo-banner";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { StoreChrome } from "@/components/store-chrome";
 import { site } from "@/config";
 import { loadCompareAt, loadPriceOverrides } from "@/lib/stock-db";
 import "./globals.css";
@@ -85,17 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <StockProvider initialPrices={initialPrices} initialCompare={initialCompare}>
         <CartProvider>
-          <div className="sticky top-0 z-40 bg-[#efeee9]">
-            <PromoBanner />
-            <SiteHeader />
-          </div>
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <SiteFooter />
-          <AgeGate />
-          <EligibilityDialog />
-          <CartSheet />
+          <StoreChrome>{children}</StoreChrome>
         </CartProvider>
         </StockProvider>
         <PartnerRef />

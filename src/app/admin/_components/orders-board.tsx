@@ -1,6 +1,6 @@
 "use client";
 
-import { Bitcoin, CreditCard, Landmark } from "lucide-react";
+import { Bitcoin, CreditCard, Landmark, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { FulfillmentBadge, PaymentBadge } from "@/app/admin/_components/status-badge";
@@ -18,6 +18,7 @@ export type OrderBoardRow = {
 
 function MethodIcon({ method }: { method: string }) {
   const className = "size-3.5 text-[#4d6558]";
+  if (method === "zelle") return <Send className={className} aria-label="Zelle" />;
   if (method === "bank") return <Landmark className={className} aria-label="Bank" />;
   if (method === "crypto") return <Bitcoin className={className} aria-label="Crypto" />;
   return <CreditCard className={className} aria-label="Card" />;

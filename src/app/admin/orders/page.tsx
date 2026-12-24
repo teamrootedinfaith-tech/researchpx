@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 const filterLabel: Record<(typeof orderStatusFilters)[number], string> = {
   all: "All",
+  pending_zelle: "Zelle pending",
   pending_card: "Card pending",
   pending_bank: "Bank pending",
   pending_crypto: "Crypto pending",

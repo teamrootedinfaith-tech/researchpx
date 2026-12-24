@@ -22,5 +22,8 @@ export function noticeText(notice: string | undefined) {
   if (notice === "invalid") return "That count could not be saved.";
   if (notice === "compare") return "Compare-at must be blank or greater than the price.";
   if (notice === "price") return "Price must be a positive number.";
+  if (notice === "paid") return "Payment marked as received.";
+  if (notice === "already-paid") return "This order was already marked paid.";
+  if (notice === "unpaid") return "Only pending Zelle, bank, or crypto orders can be marked paid here.";
   return "";
 }

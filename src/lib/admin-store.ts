@@ -11,6 +11,8 @@ import { adminPageSize, type OrderStatusFilter } from "@/lib/admin-http";
 import { summarizePaidSales, type SalesRange } from "@/lib/admin-sales";
 import { prisma } from "@/lib/db";
 import { emailConfigured, sendTransactionalEmail } from "@/lib/email";
+import { decrementPaidStock } from "@/lib/stock-db";
+import { syncPartner } from "@/lib/partner-store";
 import { isListed } from "@/lib/catalog";
 import { lotForSku } from "@/lib/lots";
 import { buildShippingNotice, shippingEmailPlan } from "@/lib/shipping-notice";
@@ -152,6 +154,25 @@ export async function saveAdminInventory(sku: string, onHand: number, threshold:
   });
   revalidatePath("/", "layout");
   return { ok: true as const };
+}
+
+export async function markOrderPaid(number: string) {
+  await onlyAdmin();
+  const order = await prisma.order.findUnique({ where: { number }, include: { lines: true } });
+  if (!order) return { ok: false as const, status: 404 as const };
+  if (order.status === "paid") return { ok: true as const, already: true as const };
+  if (!["pending_zelle", "pending_bank", "pending_crypto"].includes(order.status)) {
+    return { ok: false as const, status: 400 as const };
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.order.update({
+      where: { id: order.id },
+      data: { status: "paid", paymentFailureReason: "" },
+    });
+    await decrementPaidStock(tx, order.lines);
+  });
+  if (order.partnerId) await syncPartner(order.partnerId);
+  return { ok: true as const, already: false as const };
 }
 
 export async function markOrderShipped(number: string, carrierInput: string, trackingInput: string) {

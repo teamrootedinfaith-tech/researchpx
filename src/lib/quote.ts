@@ -12,7 +12,7 @@ import { memberDiscountEligible, membershipRate, pointsMultiplier, type Membersh
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { liveListPrice } from "@/lib/live-price";
 
-export type PaymentChoice = "card" | "bank" | "crypto";
+export type PaymentChoice = "card" | "bank" | "crypto" | "zelle";
 
 export function quoteCart(input: {
   lines: { sku: string; quantity: number; cadence?: Cadence | null }[];
@@ -65,7 +65,7 @@ export function quoteCart(input: {
   const membershipAmount = roundMoney(
     priced.reduce((sum, line) => sum + (line.memberEligible ? line.listPrice * line.quantity * memberRate : 0), 0),
   );
-  const bankAmount = input.paymentMethod === "card" ? 0 : roundMoney(merchandise * manualPaymentDiscount);
+  const bankAmount = input.paymentMethod === "bank" || input.paymentMethod === "crypto" ? roundMoney(merchandise * manualPaymentDiscount) : 0;
   const candidates = [
     subscribeAmount > 0 ? { kind: "subscribe" as const, rate: 0.1, amount: subscribeAmount } : null,
     membershipAmount > 0 ? { kind: "membership" as const, rate: memberRate, amount: membershipAmount } : null,

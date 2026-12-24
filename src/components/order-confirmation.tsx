@@ -1,187 +1,241 @@
-import { site, socialLinks } from "@/config";
-import { moneyExact } from "@/lib/catalog";
-import { membershipPriceSummary } from "@/lib/membership";
-import { formatOrderDate } from "@/lib/order-number";
-import { FlaskConical, Tag, Truck } from "lucide-react";
+"use client";
+
+import { moneyDue, zelleAmountCopy, zelleExpiryCopy, zelleMemoWarning, zellePhoneDigits } from "@/lib/zelle";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const trustIcons = {
-  HPLC: FlaskConical,
-  LOT: Tag,
-  SHIP: Truck,
-} as const;
-
-const steps = ["Received", "Packed & lot-verified", "Shipped", "Delivered"];
+const CONFIRM_KEY = "researchpx.zelleConfirmation";
 
 export type ConfirmationLine = {
   name: string;
   size: string;
   quantity: number;
-  lot: string;
-  coaPath?: string;
-  coaUrl?: string;
+  lot?: string;
   image?: string;
   unitCents?: number;
-  attached?: boolean;
 };
+
+type ConfirmationData = {
+  orderNumber: string;
+  status?: string;
+  email?: string;
+  lines?: ConfirmationLine[];
+  total?: number;
+  merchandise?: number;
+  promo?: number;
+  shipping?: number;
+  shippingMethod?: string;
+  zelleRecipientName?: string;
+  zelleRecipientPhone?: string;
+};
+
+function shippingLabel(method?: string) {
+  return method === "overnight" ? "Overnight Shipping" : "Priority 2–3 Day";
+}
 
 export function OrderConfirmation({
   orderNumber,
-  email,
-  guest,
-  communityUrl,
-  lines,
-  total,
-  placedAt,
-  note,
+  recipientName,
+  recipientPhone,
 }: {
   orderNumber: string;
-  email: string;
-  guest: boolean;
-  communityUrl?: string | null;
-  lines: ConfirmationLine[];
-  total?: number;
-  placedAt?: string;
-  note?: string;
+  recipientName: string;
+  recipientPhone: string;
 }) {
-  const signoff = site.founderName.trim() || "The ResearchPX team";
-  const shippingLine = site.shipsNextBusinessDay ? "Ships in 1 business day" : "Tracked shipping on every order";
-  const socials = socialLinks.filter((item) => item.href && item.label);
-  const trusts = [
-    ["HPLC", "Third-party HPLC tested", "Accumark Labs certificates name the lot, the date, and the HPLC results printed on them."],
-    ["LOT", "Lot-matched COA", "The lot on this page is the lot on the certificate for that size."],
-    ["SHIP", "Free 2–3 Day Priority Shipping on $200+", shippingLine],
-  ];
+  const [data, setData] = useState<ConfirmationData | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      if (!orderNumber) {
+        setError("That order was not found.");
+        return;
+      }
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(CONFIRM_KEY) || "null") as ConfirmationData | null;
+        if (cached?.orderNumber === orderNumber) {
+          if (!cancelled) setData(cached);
+        }
+      } catch {
+        /* ignore */
+      }
+      const response = await fetch(`/api/orders/confirmation/?order=${encodeURIComponent(orderNumber)}`);
+      const body = (await response.json().catch(() => ({}))) as ConfirmationData & { error?: string };
+      if (cancelled) return;
+      if (!response.ok) {
+        setError(body.error || "That order was not found.");
+        return;
+      }
+      setData(body);
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [orderNumber]);
+
+  if (error && !data) {
+    return (
+      <main className="mx-auto w-full max-w-[640px] px-4 py-16 text-center">
+        <h1 className="font-[family-name:var(--font-archivo)] text-[28px] font-extrabold">Order not found</h1>
+        <p className="mt-3 text-[#56655c]">{error}</p>
+        <Link href="/catalog/" className="mt-6 inline-flex h-[52px] items-center rounded-[13px] border-[1.5px] border-[#087a43] px-7 font-bold text-[#087a43]">Back to catalog →</Link>
+      </main>
+    );
+  }
+
+  if (!data) return <p className="px-5 py-16 text-center">Loading your order…</p>;
+
+  const total = typeof data.total === "number" ? data.total : 0;
+  const name = data.zelleRecipientName || recipientName;
+  const phone = data.zelleRecipientPhone || recipientPhone;
+  const lines = data.lines ?? [];
+  const summary = lines.map((line) => `${line.name} ${line.size} × ${line.quantity}`).join(" · ");
 
   return (
-    <article className="mt-6 min-w-0 overflow-hidden rounded-[18px] border border-[#e3ebe6] bg-white" data-testid="order-confirmation">
-      <header className="border-b border-[#dcdcd8] bg-[#fafaf8] px-5 py-4">
-        <p className="text-[22px] leading-none font-[750] tracking-[-0.04em] text-[#0d0d0d]">
-          Research<span className="text-[#087a43]">PX</span>
-        </p>
-      </header>
-      <p className="bg-[#efeee9] px-5 py-1.5 text-[11px] leading-snug text-[#55585a]">Research use only. Not for human or veterinary use. 21+.</p>
-      <div className="grid gap-6 px-4 py-6 sm:px-6">
-        <div>
-          <h1 className="text-[2rem] leading-[1.05] font-[750] tracking-[-0.04em] text-[#14342f] sm:text-5xl">You&apos;re in. Order confirmed.</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#4d6558]">The lot paperwork for this order is right here.</p>
-        </div>
-        <div className="grid gap-3 rounded-2xl bg-[#f7faf8] px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.14em] text-[#48745e]">ORDER</p>
-            <p className="mt-1 text-lg font-semibold">{orderNumber}</p>
+    <main className="mx-auto w-full max-w-[1160px] px-4 md:px-8">
+      <div className="mx-auto max-w-[640px] pt-8 md:pt-11" data-testid="order-confirmation">
+        <div className="mb-6 text-center md:mb-[26px]">
+          <div className="mx-auto mb-3.5 grid size-14 place-items-center rounded-full bg-[#087a43] text-white shadow-[0_0_0_8px_#e3f1e9] md:mb-4 md:size-16">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" className="size-7 md:size-8"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </div>
-          <div className="sm:text-right">
-            {placedAt ? <p className="text-sm text-[#4d6558]">{formatOrderDate(placedAt)}</p> : null}
-            {typeof total === "number" ? <p className="text-xl font-semibold tabular-nums">{moneyExact(total)}</p> : null}
+          <h1 className="font-[family-name:var(--font-archivo)] text-[28px] leading-[1.1] font-extrabold tracking-[-0.02em] md:text-[34px]">Your order is placed.</h1>
+          <div className="mt-3 flex flex-col items-center gap-2 text-sm text-[#56655c] md:flex-row md:justify-center md:gap-2.5 md:text-[15px]">
+            <span>Order number <b className="font-bold text-[#0e1712] tabular-nums">{data.orderNumber}</b></span>
+            <span className="hidden size-1 rounded-full bg-[#b7c4bc] md:block" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f1dcae] bg-[#fff6e3] px-[11px] py-1 text-[13px] font-bold text-[#8a5a00]">
+              <i className="block size-[7px] rounded-full bg-[#e0a020]" />
+              Awaiting Zelle payment
+            </span>
           </div>
         </div>
-        {note ? <p className="rounded-xl border border-[#e3ebe6] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-[#3e574c]">{note}</p> : null}
-        <ul className="grid gap-3">
-          {lines.map((line) => {
-            const href = "/documents/#request";
-            const price = typeof line.unitCents === "number" ? moneyExact((line.unitCents / 100) * line.quantity) : "";
-            return (
-              <li key={`${line.name}-${line.size}-${line.lot}`} className="grid grid-cols-[80px_minmax(0,1fr)] gap-3 rounded-2xl border border-[#e3ebe6] p-3">
-                {line.image ? (
-                  <img src={line.image} alt={`ResearchPX ${line.name} ${line.size} vial`} width={1080} height={1080} className="aspect-square w-20 rounded-xl bg-[#f6f7f5] object-contain" />
-                ) : (
-                  <div className="aspect-square w-20 rounded-xl bg-[#f6f7f5]" />
-                )}
-                <div className="min-w-0">
-                  <p className="font-semibold leading-tight">{line.name}</p>
-                  <p className="mt-1 text-sm text-[#4d6558]">{line.size} · Qty {line.quantity}</p>
-                  {price ? <p className="mt-1 font-semibold tabular-nums">{price}</p> : null}
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-[#e7f3ea] px-2.5 py-1 text-xs font-semibold text-[#184a3c]">{line.lot ? `Lot ${line.lot}` : "No lot posted"}</span>
-                    <span className="rounded-full bg-[#f4f7f5] px-2.5 py-1 text-xs font-semibold text-[#184a3c]">COA on request</span>
-                  </div>
-                  <Link href={href} className="mt-3 inline-flex h-11 items-center rounded-full bg-[#14342f] px-4 text-sm font-semibold text-white">Request COA</Link>
+
+        <section className="overflow-hidden rounded-[18px] border border-[#e1e8e4] border-t-[5px] border-t-[#087a43] bg-white shadow-[0_14px_40px_-24px_rgba(14,23,18,.28)] md:rounded-[20px]" aria-labelledby="payh">
+          <div className="flex items-center gap-3 border-b border-[#e1e8e4] px-4 py-[18px] md:gap-3.5 md:px-[26px] md:py-[22px]">
+            <span className="inline-grid size-[46px] shrink-0 place-items-center rounded-[13px] bg-[#6D1ED4]">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="size-[25px]"><path d="M6.2 4.5h11.6c.6 0 .9.7.5 1.1L9.9 16.4c-.3.3-.1.8.3.8h4.2v-1.9c0-.5.6-.8 1-.4l3.6 3.1c.3.3.3.8 0 1l-3.6 3.1c-.4.3-1 .1-1-.4v-1.9H6.2c-.6 0-.9-.7-.5-1.1l8.4-10.8c.3-.3.1-.8-.3-.8H9.6v1.9c0 .5-.6.8-1 .4L5 6.3c-.3-.3-.3-.8 0-1l3.6-3.1c.4-.3 1-.1 1 .4v1.9z" fill="#fff" /></svg>
+            </span>
+            <div>
+              <h2 id="payh" className="font-[family-name:var(--font-archivo)] text-xl leading-[1.15] font-extrabold md:text-[22px]">Pay with Zelle</h2>
+              <p className="mt-px text-sm text-[#56655c]">Send from your bank&apos;s app</p>
+            </div>
+            <div className="ml-auto hidden text-right md:block">
+              <small className="block text-xs font-semibold tracking-[0.04em] text-[#56655c] uppercase">Amount due</small>
+              <b className="font-[family-name:var(--font-archivo)] text-xl font-extrabold">{moneyDue(total)}</b>
+            </div>
+          </div>
+          <div className="px-4 py-1 md:px-[26px] md:py-1.5">
+            <div className="grid grid-cols-[30px_minmax(0,1fr)] gap-3 border-b border-[#e1e8e4] py-5 md:grid-cols-[34px_minmax(0,1fr)] md:gap-3.5 md:py-[22px]">
+              <span className="grid size-[30px] place-items-center rounded-full border-[1.5px] border-[#cfe6d8] bg-[#f1f8f4] font-[family-name:var(--font-archivo)] text-sm font-extrabold text-[#087a43] md:size-[34px] md:text-[15px]">1</span>
+              <div>
+                <h3 className="pt-1 font-[family-name:var(--font-archivo)] text-base font-bold md:pt-[5px] md:text-[17px]">Send the exact total</h3>
+                <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[14px] border border-[#d6ebdf] bg-[#f1f8f4] py-3.5 pr-3 pl-4 md:pr-3.5 md:pl-5">
+                  <b className="font-[family-name:var(--font-archivo)] text-[36px] leading-none font-extrabold tracking-[-0.03em] md:text-[42px]">{moneyDue(total)}</b>
+                  <CopyButton value={zelleAmountCopy(total)} />
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-        <div>
-          <p className="font-mono text-[11px] tracking-[0.14em] text-[#48745e]">WHERE IT STANDS</p>
-          <ol className="mt-3 grid grid-cols-4 gap-2">
-            {steps.map((label, index) => (
-              <li key={label} className="min-w-0 text-center">
-                <span className={`mx-auto grid size-7 place-items-center rounded-full text-xs font-bold ${index === 0 ? "bg-[#14342f] text-white" : "bg-[#e7eee9] text-[#4d6558]"}`}>{index + 1}</span>
-                <p className={`mt-1.5 text-[11px] leading-tight ${index === 0 ? "font-semibold text-[#14342f]" : "text-[#4d6558]"}`}>{index === 0 ? `Now · ${label}` : label}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <p className="font-mono text-[11px] tracking-[0.14em] text-[#48745e]">WHAT WE CAN STAND BEHIND</p>
-          <ul className="mt-3 grid gap-2">
-            {trusts.map(([mark, title, body]) => {
-              const Icon = trustIcons[mark as keyof typeof trustIcons];
-              return (
-                <li key={mark} className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-3 rounded-xl bg-[#f7faf8] p-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-[#e7f3ea] text-[#438362]" role="img" aria-label={mark}>
-                    <Icon aria-hidden="true" className="size-5" strokeWidth={1.5} />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">{title}</p>
-                    <p className="mt-1 text-sm leading-snug text-[#4d6558]">{body}</p>
+                <div className="mt-3 rounded-[14px] border border-[#e1e8e4] px-3.5 py-1 md:px-[18px]">
+                  <div className="flex min-h-14 items-center justify-between gap-3 py-3">
+                    <span>
+                      <span className="block text-[12.5px] font-semibold text-[#56655c]">Recipient</span>
+                      <span className="block text-[17px] font-bold md:text-lg">{name}</span>
+                    </span>
                   </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl bg-[#f7faf8] p-4">
-          {site.founderPhoto ? (
-            <img src={site.founderPhoto} alt={signoff} width={56} height={56} className="size-14 rounded-full object-cover" />
-          ) : null}
-          <div className={site.founderPhoto ? "" : "col-span-2"}>
-            <p className="font-semibold">A note from us</p>
-            <p className="mt-2 text-sm leading-relaxed text-[#3e574c]">Glad this one is in motion. The lot on each vial is the lot on its certificate, and that file is the record for what is in the order. This note is not a use instruction.</p>
-            <p className="mt-3 text-sm font-semibold">{signoff}</p>
+                  <div className="flex min-h-14 items-center justify-between gap-3 border-t border-[#e1e8e4] py-3">
+                    <span>
+                      <span className="block text-[12.5px] font-semibold text-[#56655c]">Phone</span>
+                      <span className="block text-[17px] font-bold tabular-nums md:text-lg">{phone}</span>
+                    </span>
+                    <CopyButton value={zellePhoneDigits(phone)} compact />
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[13.5px] text-[#56655c]">Open your bank&apos;s app and choose Send with Zelle.</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-[30px_minmax(0,1fr)] gap-3 border-b border-[#e1e8e4] py-5 md:grid-cols-[34px_minmax(0,1fr)] md:gap-3.5 md:py-[22px]">
+              <span className="grid size-[30px] place-items-center rounded-full border-[1.5px] border-[#cfe6d8] bg-[#f1f8f4] font-[family-name:var(--font-archivo)] text-sm font-extrabold text-[#087a43] md:size-[34px] md:text-[15px]">2</span>
+              <div>
+                <h3 className="pt-1 font-[family-name:var(--font-archivo)] text-base font-bold md:pt-[5px] md:text-[17px]">Put ONLY your order number in the memo/note</h3>
+                <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[14px] border-2 border-[#087a43] bg-white py-2.5 pr-2.5 pl-4 md:py-2.5 md:pr-2.5 md:pl-5">
+                  <b className="font-[family-name:var(--font-jetbrains)] text-[21px] font-bold tracking-[0.02em] whitespace-nowrap md:text-[28px] md:tracking-[0.04em]">{data.orderNumber}</b>
+                  <CopyButton value={data.orderNumber} solid />
+                </div>
+                <p className="mt-2.5 flex items-start gap-2 text-[13.5px] text-[#243b30]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-[17px] shrink-0 text-[#b7791f]"><path d="M12 3.5L2.5 20h19z" /><path d="M12 10v4.5M12 17.3v.2" /></svg>
+                  <span>{zelleMemoWarning}</span>
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-[30px_minmax(0,1fr)] gap-3 py-5 md:grid-cols-[34px_minmax(0,1fr)] md:gap-3.5 md:py-[22px]">
+              <span className="grid size-[30px] place-items-center rounded-full border-[1.5px] border-[#cfe6d8] bg-[#f1f8f4] font-[family-name:var(--font-archivo)] text-sm font-extrabold text-[#087a43] md:size-[34px] md:text-[15px]">3</span>
+              <div>
+                <h3 className="pt-1 font-[family-name:var(--font-archivo)] text-base font-bold md:pt-[5px] md:text-[17px]">That&apos;s it</h3>
+                <p className="mt-2.5 text-[15px] text-[#243b30]">{zelleExpiryCopy}</p>
+              </div>
+            </div>
           </div>
         </section>
-        {communityUrl ? (
-          <section className="rounded-2xl bg-[#14342f] p-5 text-white">
-            <h2 className="text-2xl font-[750] tracking-[-0.03em]">Come say hello.</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#d5e6de]">A place for catalog questions. Not a use instruction.</p>
-            <a href={communityUrl} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#2bf28a] px-4 text-sm font-semibold text-[#031a0e]">Join the community</a>
-          </section>
-        ) : null}
-        {guest ? (
-          <section className="rounded-2xl border border-[#e3ebe6] p-5" data-testid="create-account-prompt">
-            <h2 className="text-2xl font-[750] tracking-[-0.03em]">Create an account to track orders and COAs</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#4d6558]">Optional. This email is already filled in, and signing up with it links this order to the account.</p>
-            <ul className="mt-3 grid gap-1 text-sm">
-              <li>Track orders</li>
-              <li>COA vault</li>
-              <li>Points once the email is verified</li>
-            </ul>
-            <Link href={`/account/signup/?email=${encodeURIComponent(email)}&next=/account/`} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#14342f] px-4 text-sm font-semibold text-white">
-              Create an account
+
+        <div className="mt-[22px] text-center">
+          {data.email ? (
+            <p className="inline-flex items-center gap-2 text-[14.5px] text-[#243b30]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[18px] shrink-0 text-[#087a43]"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+              <span>We also emailed these exact steps to {data.email}.</span>
+            </p>
+          ) : null}
+          <details className="mx-auto mt-4 rounded-[14px] border border-[#e1e8e4] bg-white text-left">
+            <summary className="flex cursor-pointer list-none flex-col items-start gap-1 px-3.5 py-3.5 text-sm text-[#243b30] md:flex-row md:items-center md:justify-between md:px-[18px] [&::-webkit-details-marker]:hidden">
+              <span>{summary}{summary ? " · " : ""}{shippingLabel(data.shippingMethod)} · Total <b>{moneyDue(total)}</b></span>
+              <span className="inline-flex items-center gap-1 text-[13.5px] font-bold text-[#087a43]">Details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-3.5"><path d="M6 9l6 6 6-6" /></svg></span>
+            </summary>
+            <div className="border-t border-[#e1e8e4] px-3.5 py-3.5 md:px-[18px]">
+              {lines.map((line) => (
+                <div key={`${line.name}-${line.size}`} className="flex items-center gap-3 border-b border-[#e1e8e4] pb-3">
+                  <span className="block size-14 shrink-0 overflow-hidden rounded-[10px] border border-[#e1e8e4] bg-[#eef5f0]">
+                    {line.image ? <img src={line.image} alt="" className="size-full object-cover" /> : null}
+                  </span>
+                  <span>
+                    <b className="block text-[14.5px]">{line.name}</b>
+                    <span className="block text-[13px] text-[#56655c]">{line.size} · {line.quantity}</span>
+                  </span>
+                  <span className="ml-auto font-bold">{typeof line.unitCents === "number" ? moneyDue((line.unitCents / 100) * line.quantity) : ""}</span>
+                </div>
+              ))}
+              {typeof data.merchandise === "number" ? <p className="mt-2 flex justify-between py-1 text-sm text-[#243b30]"><span>Subtotal</span><span>{moneyDue(data.merchandise)}</span></p> : null}
+              {typeof data.promo === "number" && data.promo > 0 ? <p className="flex justify-between py-1 text-sm text-[#087a43]"><span>Discount</span><span>−{moneyDue(data.promo)}</span></p> : null}
+              {typeof data.shipping === "number" ? <p className="flex justify-between py-1 text-sm text-[#243b30]"><span>Shipping ({shippingLabel(data.shippingMethod)})</span><span>{data.shipping === 0 ? "Free" : moneyDue(data.shipping)}</span></p> : null}
+              <p className="mt-1.5 flex justify-between border-t border-[#e1e8e4] pt-2.5 font-bold"><span>Total</span><span>{moneyDue(total)}</span></p>
+            </div>
+          </details>
+          <div>
+            <Link href="/catalog/" className="mt-[22px] inline-flex h-[52px] w-full items-center justify-center rounded-[13px] border-[1.5px] border-[#087a43] bg-white px-7 text-base font-bold text-[#087a43] hover:bg-[#f1f8f4] md:w-auto">
+              Back to catalog →
             </Link>
-          </section>
-        ) : null}
+          </div>
+        </div>
       </div>
-      <footer className="border-t border-[#dcdcd8] bg-[#fafaf8] px-5 py-5 text-sm leading-relaxed text-[#55585a]">
-        <p>{membershipPriceSummary()}</p>
-        {site.supportEmail ? <p className="mt-2">Support: <a className="text-[#0d0d0d] underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p> : null}
-        {socials.length ? (
-          <p className="mt-2 flex flex-wrap gap-3">
-            {socials.map((item) => (
-              <a key={item.href} href={item.href} className="font-semibold text-[#087a43]">{item.label}</a>
-            ))}
-          </p>
-        ) : null}
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          <Link href="/shipping/" className="text-[#0d0d0d] underline">Shipping</Link>
-          <Link href="/terms/" className="text-[#0d0d0d] underline">Terms</Link>
-          <Link href="/privacy/" className="text-[#0d0d0d] underline">Privacy</Link>
-          <Link href="/documents/" className="text-[#0d0d0d] underline">Documents</Link>
-        </p>
-        <p className="mt-3 text-[11px] text-[#55585a]">Research use only. Not for human or veterinary use. 21+.</p>
-      </footer>
-    </article>
+    </main>
+  );
+}
+
+function CopyButton({ value, solid = false, compact = false }: { value: string; solid?: boolean; compact?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[10px] font-bold ${solid ? "h-11 min-w-[92px] bg-[#087a43] px-3 text-[15px] text-white hover:bg-[#066536] md:h-[46px] md:min-w-[104px]" : compact ? "h-[38px] min-w-[86px] border-[1.5px] border-[#087a43] bg-white px-3 text-[14.5px] text-[#087a43] hover:bg-[#f1f8f4]" : "h-[42px] min-w-[92px] border-[1.5px] border-[#087a43] bg-white px-4 text-[14.5px] text-[#087a43] hover:bg-[#f1f8f4]"}`}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          /* clipboard may be blocked */
+        }
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1500);
+      }}
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
+      <span>{copied ? "Copied" : "Copy"}</span>
+    </button>
   );
 }

@@ -22,6 +22,7 @@ export async function prepareOrderConfirmation(
     createdAt: Date;
     shippingMethod?: string;
     shippingCents?: number;
+    paymentMethod?: string;
     lines: Line[];
   },
   options: { send: boolean },
@@ -45,6 +46,7 @@ export async function prepareOrderConfirmation(
     placedAt: order.createdAt,
     shippingMethod: order.shippingMethod ? shippingMethodLabel(order.shippingMethod) : undefined,
     shipping: order.shippingCents == null ? undefined : order.shippingCents / 100,
+    paymentMethod: order.paymentMethod,
   });
   const delivery = options.send
     ? await sendTransactionalEmail({
