@@ -2,7 +2,19 @@
 
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
-import { markOrderShipped, saveAdminInventory } from "@/lib/admin-store";
+import { markOrderPaid, markOrderShipped, saveAdminInventory } from "@/lib/admin-store";
+
+export async function markPaidAction(formData: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) notFound();
+  const number = String(formData.get("number") || "");
+  const result = await markOrderPaid(number);
+  if (!result.ok) {
+    if (result.status === 400) redirect(`/admin/orders/${encodeURIComponent(number)}/?notice=unpaid`);
+    notFound();
+  }
+  redirect(`/admin/orders/${encodeURIComponent(number)}/?notice=${result.already ? "already-paid" : "paid"}`);
+}
 
 export async function markShippedAction(formData: FormData) {
   const admin = await requireAdmin();

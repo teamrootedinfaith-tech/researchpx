@@ -1,77 +1,45 @@
 "use client";
 
 import { useCart } from "@/components/cart-provider";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { getOption, moneyExact, vialCount } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
-import { resolveCompareCents } from "@/lib/compare-at";
-import { checkoutPaymentMethodTypes } from "@/lib/checkout-payments";
-import { arrivalFor, freeShippingThreshold, researchPurposes, roundMoney, shippingMethods, shippingProtectionHook, shippingQuote } from "@/lib/commerce";
 import { acceptPromo, setStoredPromo, usePromoCode } from "@/components/promo-code";
-import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
-import { isMembershipTier } from "@/lib/membership";
-import { cadenceLabel, type Cadence } from "@/lib/subscribe";
-import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CheckoutCard, type CheckoutCardHandle } from "@/components/checkout-card";
-import { GoogleButton } from "@/components/google-button";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
-import { OrderConfirmation, type ConfirmationLine } from "@/components/order-confirmation";
 import { StreetAddressInput } from "@/components/street-address-input";
-import { phoneError } from "@/lib/phone";
-import { useTikTokCheckout } from "@/components/tiktok-pixel";
 import { useStock } from "@/components/stock-provider";
-import { unitsFor } from "@/lib/stock";
+import { useTikTokCheckout } from "@/components/tiktok-pixel";
+import { getOption, vialCount } from "@/lib/catalog";
+import { resolveCompareCents } from "@/lib/compare-at";
+import { shippingQuote } from "@/lib/commerce";
+import { isMembershipTier } from "@/lib/membership";
+import { phoneError } from "@/lib/phone";
+import { quoteCart } from "@/lib/quote";
 import { stockLabel } from "@/lib/stock-label";
-import { isResearcherType, researcherTypes } from "@/lib/researcher";
+import { usStates } from "@/lib/us-states";
+import { moneyDue } from "@/lib/zelle";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 type Account = {
-  id: string;
   email: string | null;
   phone: string | null;
   name: string | null;
   membershipTier?: string;
-  membershipCycle?: string;
-  pointsBalance?: number;
-  emailVerified?: boolean;
-  profileComplete?: boolean;
-  researcherType?: string;
 };
 
-type Placed = {
-  orderNumber: string;
-  status: string;
-  instructions?: string;
-  clientSecret?: string;
-  publishableKey?: string;
-  emailSubject?: string;
-  emailHtml?: string;
-  guest?: boolean;
-  email?: string;
-  communityUrl?: string | null;
-  lines?: ConfirmationLine[];
-  total?: number;
-  createdAt?: string;
-};
-
-const fieldClass = "h-12 w-full min-w-0 max-w-full bg-white text-base";
+const fieldClass =
+  "h-[50px] w-full min-w-0 rounded-[11px] border border-[#cfdad4] bg-white px-[15px] text-base outline-none focus:border-[#087a43] focus:shadow-[0_0_0_3px_rgba(8,122,67,.14)]";
 const CHECKOUT_DRAFT_KEY = "researchpx.checkoutDraft";
+const CONFIRM_KEY = "researchpx.zelleConfirmation";
 
 type CheckoutDraft = {
   email?: string;
   phone?: string;
   shipName?: string;
-  organization?: string;
   address1?: string;
   address2?: string;
   city?: string;
   region?: string;
   postalCode?: string;
-  country?: string;
-  purpose?: string;
 };
 
 function readCheckoutDraft(): CheckoutDraft | null {
@@ -84,45 +52,40 @@ function readCheckoutDraft(): CheckoutDraft | null {
   }
 }
 
-export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { googleReady: boolean; publishableKey: string; paymentsLive: boolean }) {
-  const { bag, subscriptions, setQuantity, setSubscriptionQuantity, clear } = useCart();
+function ZelleMark({ large = false }: { large?: boolean }) {
+  return (
+    <span className={`inline-grid shrink-0 place-items-center bg-[#6D1ED4] ${large ? "size-[46px] rounded-[13px]" : "size-10 rounded-[11px]"}`}>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={large ? "size-[25px]" : "size-[22px]"}>
+        <path d="M6.2 4.5h11.6c.6 0 .9.7.5 1.1L9.9 16.4c-.3.3-.1.8.3.8h4.2v-1.9c0-.5.6-.8 1-.4l3.6 3.1c.3.3.3.8 0 1l-3.6 3.1c-.4.3-1 .1-1-.4v-1.9H6.2c-.6 0-.9-.7-.5-1.1l8.4-10.8c.3-.3.1-.8-.3-.8H9.6v1.9c0 .5-.6.8-1 .4L5 6.3c-.3-.3-.3-.8 0-1l3.6-3.1c.4-.3 1-.1 1 .4v1.9z" fill="#fff" />
+      </svg>
+    </span>
+  );
+}
+
+export function CheckoutForm() {
+  const router = useRouter();
+  const { bag, subscriptions, clear } = useCart();
   useTikTokCheckout();
   const stock = useStock();
   const { promoCode, promoRate } = usePromoCode();
-  const [account, setAccount] = useState<Account | null | undefined>(null);
-  const [stripeOn, setStripeOn] = useState(Boolean(publishableKey));
-  const cardRef = useRef<CheckoutCardHandle>(null);
-  const postOrderRef = useRef<() => Promise<Placed | null>>(async () => null);
-  const [wallets, setWallets] = useState<string[]>([]);
-  const stripePromise = useMemo(() => (publishableKey ? loadStripe(publishableKey) : null), [publishableKey]);
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [shipName, setShipName] = useState("");
-  const [organization, setOrganization] = useState("");
   const [address1, setAddress1] = useState("");
   const [address2, setAddress2] = useState("");
   const [city, setCity] = useState("");
   const [region, setRegion] = useState("");
   const [postalCode, setPostalCode] = useState("");
-  const [country, setCountry] = useState("United States");
-  const [purpose, setPurpose] = useState("");
-  const [researcherType, setResearcherType] = useState("");
+  const [payerName, setPayerName] = useState("");
+  const [orderNotes, setOrderNotes] = useState("");
   const [promoInput, setPromoInput] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentChoice>(publishableKey ? "card" : "bank");
+  const [promoNote, setPromoNote] = useState("");
   const [terms, setTerms] = useState(false);
   const [ruo, setRuo] = useState(false);
-  const [shippingMethod, setShippingMethod] = useState<(typeof shippingMethods)[number]["id"]>(shippingMethods[0].id);
-  const [summaryOpen, setSummaryOpen] = useState(false);
-  const [billSame, setBillSame] = useState(true);
-  const [billingName, setBillingName] = useState("");
-  const [billingAddress1, setBillingAddress1] = useState("");
-  const [billingCity, setBillingCity] = useState("");
-  const [billingRegion, setBillingRegion] = useState("");
-  const [billingPostal, setBillingPostal] = useState("");
-  const [promoNote, setPromoNote] = useState("");
+  const [shippingMethod, setShippingMethod] = useState<"priority" | "overnight">("priority");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [placed, setPlaced] = useState<Placed | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,15 +102,11 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
         else if (draft?.phone) setPhone(draft.phone);
         if (user?.name) setShipName(user.name);
         else if (draft?.shipName) setShipName(draft.shipName);
-        if (user?.researcherType) setResearcherType(user.researcherType);
-        if (draft?.organization) setOrganization(draft.organization);
         if (draft?.address1) setAddress1(draft.address1);
         if (draft?.address2) setAddress2(draft.address2);
         if (draft?.city) setCity(draft.city);
         if (draft?.region) setRegion(draft.region);
         if (draft?.postalCode) setPostalCode(draft.postalCode);
-        if (draft?.country) setCountry(draft.country);
-        if (draft?.purpose) setPurpose(draft.purpose);
       })
       .catch(() => {
         if (cancelled) return;
@@ -157,24 +116,12 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
         if (draft.email) setEmail(draft.email);
         if (draft.phone) setPhone(draft.phone);
         if (draft.shipName) setShipName(draft.shipName);
-        if (draft.organization) setOrganization(draft.organization);
         if (draft.address1) setAddress1(draft.address1);
         if (draft.address2) setAddress2(draft.address2);
         if (draft.city) setCity(draft.city);
         if (draft.region) setRegion(draft.region);
         if (draft.postalCode) setPostalCode(draft.postalCode);
-        if (draft.country) setCountry(draft.country);
-        if (draft.purpose) setPurpose(draft.purpose);
       });
-    fetch("/api/commerce/status/")
-      .then((response) => response.json())
-      .then((data: { stripe?: boolean }) => {
-        if (!cancelled && data.stripe) {
-          setStripeOn(true);
-          setPaymentMethod("card");
-        }
-      })
-      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -183,15 +130,10 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
   const lines = useMemo(
     () => [
       ...Object.entries(bag).map(([sku, quantity]) => ({ sku, quantity, cadence: null })),
-      ...subscriptions.map((line) => ({ sku: line.sku, quantity: line.quantity, cadence: line.cadence })),
+      ...subscriptions.map((line) => ({ sku: line.sku, quantity: line.quantity, cadence: null })),
     ],
     [bag, subscriptions],
   );
-  const hasSubscription = subscriptions.length > 0;
-
-  useEffect(() => {
-    if (hasSubscription) setPaymentMethod("card");
-  }, [hasSubscription]);
 
   const membershipTier = isMembershipTier(account?.membershipTier) ? account.membershipTier : "none";
   const founder = membershipTier === "founder";
@@ -201,20 +143,20 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
         lines,
         shippingMethod,
         promoCode,
-        paymentMethod,
+        paymentMethod: "zelle",
         membershipTier,
         extraRates: promoRate != null ? { [promoCode]: promoRate } : undefined,
         prices: stock.dollars,
       }),
-    [lines, membershipTier, paymentMethod, promoCode, promoRate, shippingMethod, stock.dollars],
+    [lines, membershipTier, promoCode, promoRate, shippingMethod, stock.dollars],
   );
   const stockProblem = lines.length === 0 ? null : stock.ready ? stock.issue(lines.map((line) => ({ ...line, label: stockLabel(line.sku) }))) : "Checking availability…";
-
-  const attested = ruo && terms;
-  const needsProfile = Boolean(account && account.profileComplete === false);
+  const merchandise = quote.ok ? quote.amountTowardFreeShipping : 0;
+  const priorityPrice = shippingQuote(merchandise, "priority", { founder }).price;
+  const overnightPrice = shippingQuote(merchandise, "overnight", { founder }).price;
 
   function saveDraft() {
-    const draft: CheckoutDraft = { email, phone, shipName, organization, address1, address2, city, region, postalCode, country, purpose };
+    const draft: CheckoutDraft = { email, phone, shipName, address1, address2, city, region, postalCode };
     try {
       sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(draft));
     } catch {
@@ -222,108 +164,31 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
     }
   }
 
-  function clearDraft() {
-    try {
-      sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
-    } catch {
-      /* private mode */
-    }
-  }
-
-  const subscriptionNeedsAccount = hasSubscription && !account;
-  const subscriptionNeedsVerify = Boolean(hasSubscription && account && account.emailVerified === false);
-  const inCart = new Set(lines.map((line) => line.sku));
-  const upsells = ["PX-H20_3mL", "PX-2-TZ_10mg", "wolv"].flatMap((sku) => {
-    if (inCart.has(sku)) return [];
-    if (stock.ready && stock.outOfStock(sku)) return [];
-    const match = getOption(sku);
-    if (!match || match.option.price == null) return [];
-    const price = stock.priceOf(sku, match.option.price);
-    if (price == null) return [];
-    const compareCents = stock.compareAt(sku);
-    const compare = compareCents != null && compareCents / 100 > price + 0.009 ? compareCents / 100 : null;
-    const meta = match.product.slug === "px-h20" ? `${match.product.kind} · ${match.option.size}` : `${match.option.size} · ${match.option.pack}`;
-    return [{ sku, name: match.product.name, meta, price, compare, image: listedImage(sku, match.option.image) }];
-  });
-  const merchandise = quote.ok ? quote.amountTowardFreeShipping : 0;
-  const gap = quote.ok ? roundMoney(Math.max(0, freeShippingThreshold - quote.amountTowardFreeShipping)) : 0;
-  const cardAmount = quote.ok ? cents(quote.total) : 0;
-  const elementOptions = useMemo(() => ({
-    mode: "payment" as const,
-    amount: Math.max(cardAmount, 50),
-    currency: "usd" as const,
-    allowedPaymentMethodTypes: [...checkoutPaymentMethodTypes],
-    appearance: {
-      theme: "stripe" as const,
-      variables: {
-        colorPrimary: "#087a43",
-        colorBackground: "#ffffff",
-        colorText: "#0d0d0d",
-        borderRadius: "10px",
-      },
-    },
-  }), [cardAmount]);
-
   async function placeOrder() {
     setError("");
-    if (subscriptionNeedsAccount) {
-      setError("Sign in to check out with a subscription.");
-      return;
-    }
-    if (subscriptionNeedsVerify) {
-      setError("Verify your email before starting a subscription.");
-      return;
-    }
-    if (!attested) {
-      setError("Confirm the research-use attestation and the terms before payment.");
-      return;
-    }
     if (!quote.ok) {
       setError(quote.error);
       return;
     }
-    if (!purpose) {
-      setError("Choose a laboratory research purpose.");
+    if (!shipName.trim() || !email.trim() || !phone.trim() || !address1.trim() || !city.trim() || !region.trim() || !postalCode.trim()) {
+      setError("Complete the contact and shipping fields.");
       return;
     }
-    if (needsProfile) {
-      const invalidPhone = phoneError(phone);
-      if (invalidPhone) {
-        setError(invalidPhone);
-        return;
-      }
-      if (!isResearcherType(researcherType)) {
-        setError("Choose a researcher type.");
-        return;
-      }
+    const invalidPhone = phoneError(phone);
+    if (invalidPhone) {
+      setError(invalidPhone);
+      return;
+    }
+    if (!ruo || !terms) {
+      setError("Confirm the research-use attestation and the terms before placing the order.");
+      return;
     }
     if (stockProblem) {
       setError(stockProblem);
       return;
     }
-    if (paymentMethod === "card" && paymentsLive) {
-      const submitError = await cardRef.current?.prepare();
-      if (submitError) {
-        setError(submitError);
-        return;
-      }
-    }
-    const data = await postOrder();
-    if (!data) return;
-    if (paymentMethod === "card" && paymentsLive && data.clientSecret) {
-      const confirmError = await cardRef.current?.confirm(data.clientSecret);
-      if (confirmError) {
-        setError(confirmError);
-        return;
-      }
-    }
-    clear();
-    clearDraft();
-    setPlaced(data);
-  }
-
-  async function postOrder() {
     setBusy(true);
+    saveDraft();
     const response = await fetch("/api/orders/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -331,85 +196,172 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
         lines,
         shippingMethod,
         promoCode,
-        paymentMethod,
-        researchPurpose: purpose,
+        paymentMethod: "zelle",
         terms,
         ruo,
         email,
         phone,
         shipName,
-        organization,
         address1,
         address2,
         city,
         region,
         postalCode,
-        country,
-        ...(needsProfile ? { researcherType } : {}),
+        country: "United States",
+        payerName,
+        orderNotes,
       }),
     });
-    const data = (await response.json().catch(() => ({}))) as Placed & { error?: string };
+    const data = (await response.json().catch(() => ({}))) as { orderNumber?: string; error?: string };
     setBusy(false);
-    if (!response.ok) {
+    if (!response.ok || !data.orderNumber) {
       setError(data.error || "The order could not be placed.");
-      return null;
+      return;
     }
-    return data;
-  }
-  postOrderRef.current = postOrder;
-
-  function changeQuantity(sku: string, cadence: Cadence | null, quantity: number) {
-    if (cadence) setSubscriptionQuantity(sku, cadence, quantity);
-    else setQuantity(sku, quantity);
+    try {
+      sessionStorage.setItem(CONFIRM_KEY, JSON.stringify(data));
+      sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+    } catch {
+      /* private mode */
+    }
+    clear();
+    router.push(`/checkout/confirmation/?order=${encodeURIComponent(data.orderNumber)}`);
   }
 
   if (account === undefined) return <p className="px-5 py-16 text-center">Loading checkout…</p>;
 
-  if (placed) {
-    return (
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-8">
-        <OrderConfirmation
-          orderNumber={placed.orderNumber}
-          email={placed.email || email}
-          guest={placed.guest ?? !account}
-          communityUrl={placed.communityUrl}
-          lines={placed.lines ?? []}
-          total={placed.total}
-          placedAt={placed.createdAt}
-          note={placed.instructions}
-        />
-      </div>
-    );
-  }
-
-  const totalLabel = quote.ok ? moneyExact(quote.total) : "";
-
   return (
-    <div className="mx-auto grid w-full min-w-0 max-w-[1180px] gap-4 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-7 lg:px-8">
-      <aside className="min-w-0 lg:sticky lg:top-5 lg:col-start-2 lg:row-start-1">
-        <div className="overflow-hidden rounded-2xl border border-[#dcdcd8] bg-[#fafaf8]">
-          <button
-            type="button"
-            className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left font-bold lg:hidden"
-            aria-expanded={summaryOpen}
-            onClick={() => setSummaryOpen((open) => !open)}
-          >
-            <span className="flex items-center gap-2">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-4 transition ${summaryOpen ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-              {summaryOpen ? "Hide order summary" : "Show order summary"}
-            </span>
-            <span className="text-lg font-extrabold tabular-nums">{totalLabel}</span>
-          </button>
-          <div className={`${summaryOpen ? "block" : "hidden"} border-t border-[#dcdcd8] px-4 py-4 lg:block lg:border-0 lg:p-5`}>
-            <div className="mb-4 flex items-baseline justify-between">
-              <h2 className="text-lg font-extrabold">Order summary</h2>
-              <Link href="/cart/" className="text-sm text-[#55585a] underline underline-offset-4">Edit</Link>
+    <main className="mx-auto w-full max-w-[1160px] px-4 md:px-8">
+      <div className="py-6 md:py-9">
+        <h1 className="font-[family-name:var(--font-archivo)] text-[30px] leading-[1.05] font-extrabold tracking-[-0.02em] md:text-[38px]">Checkout</h1>
+        <p className="mt-2 max-w-[640px] text-[14.5px] text-[#56655c] md:mt-2.5 md:text-base">
+          Add your contact and shipping details. Every order is verified once Zelle payment is received and ships within 24 hours.
+        </p>
+      </div>
+      <div className="grid items-start gap-0 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-7">
+        <form
+          className="min-w-0"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void placeOrder();
+          }}
+        >
+          <section className="mb-3.5 rounded-2xl border border-[#e1e8e4] bg-white p-5 shadow-[0_1px_2px_rgba(14,23,18,.03)] md:mb-[18px] md:rounded-[18px] md:px-7 md:py-[26px]">
+            <SectionTitle n="1" title="Contact" />
+            <Field label="Full name">
+              <input className={fieldClass} type="text" autoComplete="name" placeholder="First and last name" value={shipName} onChange={(event) => setShipName(event.target.value)} />
+            </Field>
+            <div className="grid gap-3.5 md:grid-cols-2">
+              <Field label="Email address">
+                <input className={fieldClass} type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+              </Field>
+              <Field label="Phone number">
+                <input className={fieldClass} type="tel" autoComplete="tel" placeholder="(555) 555-5555" value={phone} onChange={(event) => setPhone(event.target.value)} />
+              </Field>
             </div>
+          </section>
+
+          <section className="mb-3.5 rounded-2xl border border-[#e1e8e4] bg-white p-5 shadow-[0_1px_2px_rgba(14,23,18,.03)] md:mb-[18px] md:rounded-[18px] md:px-7 md:py-[26px]">
+            <SectionTitle n="2" title="Shipping address" aside="United States addresses only" />
+            <Field label="Street address">
+              <StreetAddressInput
+                id="address1"
+                value={address1}
+                onChange={setAddress1}
+                className={fieldClass}
+                onPlace={(place) => {
+                  setAddress1(place.address1);
+                  setAddress2("");
+                  setCity(place.city);
+                  setRegion(place.region);
+                  setPostalCode(place.postalCode);
+                  requestAnimationFrame(() => document.getElementById("address2")?.focus());
+                }}
+              />
+            </Field>
+            <Field label={<>Apt / suite <em className="font-medium text-[#56655c] not-italic">(optional)</em></>}>
+              <input id="address2" className={fieldClass} type="text" autoComplete="address-line2" placeholder="Apartment, suite, unit" value={address2} onChange={(event) => setAddress2(event.target.value)} />
+            </Field>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-[1.3fr_1fr_1fr] md:gap-3.5">
+              <div className="col-span-2 md:col-span-1">
+                <Field label="City">
+                  <input className={fieldClass} type="text" autoComplete="address-level2" placeholder="City" value={city} onChange={(event) => setCity(event.target.value)} />
+                </Field>
+              </div>
+              <Field label="State">
+                <select className={`${fieldClass} appearance-none bg-[length:12px_8px] bg-[right_15px_center] bg-no-repeat pr-10 ${region ? "text-[#0e1712]" : "text-[#93a099]"}`} autoComplete="address-level1" value={region} onChange={(event) => setRegion(event.target.value)} style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230e1712' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")` }}>
+                  <option value="">Select</option>
+                  {usStates.map((state) => (
+                    <option key={state} value={state}>{state}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="ZIP code">
+                <input className={fieldClass} type="text" inputMode="numeric" autoComplete="postal-code" placeholder="ZIP" value={postalCode} onChange={(event) => setPostalCode(event.target.value)} />
+              </Field>
+            </div>
+          </section>
+
+          <section className="mb-3.5 rounded-2xl border border-[#e1e8e4] bg-white p-5 shadow-[0_1px_2px_rgba(14,23,18,.03)] md:mb-[18px] md:rounded-[18px] md:px-7 md:py-[26px]">
+            <SectionTitle n="3" title="Shipping speed" />
+            <ShipOption
+              selected={shippingMethod === "priority"}
+              title="Priority 2–3 Day"
+              detail={priorityPrice === 0 ? "Free on this order" : "Free on orders $200+"}
+              free={priorityPrice === 0}
+              price={priorityPrice === 0 ? "Free" : moneyDue(priorityPrice)}
+              onSelect={() => setShippingMethod("priority")}
+            />
+            <ShipOption
+              selected={shippingMethod === "overnight"}
+              title="Overnight Shipping"
+              detail="Next-day delivery"
+              price={moneyDue(overnightPrice)}
+              onSelect={() => setShippingMethod("overnight")}
+            />
+          </section>
+
+          <section className="mb-3.5 rounded-2xl border border-[#e1e8e4] bg-white p-5 shadow-[0_1px_2px_rgba(14,23,18,.03)] md:mb-[18px] md:rounded-[18px] md:px-7 md:py-[26px]">
+            <SectionTitle n="4" title="Payment" aside="Zelle only" />
+            <div className="flex items-center gap-3 rounded-[14px] border-2 border-[#087a43] bg-[#f1f8f4] px-3.5 py-3.5 md:gap-3.5 md:px-[18px] md:py-4">
+              <ZelleMark />
+              <span className="min-w-0 flex-1">
+                <span className="font-[family-name:var(--font-archivo)] text-[16.5px] font-extrabold">Zelle</span>
+                <span className="mt-px block text-[13.5px] text-[#56655c]">Send from your bank&apos;s app</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#087a43] px-2.5 py-1 text-xs font-bold text-white md:px-[11px] md:py-[5px] md:text-[12.5px]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                Selected
+              </span>
+            </div>
+            <p className="mt-3.5 mb-[18px] flex items-start gap-2 text-[14.5px] text-[#243b30]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-0.5 size-[18px] shrink-0 text-[#087a43]"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v5.5M12 7.6v.2" /></svg>
+              <span>You pay after you place the order. The next screen shows the exact total and where to send it, and we email the same steps.</span>
+            </p>
+            <div className="border-t border-[#e1e8e4] pt-[18px]">
+              <Field label={<>Paying from someone else&apos;s account? <em className="font-medium text-[#56655c] not-italic">(optional)</em></>}>
+                <input className={fieldClass} type="text" placeholder="Their full name, so we can match your payment" value={payerName} onChange={(event) => setPayerName(event.target.value)} />
+              </Field>
+              <div className="mt-3.5">
+                <Field label={<>Order notes <em className="font-medium text-[#56655c] not-italic">(optional)</em></>}>
+                  <textarea className="min-h-[84px] w-full rounded-[11px] border border-[#cfdad4] bg-white px-[15px] py-[13px] text-base outline-none focus:border-[#087a43] focus:shadow-[0_0_0_3px_rgba(8,122,67,.14)]" placeholder="Anything we should know about your order" value={orderNotes} onChange={(event) => setOrderNotes(event.target.value)} />
+                </Field>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <aside className="min-w-0">
+          <div className="rounded-2xl border border-[#e1e8e4] bg-white p-5 shadow-[0_1px_2px_rgba(14,23,18,.03)] md:rounded-[18px] md:p-6">
+            <h3 className="mb-[18px] font-[family-name:var(--font-archivo)] text-xl font-bold tracking-[-0.02em]">Your order</h3>
             {!quote.ok ? (
-              <p className="text-sm text-[#55585a]">{quote.error}</p>
+              <p className="text-sm text-[#56655c]">
+                {quote.error}{" "}
+                <Link href="/catalog/" className="font-semibold text-[#087a43] underline">Back to catalog</Link>
+              </p>
             ) : (
               <>
-                <ul className="grid gap-3">
+                <ul>
                   {quote.lines.map((line) => {
                     const match = getOption(line.sku);
                     const single = match?.product.options.find((item) => item.size === match.option.size && vialCount(item.pack) === 1);
@@ -422,53 +374,27 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                       baseCompareAtCents: stock.compareAt(base),
                       units: match ? vialCount(match.option.pack) : 1,
                     });
-                    const percent = resolved == null ? null : Math.round((1 - line.listPrice / (resolved / 100)) * 100);
-                    const compare = percent != null && percent > 0 ? line.unitPrice / (1 - percent / 100) : null;
+                    const compare = resolved != null && resolved / 100 > line.unitPrice + 0.009 ? resolved / 100 : null;
                     return (
-                      <li key={`${line.sku}-${line.cadence ?? "once"}`} className="flex items-center gap-3">
-                        <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-[#dcdcd8] bg-white">
-                          {match ? <img src={listedImage(line.sku, match.option.image)} alt="" className="size-full bg-[#e2f0e8] object-cover" /> : null}
-                          <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#0d0d0d] px-1 text-[11px] font-bold text-white">{line.quantity}</span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-bold leading-tight">{line.name}</p>
-                          <p className="text-sm text-[#55585a]">{line.size} · {line.pack}{line.cadence ? ` · ${cadenceLabel(line.cadence)}` : ""}</p>
-                          <div className="mt-1.5 inline-flex h-8 items-center rounded-full border border-[#c9c9c3] bg-white">
-                            <button type="button" className="grid size-8 place-items-center" aria-label={`Decrease ${line.name}`} onClick={() => changeQuantity(line.sku, line.cadence, line.quantity - 1)}>−</button>
-                            <span className="min-w-5 text-center text-sm font-bold tabular-nums">{line.quantity}</span>
-                            <button type="button" className="grid size-8 place-items-center" aria-label={`Increase ${line.name}`} onClick={() => changeQuantity(line.sku, line.cadence, line.quantity + 1)}>+</button>
-                          </div>
-                          <button type="button" className="ml-2 text-xs text-[#55585a] underline underline-offset-2" onClick={() => changeQuantity(line.sku, line.cadence, 0)}>Remove</button>
-                        </div>
-                        <div className="text-right">
-                          {compare != null ? <s className="block text-sm text-[#55585a]">{moneyExact(compare * line.quantity)}</s> : null}
-                          <b className="tabular-nums">{moneyExact(line.unitPrice * line.quantity)}</b>
-                          {compare != null ? <span className="mt-0.5 block rounded-full bg-[#e9f4ee] px-2 text-[11px] font-extrabold text-[#065c33]">Save {Math.round((1 - line.unitPrice / compare) * 100)}%</span> : null}
-                        </div>
+                      <li key={line.sku} className="flex items-center gap-3.5 border-b border-[#e1e8e4] pb-[18px]">
+                        <span className="relative block size-[72px] shrink-0 overflow-hidden rounded-xl border border-[#e1e8e4] bg-[#eef5f0]">
+                          {match ? <img src={listedImage(line.sku, match.option.image)} alt="" className="size-full object-cover" /> : null}
+                          <span className="absolute -top-[7px] -right-[7px] grid h-[22px] min-w-[22px] place-items-center rounded-full border-2 border-white bg-[#087a43] px-1.5 text-xs font-bold text-white">{line.quantity}</span>
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <b className="block text-[15.5px]">{line.name}</b>
+                          <span className="mt-px block text-[13.5px] text-[#56655c]">{line.size} · {line.pack}</span>
+                        </span>
+                        <span className="text-right whitespace-nowrap">
+                          <b className="block text-[15.5px]">{moneyDue(line.unitPrice * line.quantity)}</b>
+                          {compare != null ? <s className="block text-[13px] text-[#8a9c92]">{moneyDue(compare * line.quantity)}</s> : null}
+                        </span>
                       </li>
                     );
                   })}
                 </ul>
-                {upsells.length > 0 && (
-                  <div className="mt-4 border-t border-[#dcdcd8] pt-4">
-                    <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Add to your order</p>
-                    <ul className="mt-3 grid gap-2">
-                      {upsells.map((item) => (
-                        <li key={item.sku} className="flex items-center gap-3 rounded-xl border border-[#dcdcd8] bg-white p-2">
-                          <img src={item.image} alt="" className="size-12 rounded-lg border border-[#dcdcd8] object-contain" />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold">{item.name}</p>
-                            <p className="text-xs text-[#55585a]">{item.meta}</p>
-                            <p className="text-sm font-bold text-[#087a43]">{moneyExact(item.price)}{item.compare != null ? <s className="ml-1 font-medium text-[#55585a]">{moneyExact(item.compare)}</s> : null}</p>
-                          </div>
-                          <button type="button" className="h-9 rounded-full border-[1.5px] border-[#0d0d0d] bg-white px-4 text-sm font-bold" onClick={() => setQuantity(item.sku, 1)}>Add</button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
                 <form
-                  className="mt-4 flex gap-2"
+                  className="border-b border-[#e1e8e4] py-[18px]"
                   onSubmit={async (event) => {
                     event.preventDefault();
                     const trial = await acceptPromo(promoInput);
@@ -480,291 +406,127 @@ export function CheckoutForm({ googleReady, publishableKey, paymentsLive }: { go
                     setPromoInput(trial.code);
                   }}
                 >
-                  <Input aria-label="Promo code" placeholder="Have a promo code?" value={promoInput} onChange={(event) => setPromoInput(event.target.value)} className="h-12" />
-                  <Button type="submit" className="h-12 bg-[#0a0a0a] px-5 text-white">Apply</Button>
+                  <label className="mb-1.5 block text-[13.5px] font-semibold text-[#243b30]" htmlFor="code">Promo or partner code</label>
+                  <div className="flex gap-2">
+                    <input id="code" className={`${fieldClass} h-[46px]`} type="text" placeholder="Enter code" value={promoInput} onChange={(event) => setPromoInput(event.target.value)} />
+                    <button className="h-[46px] shrink-0 rounded-[11px] border-[1.5px] border-[#087a43] bg-white px-[18px] text-[14.5px] font-bold text-[#087a43] hover:bg-[#f1f8f4]" type="submit">Apply</button>
+                  </div>
+                  <small className="mt-2 block text-[12.5px] leading-[1.45] text-[#56655c]">Partner codes take an extra 10% off on top of storewide sale prices.</small>
+                  {promoCode && quote.promo > 0 ? (
+                    <p className="mt-2 text-sm font-semibold text-[#087a43]">
+                      Code applied.{" "}
+                      <button type="button" className="font-medium text-[#56655c] underline" onClick={() => { setStoredPromo(""); setPromoInput(""); setPromoNote(""); }}>Remove</button>
+                    </p>
+                  ) : promoNote ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{promoNote}</p> : null}
                 </form>
-                {promoCode && quote.promo > 0 ? (
-                  <p className="mt-2 text-sm font-semibold text-[#087a43]">
-                    Code {promoCode} applied{promoCode === "NEWYOU" ? ": 25% off your entire order." : "."}{" "}
-                    <button type="button" className="font-medium text-[#55585a] underline" onClick={() => { setStoredPromo(""); setPromoInput(""); setPromoNote(""); }}>Remove</button>
-                  </p>
-                ) : promoNote ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{promoNote}</p> : null}
-                <div className="mt-4 grid gap-1.5 border-t border-[#dcdcd8] pt-4 text-sm">
-                  <Row label="Subtotal" value={moneyExact(quote.merchandise)} />
-                  {quote.subscribeSavings > 0 && <Row label="Subscribe & Save 10%" value={`−${moneyExact(quote.subscribeSavings)}`} green />}
-                  {quote.membershipSavings > 0 && <Row label="Membership" value={`−${moneyExact(quote.membershipSavings)}`} green />}
-                  {quote.promo > 0 && <Row label={`Promo ${quote.promoCode}`} value={`−${moneyExact(quote.promo)}`} green />}
-                  {quote.paymentDiscount > 0 && <Row label="8% off applied" value={`−${moneyExact(quote.paymentDiscount)}`} green />}
-                  <Row label="Shipping" value={quote.shipping === 0 ? "Free" : moneyExact(quote.shipping)} />
-                  {shippingMethod === "priority" && gap > 0 && <p className="text-xs text-[#55585a]">Add {moneyExact(gap)} more for free Priority Shipping.</p>}
-                  {shippingProtectionHook.enabled && <Row label={shippingProtectionHook.label} value={moneyExact(shippingProtectionHook.price)} />}
-                  <p className="mt-2 flex items-baseline justify-between border-t border-[#dcdcd8] pt-3">
-                    <span className="text-lg font-extrabold">Total</span>
-                    <b className="text-2xl font-black tabular-nums">{moneyExact(quote.total)}</b>
+                <div className="pt-4 pb-1">
+                  <TotalRow label="Subtotal" value={moneyDue(quote.merchandise)} />
+                  {quote.membershipSavings > 0 ? <TotalRow label="Discount" value={`−${moneyDue(quote.membershipSavings)}`} sale /> : null}
+                  {quote.promo > 0 ? <TotalRow label="Discount" value={`−${moneyDue(quote.promo)}`} sale /> : null}
+                  <TotalRow label={`Shipping (${shippingMethod === "overnight" ? "Overnight Shipping" : "Priority 2–3 Day"})`} value={quote.shipping === 0 ? "Free" : moneyDue(quote.shipping)} />
+                  <p className="mt-2.5 flex items-baseline justify-between border-t border-[#e1e8e4] pt-3.5">
+                    <span className="font-[family-name:var(--font-archivo)] text-lg font-bold">Total</span>
+                    <b className="font-[family-name:var(--font-archivo)] text-[26px] font-extrabold tracking-[-0.02em]">{moneyDue(quote.total)}</b>
                   </p>
                 </div>
               </>
             )}
-            <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold"><Lock />Secure checkout with Stripe</p>
-            <p className="text-center text-xs text-[#55585a]">Discreet · COA on request · Tracked</p>
-          </div>
-        </div>
-        <div className="mt-3 hidden gap-3 lg:grid">
-          <HelpCards />
-        </div>
-      </aside>
-
-      <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-1">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link href="/cart/" aria-label="Back to cart" className="grid size-10 shrink-0 place-items-center rounded-full border border-[#c9c9c3] bg-[#fafaf8]">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
-            </Link>
-            <h1 className="text-[1.65rem] leading-none font-extrabold tracking-tight sm:text-4xl">Review your order</h1>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#c9c9c3] bg-[#fafaf8] px-2.5 py-1.5 text-xs font-semibold tracking-wide text-[#55585a] uppercase"><Lock /><span className="hidden sm:inline">Secure checkout</span></span>
-        </div>
-
-        <section className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4 sm:p-6">
-          <SectionTitle n="1" title="Contact & shipping address" />
-          {account ? (
-            <p className="mb-4 text-sm text-[#55585a]">
-              Signed in{account.email ? ` as ${account.email}` : account.phone ? ` as ${account.phone}` : ""}.{" "}
-              <button type="button" className="font-semibold text-[#0d0d0d] underline decoration-[#2bf28a] decoration-2 underline-offset-4" onClick={async () => { await fetch("/api/auth/logout/", { method: "POST" }); window.location.href = "/checkout/"; }}>Sign out</button>
+            <div className="mt-[18px] rounded-[14px] border border-[#e1e8e4] bg-[#fbfcfb] p-4">
+              <Ack checked={ruo} onChange={setRuo}>
+                I confirm these compounds are for laboratory research use only, not for human or veterinary consumption, and I am at least 21.
+              </Ack>
+              <Ack checked={terms} onChange={setTerms}>
+                I have read and accept the <Link href="/terms/" className="font-semibold text-[#087a43] underline underline-offset-2">Terms &amp; Research Use Policy</Link>.
+              </Ack>
+            </div>
+            {stockProblem ? <p className="mt-3 text-sm font-semibold text-[#8a3b32]">{stockProblem}</p> : null}
+            {error ? <p className="mt-3 text-sm font-semibold text-[#8a3b32]">{error}</p> : null}
+            <button
+              type="button"
+              className="mt-[18px] flex h-[58px] w-full items-center justify-center gap-2 rounded-[13px] bg-[#087a43] text-[17.5px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(8,122,67,.7)] hover:bg-[#066536] disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={busy || !quote.ok || !ruo || !terms || Boolean(stockProblem)}
+              onClick={() => void placeOrder()}
+            >
+              {busy ? "Placing order…" : "Place order →"}
+            </button>
+            <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[12.5px] leading-[1.5] text-[#56655c]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#087a43]"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></svg>
+              <span>No payment is charged on this page. Zelle instructions appear immediately on the next screen.</span>
             </p>
-          ) : (
-            <div className="mb-4 grid gap-3">
-              <p className="text-sm text-[#55585a]">
-                Guest checkout. <a href="/account/sign-in/?next=/checkout/" className="font-semibold text-[#0d0d0d] underline decoration-[#2bf28a] decoration-2 underline-offset-4" onClick={saveDraft}>Sign in</a> or <a href="/account/signup/?next=/checkout/" className="font-semibold text-[#0d0d0d] underline decoration-[#2bf28a] decoration-2 underline-offset-4" onClick={saveDraft}>create an account</a>. Subscriptions need an account.
-              </p>
-              <GoogleButton next="/checkout/" enabled={googleReady} onClick={saveDraft} />
-            </div>
-          )}
-          {subscriptionNeedsAccount && (
-            <p className="mb-4 rounded-xl border border-[#dcdcd8] bg-white px-3 py-3 text-sm">Subscriptions require an account so you can skip, pause, or cancel deliveries. Sign in above before placing this order.</p>
-          )}
-          {subscriptionNeedsVerify && account && (
-            <p className="mb-4 rounded-xl border border-[#dcdcd8] bg-white px-3 py-3 text-sm" data-testid="verify-banner">
-              Subscriptions, membership, and points stay locked until the email is verified.{" "}
-              <a className="underline" href={`/account/check-email/?email=${encodeURIComponent(account.email || "")}`}>Resend the verification link</a>
-            </p>
-          )}
-          {account && !hasSubscription && account.emailVerified === false && (
-            <p className="mb-4 rounded-xl bg-[#efeee9] px-3 py-2 text-sm text-[#087a43]" data-testid="verify-banner">
-              Verify your email to use order history, the COA vault, subscriptions, membership, and points. You can still place this order.
-            </p>
-          )}
-          <div className="grid gap-3">
-            <Field label="Email" id="email">
-              <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} className={fieldClass} autoComplete="email" placeholder="you@lab.com" />
-            </Field>
-            <Field label={needsProfile ? "Phone" : "Phone (optional)"} id="phone">
-              <Input id="phone" type="tel" required={needsProfile} value={phone} onChange={(event) => setPhone(event.target.value)} className={fieldClass} autoComplete="tel" placeholder="(555) 555-0100" />
-            </Field>
-            {needsProfile && (
-              <div className="grid gap-1.5">
-                <Label htmlFor="researcherType">Researcher type</Label>
-                <select id="researcherType" required value={researcherType} onChange={(event) => setResearcherType(event.target.value)} className="h-12 w-full rounded-lg border border-[#c9c9c3] bg-white px-3 text-base">
-                  <option value="">Select a researcher type</option>
-                  {researcherTypes.map((type) => <option key={type} value={type}>{type}</option>)}
-                </select>
-              </div>
-            )}
-            <Field label="Full name" id="shipName">
-              <Input id="shipName" required value={shipName} onChange={(event) => setShipName(event.target.value)} className={fieldClass} autoComplete="name" placeholder="Full name" />
-            </Field>
-            <Field label="Lab or organization (optional)" id="organization">
-              <Input id="organization" value={organization} onChange={(event) => setOrganization(event.target.value)} className={fieldClass} placeholder="Lab or organization" />
-            </Field>
-            <Field label="Street address" id="address1">
-              <StreetAddressInput id="address1" value={address1} onChange={setAddress1} className={fieldClass} onPlace={(place) => { setAddress1(place.address1); setAddress2(""); setCity(place.city); setRegion(place.region); setPostalCode(place.postalCode); if (place.country) setCountry(place.country); requestAnimationFrame(() => document.getElementById("address2")?.focus()); }} />
-            </Field>
-            <Field label="Apartment, suite, or lab (optional)" id="address2">
-              <Input id="address2" value={address2} onChange={(event) => setAddress2(event.target.value)} className={fieldClass} autoComplete="address-line2" placeholder="Apartment, suite, or lab" />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr]">
-              <Field label="City" id="city"><Input id="city" required value={city} onChange={(event) => setCity(event.target.value)} className={fieldClass} autoComplete="address-level2" placeholder="City" /></Field>
-              <Field label="State or region" id="region"><Input id="region" required value={region} onChange={(event) => setRegion(event.target.value)} className={fieldClass} autoComplete="address-level1" placeholder="State" /></Field>
-              <Field label="Postal code" id="postalCode"><Input id="postalCode" required value={postalCode} onChange={(event) => setPostalCode(event.target.value)} className={fieldClass} autoComplete="postal-code" placeholder="Postal code" /></Field>
-            </div>
-            <Field label="Country" id="country">
-              <Input id="country" required value={country} onChange={(event) => setCountry(event.target.value)} className={fieldClass} autoComplete="country-name" />
-            </Field>
           </div>
-        </section>
-
-        <section className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4 sm:p-6" data-testid="shipping-options">
-          <SectionTitle n="2" title="Shipping method" />
-          <p className="mb-3 font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">How would you like your order delivered?</p>
-          {shippingProtectionHook.enabled && (
-            <div className="mb-3 flex items-start gap-3 rounded-2xl border border-[#c9c9c3] bg-white p-4">
-              <span className="mt-0.5 grid size-5 place-items-center rounded-md border-2 border-[#c9c9c3]" />
-              <span className="min-w-0 flex-1"><b className="block">{shippingProtectionHook.label}</b><span className="text-sm text-[#55585a]">{shippingProtectionHook.detail}</span></span>
-              <b>+{moneyExact(shippingProtectionHook.price)}</b>
-            </div>
-          )}
-          {shippingMethods.map((method) => {
-            const price = shippingQuote(merchandise, method.id, { founder }).price;
-            const selected = shippingMethod === method.id;
-            const arrival = arrivalFor(method.id);
-            return (
-              <button key={method.id} type="button" aria-pressed={selected} onClick={() => setShippingMethod(method.id)} className={`mb-3 flex w-full items-start gap-3 rounded-2xl border bg-white p-4 text-left last:mb-0 ${selected ? "border-2 border-[#0d0d0d] bg-[#2bf28a]/15" : "border-[#c9c9c3]"}`}>
-                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${selected ? "border-[#0d0d0d] bg-[#2bf28a]" : "border-[#c9c9c3] bg-white"}`}>{selected ? <span className="size-2 rounded-full bg-[#031a0e]" /> : null}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2 font-bold">{method.label}{method.recommended ? <span className="rounded-full bg-[#2bf28a] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wide text-[#031a0e] uppercase">Recommended</span> : null}</span>
-                  {method.id === "overnight" ? <span className="mt-1 block text-sm text-[#55585a]">{method.detail}</span> : null}
-                  <span className="mt-1 block text-sm font-bold text-[#087a43]">{arrival.arrives}</span>
-                </span>
-                <b className="shrink-0 tabular-nums">{price === 0 ? "Free" : moneyExact(price)}</b>
-              </button>
-            );
-          })}
-        </section>
-
-        <section className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4 sm:p-6" id="payment" data-testid="payment-methods" data-amount={cardAmount} data-wallets={wallets.join(",") || "none"}>
-          <SectionTitle n="3" title="Payment" />
-          <p className="mb-4 flex items-center gap-2 text-sm text-[#55585a]"><Lock />Secure checkout with Stripe.</p>
-          <p className="mb-3 font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Choose how to pay</p>
-          {stripeOn && paymentMethod === "card" && stripePromise && cardAmount >= 50 && (
-            <Elements stripe={stripePromise} options={elementOptions}>
-              <CheckoutCard
-                amount={cardAmount}
-                paymentsLive={paymentsLive}
-                handleRef={cardRef}
-                onWallets={setWallets}
-                onExpressPaid={(order) => {
-                  clear();
-                  clearDraft();
-                  setPlaced(order as Placed);
-                }}
-                createOrder={() => postOrderRef.current()}
-              />
-            </Elements>
-          )}
-          {!stripeOn && paymentMethod === "card" && (
-            <p className="rounded-xl border border-[#dcdcd8] bg-white px-4 py-3 text-sm text-[#55585a]">Card payment is unavailable until Stripe test keys are set. Bank transfer and crypto can still be placed as pending.</p>
-          )}
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-[#55585a]">
-            <span>Other ways to pay:</span>
-            <PayChip on={paymentMethod === "bank"} disabled={hasSubscription || !attested} testId="pay-bank" onClick={() => setPaymentMethod(paymentMethod === "bank" && stripeOn ? "card" : "bank")}>Bank transfer</PayChip>
-            <PayChip on={paymentMethod === "crypto"} disabled={hasSubscription || !attested} testId="pay-crypto" onClick={() => setPaymentMethod(paymentMethod === "crypto" && stripeOn ? "card" : "crypto")}>Crypto</PayChip>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Trust icon="shield" label="3rd-party tested" />
+            <Trust icon="truck" label="Ships within 24h" />
+            <Trust icon="chat" label="Email support" />
           </div>
-          {paymentMethod === "bank" && <p className="mt-3 rounded-xl border border-[#dcdcd8] bg-white px-4 py-3 text-sm"><b className="block">Bank transfer</b>ACH or wire. The order stays pending until the transfer is confirmed.</p>}
-          {paymentMethod === "crypto" && <p className="mt-3 rounded-xl border border-[#dcdcd8] bg-white px-4 py-3 text-sm"><b className="block">Crypto</b>The order stays pending until the payment is confirmed.</p>}
-          {hasSubscription && <p className="mt-3 text-sm text-[#55585a]">Recurring subscriptions require card payment via Stripe.</p>}
-          <label className="mt-4 flex items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1 size-5" checked={billSame} onChange={(event) => setBillSame(event.target.checked)} />
-            <span>Billing address is the same as shipping</span>
-          </label>
-          {!billSame && (
-            <div className="mt-3 grid gap-3">
-              <Field label="Billing name" id="billingName"><Input id="billingName" value={billingName} onChange={(event) => setBillingName(event.target.value)} className={fieldClass} placeholder="Full name" /></Field>
-              <Field label="Billing street address" id="billingAddress1"><Input id="billingAddress1" value={billingAddress1} onChange={(event) => setBillingAddress1(event.target.value)} className={fieldClass} placeholder="Street address" /></Field>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Field label="City" id="billingCity"><Input id="billingCity" value={billingCity} onChange={(event) => setBillingCity(event.target.value)} className={fieldClass} placeholder="City" /></Field>
-                <Field label="State or region" id="billingRegion"><Input id="billingRegion" value={billingRegion} onChange={(event) => setBillingRegion(event.target.value)} className={fieldClass} placeholder="State" /></Field>
-                <Field label="Postal code" id="billingPostal"><Input id="billingPostal" value={billingPostal} onChange={(event) => setBillingPostal(event.target.value)} className={fieldClass} placeholder="Postal code" /></Field>
-              </div>
-            </div>
-          )}
-
-          <div className={`mt-5 rounded-2xl border bg-white p-4 ${error && (!attested || !purpose) ? "border-[#b3261e]" : "border-[#c9c9c3]"}`}>
-            <p className="mb-3 font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Confirm before ordering</p>
-            <Label htmlFor="purpose">Research purpose</Label>
-            <select id="purpose" required value={purpose} onChange={(event) => setPurpose(event.target.value)} className="mt-2 h-12 w-full rounded-lg border border-[#c9c9c3] bg-white px-3 text-base">
-              <option value="">Select a purpose</option>
-              {researchPurposes.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <label className="mt-4 flex items-start gap-3 text-sm">
-              <input type="checkbox" className="mt-1 size-5" checked={ruo} onChange={(event) => setRuo(event.target.checked)} data-testid="ruo-attestation" />
-              <span>I am at least 21 and I confirm this purchase is for laboratory research only. Not for human or veterinary use.</span>
-            </label>
-            <label className="mt-4 flex items-start gap-3 text-sm">
-              <input type="checkbox" className="mt-1 size-5" checked={terms} onChange={(event) => setTerms(event.target.checked)} data-testid="terms-attestation" />
-              <span>I agree to the research-use terms. <Link href="/terms/" className="underline">Terms</Link>, <Link href="/privacy/" className="underline">Privacy</Link>, and <Link href="/research-policy/" className="underline">Research policy</Link></span>
-            </label>
-            {!attested && <p className="mt-3 text-sm text-[#55585a]">Card, bank, and crypto stay off until both boxes are checked.</p>}
-            <p className="mt-3 text-xs leading-relaxed text-[#55585a]">Products are not for human or veterinary use, not for use in diagnostic procedures, and have not been evaluated by the U.S. Food and Drug Administration.</p>
-          </div>
-          {stockProblem && <p className="mt-3 text-sm font-semibold text-[#8a3b32]">{stockProblem}</p>}
-          {error && <p className="mt-3 text-sm font-semibold text-[#8a3b32]">{error}</p>}
-          <button
-            id="place-order"
-            type="button"
-            className="mt-4 flex h-[58px] w-full items-center justify-center gap-2 rounded-full bg-[#2bf28a] text-lg font-extrabold text-[#031a0e] disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={busy || !quote.ok || !attested || Boolean(stockProblem) || subscriptionNeedsAccount || subscriptionNeedsVerify}
-            onClick={() => void placeOrder()}
-          >
-            <Lock />
-            {busy ? "Placing order…" : quote.ok ? `Place Order · ${moneyExact(quote.total)}` : "Place Order"}
-          </button>
-          <div className="mt-4 rounded-xl border border-[#dcdcd8] bg-[#fafaf8] px-4 py-3 text-sm">
-            <div><b>Ships:</b> within 24 hours</div>
-            <div><b>Estimated delivery:</b> {arrivalFor(shippingMethod).estimate}</div>
-          </div>
-          <p className="mt-3 text-center text-xs text-[#55585a]">Research use only. Not for human or veterinary use. 21+.</p>
-        </section>
-        <div className="grid gap-3 lg:hidden"><HelpCards /></div>
+        </aside>
       </div>
+    </main>
+  );
+}
+
+function SectionTitle({ n, title, aside }: { n: string; title: string; aside?: string }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-3">
+      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#087a43] text-[13.5px] font-bold text-white">{n}</span>
+      <h2 className="font-[family-name:var(--font-archivo)] text-[18.5px] font-bold tracking-[-0.02em] md:text-xl">{title}</h2>
+      {aside ? <span className="ml-10 basis-full text-[12px] text-[#56655c] md:ml-auto md:basis-auto md:text-[13px]">{aside}</span> : null}
     </div>
   );
 }
 
-function SectionTitle({ n, title }: { n: string; title: string }) {
+function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center gap-3">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#2bf28a] text-sm font-extrabold text-[#031a0e]">{n}</span>
-      <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
-    </div>
-  );
-}
-
-function Lock() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 text-[#087a43]">
-      <rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function HelpCards() {
-  return (
-    <>
-      <div className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4">
-        <h3 className="font-extrabold">Need help with your order?</h3>
-        <p className="mt-1 text-sm text-[#2c2f2d]">Questions about payment or shipping? Visit <Link href="/help/" className="font-semibold underline decoration-[#2bf28a] decoration-2 underline-offset-4">Help</Link>.</p>
-      </div>
-      <div className="rounded-2xl border border-[#dcdcd8] bg-[#fafaf8] p-4">
-        <h3 className="font-extrabold">Research use only</h3>
-        <p className="mt-1 text-sm text-[#2c2f2d]">Not for human or veterinary use. COA on request. <Link href="/research-policy/" className="font-semibold underline decoration-[#2bf28a] decoration-2 underline-offset-4">Research policy</Link></p>
-      </div>
-    </>
-  );
-}
-
-function PayChip({ on, disabled, testId, onClick, children }: { on: boolean; disabled?: boolean; testId?: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" data-testid={testId} disabled={disabled} onClick={onClick} className={`h-9 rounded-full border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${on ? "border-[#0d0d0d] bg-[#2bf28a] text-[#031a0e]" : "border-[#c9c9c3] bg-[#fafaf8] text-[#0d0d0d]"}`}>
+    <label className="mb-3.5 block min-w-0 last:mb-0">
+      <span className="mb-1.5 block text-[13.5px] font-semibold text-[#243b30]">{label}</span>
       {children}
+    </label>
+  );
+}
+
+function ShipOption({ selected, title, detail, price, free, onSelect }: { selected: boolean; title: string; detail: string; price: string; free?: boolean; onSelect: () => void }) {
+  return (
+    <button type="button" onClick={onSelect} className={`mb-2.5 flex w-full items-center gap-3 rounded-[14px] text-left last:mb-0 ${selected ? "border-2 border-[#087a43] bg-[#f1f8f4] px-[13px] py-[13px] md:px-[17px] md:py-[15px]" : "border border-[#cfdad4] bg-white px-3.5 py-3.5 md:px-[18px] md:py-4"}`}>
+      <span className={`grid size-[22px] shrink-0 place-items-center rounded-full border-2 bg-white ${selected ? "border-[#087a43]" : "border-[#cfdad4]"}`}>
+        {selected ? <span className="size-2.5 rounded-full bg-[#087a43]" /> : null}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15.5px] font-bold">{title}</span>
+        <span className={`mt-0.5 block text-[13.5px] ${free ? "font-semibold text-[#087a43]" : "text-[#56655c]"}`}>{detail}</span>
+      </span>
+      <span className="font-[family-name:var(--font-archivo)] text-[17px] font-bold whitespace-nowrap">{price}</span>
     </button>
   );
 }
 
-function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
+function TotalRow({ label, value, sale = false }: { label: string; value: string; sale?: boolean }) {
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-    </div>
+    <p className="flex justify-between gap-3 py-[5px] text-[14.5px] text-[#243b30]">
+      <span>{label}</span>
+      <span className={`font-semibold tabular-nums ${sale ? "text-[#087a43]" : "text-[#0e1712]"}`}>{value}</span>
+    </p>
   );
 }
 
-function Row({ label, value, green = false }: { label: string; value: string; green?: boolean }) {
+function Ack({ checked, onChange, children }: { checked: boolean; onChange: (value: boolean) => void; children: ReactNode }) {
   return (
-    <p className={`flex justify-between gap-3 ${green ? "font-semibold text-[#087a43]" : ""}`}>
-      <span className={green ? "" : "text-[#2c2f2d]"}>{label}</span>
-      <span className="tabular-nums">{value}</span>
-    </p>
+    <label className="flex cursor-pointer items-start gap-[11px] text-[13.5px] leading-[1.45] text-[#1f2d25] [&+&]:mt-3">
+      <input type="checkbox" className="sr-only" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span className={`mt-0 grid size-[21px] shrink-0 place-items-center rounded-md border-2 ${checked ? "border-[#087a43] bg-[#087a43] text-white" : "border-[#cfdad4] bg-white"}`}>
+        {checked ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" className="size-[13px]"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
+      </span>
+      <span>{children}</span>
+    </label>
+  );
+}
+
+function Trust({ icon, label }: { icon: "shield" | "truck" | "chat"; label: string }) {
+  return (
+    <div className="rounded-xl border border-[#e1e8e4] bg-white px-2 py-2.5 text-center text-xs leading-[1.35] font-semibold text-[#243b30]">
+      {icon === "shield" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mx-auto mb-1.5 size-[18px] text-[#087a43]"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg> : null}
+      {icon === "truck" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mx-auto mb-1.5 size-[18px] text-[#087a43]"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="18" r="1.8" /><circle cx="17" cy="18" r="1.8" /></svg> : null}
+      {icon === "chat" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mx-auto mb-1.5 size-[18px] text-[#087a43]"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg> : null}
+      {label}
+    </div>
   );
 }

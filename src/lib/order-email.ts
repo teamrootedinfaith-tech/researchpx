@@ -3,6 +3,7 @@ import { moneyExact } from "@/lib/catalog";
 import { membershipPriceSummary } from "@/lib/membership";
 import { formatOrderDate, orderConfirmationSubject } from "@/lib/order-number";
 import { publicSiteUrl } from "@/lib/site-url";
+import { moneyDue, zelleExpiryCopy, zelleMemoWarning, zelleRecipientName, zelleRecipientPhone } from "@/lib/zelle";
 
 export type EmailLine = {
   name: string;
@@ -49,6 +50,7 @@ export async function buildOrderEmail(input: {
   placedAt: string | Date;
   shippingMethod?: string;
   shipping?: number;
+  paymentMethod?: string;
 }) {
   const origin = publicSiteUrl();
   const subject = orderConfirmationSubject(input.orderNumber);
@@ -108,7 +110,7 @@ export async function buildOrderEmail(input: {
   };
 
   const trusts = [
-    ["hplc", "HPLC", "Third-party HPLC tested", "Accumark Labs certificates name the lot, the date, and the HPLC results printed on them."],
+    ["hplc", "HPLC", "Third-party HPLC tested", "Certificates name the lot, the date, and the HPLC results printed on them."],
     ["lot", "LOT", "Lot-matched COA", "The lot on this note is the lot on the certificate for that size."],
     ["ship", "SHIP", "Free 2–3 Day Priority Shipping on $200+", shippingLine],
   ]
@@ -139,6 +141,31 @@ export async function buildOrderEmail(input: {
             <p style="margin:0;font-size:20px;font-weight:700;">Come say hello.</p>
             <p style="margin:8px 0 14px;font-size:14px;line-height:1.45;color:#d5e6de;">A place for catalog questions. Not a use instruction.</p>
             ${button(community, "Join the community", "#438362")}
+          </td></tr>
+        </table>
+      </td></tr>`
+    : "";
+
+  const zelle = input.paymentMethod === "zelle";
+  const zelleName = zelleRecipientName();
+  const zellePhone = zelleRecipientPhone();
+  const zelleTotal = moneyDue(input.total);
+  const zelleBlock = zelle
+    ? `<tr><td bgcolor="#ffffff" style="padding:8px 22px 18px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f1f8f4;border:2px solid #087a43;border-radius:16px;">
+          <tr><td style="padding:20px;font-family:Arial,Helvetica,sans-serif;color:#0e1712;">
+            <p style="margin:0;font-size:20px;font-weight:700;">Pay with Zelle</p>
+            <p style="margin:6px 0 0;font-size:14px;color:#56655c;">Send from your bank's app</p>
+            <p style="margin:16px 0 0;font-size:13px;letter-spacing:0.06em;color:#087a43;font-weight:700;">STEP 1 — SEND THE EXACT TOTAL</p>
+            <p style="margin:6px 0 0;font-size:28px;font-weight:800;">${escapeHtml(zelleTotal)}</p>
+            <p style="margin:10px 0 0;font-size:14px;"><b>Recipient</b><br />${escapeHtml(zelleName)}</p>
+            <p style="margin:8px 0 0;font-size:14px;"><b>Phone</b><br />${escapeHtml(zellePhone)}</p>
+            <p style="margin:8px 0 0;font-size:13px;color:#56655c;">Open your bank's app and choose Send with Zelle.</p>
+            <p style="margin:16px 0 0;font-size:13px;letter-spacing:0.06em;color:#087a43;font-weight:700;">STEP 2 — PUT ONLY YOUR ORDER NUMBER IN THE MEMO/NOTE</p>
+            <p style="margin:8px 0 0;font-size:22px;font-weight:700;font-family:Consolas,Menlo,monospace;">${escapeHtml(input.orderNumber)}</p>
+            <p style="margin:8px 0 0;font-size:13px;color:#243b30;">${escapeHtml(zelleMemoWarning)}</p>
+            <p style="margin:16px 0 0;font-size:13px;letter-spacing:0.06em;color:#087a43;font-weight:700;">STEP 3 — THAT'S IT</p>
+            <p style="margin:6px 0 0;font-size:14px;line-height:1.45;">${escapeHtml(zelleExpiryCopy)}</p>
           </td></tr>
         </table>
       </td></tr>`
@@ -183,8 +210,8 @@ export async function buildOrderEmail(input: {
         </td></tr>
         <tr><td bgcolor="#1c463f" style="padding:7px 22px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.4;color:#c5d5ce;">Research use only. Not for human or veterinary use. 21+.</td></tr>
         <tr><td bgcolor="#ffffff" style="padding:28px 22px 8px;font-family:Georgia,'Times New Roman',serif;color:#14342f;">
-          <h1 style="margin:0;font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-0.03em;">You're in. Order confirmed.</h1>
-          <p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;color:#4d6558;">The lot paperwork for this order is below.</p>
+          <h1 style="margin:0;font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-0.03em;">${zelle ? "Your order is placed." : "You're in. Order confirmed."}</h1>
+          <p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;color:#4d6558;">${zelle ? "Awaiting Zelle payment. The exact steps are below." : "The lot paperwork for this order is below."}</p>
         </td></tr>
         <tr><td bgcolor="#ffffff" style="padding:8px 22px 18px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f7faf8;border-radius:14px;">
@@ -200,6 +227,7 @@ export async function buildOrderEmail(input: {
             </tr>
           </table>
         </td></tr>
+        ${zelleBlock}
         <tr><td bgcolor="#ffffff" style="padding:0 14px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">${cards.join("")}</table></td></tr>
         <tr><td bgcolor="#ffffff" style="padding:8px 18px 18px;">
           <p style="margin:0 0 10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:0.08em;color:#48745e;">WHERE IT STANDS</p>
@@ -244,7 +272,12 @@ export async function buildOrderEmail(input: {
   const text = [
     "Research use only. Not for human or veterinary use. 21+.",
     subject,
-    `You're in. Order confirmed. ${input.orderNumber}. ${formatOrderDate(input.placedAt)}. Total ${moneyExact(input.total)}.`,
+    zelle
+      ? `Your order is placed. ${input.orderNumber}. ${formatOrderDate(input.placedAt)}. Total ${zelleTotal}. Awaiting Zelle payment.`
+      : `You're in. Order confirmed. ${input.orderNumber}. ${formatOrderDate(input.placedAt)}. Total ${moneyExact(input.total)}.`,
+    zelle ? `Pay with Zelle. Send the exact total ${zelleTotal} to ${zelleName} at ${zellePhone}. Open your bank's app and choose Send with Zelle.` : "",
+    zelle ? `Put ONLY your order number ${input.orderNumber} in the memo/note. ${zelleMemoWarning}` : "",
+    zelle ? zelleExpiryCopy : "",
     ...input.lines.map((line) => {
       return `${line.name} ${line.size} x ${line.quantity}. ${moneyExact((line.unitCents / 100) * line.quantity)}. Certificate available on request: ${origin}/documents/#request`;
     }),

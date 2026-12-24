@@ -20,6 +20,7 @@ export function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
 
 const paymentLabels: Record<string, { label: string; tone: Tone }> = {
   paid: { label: "Paid", tone: "green" },
+  pending_zelle: { label: "Zelle pending", tone: "amber" },
   pending_card: { label: "Card pending", tone: "amber" },
   pending_bank: { label: "Bank pending", tone: "amber" },
   pending_crypto: { label: "Crypto pending", tone: "amber" },

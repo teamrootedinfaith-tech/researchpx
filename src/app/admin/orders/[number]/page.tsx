@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoticeBanner } from "@/app/admin/_components/notice-banner";
 import { FulfillmentBadge, PaymentBadge } from "@/app/admin/_components/status-badge";
-import { markShippedAction } from "@/app/admin/actions";
+import { markPaidAction, markShippedAction } from "@/app/admin/actions";
 import { moneyCents, phoenixStamp } from "@/app/admin/format";
 import { requireAdmin } from "@/lib/admin";
+import { decodeCheckoutNotes } from "@/lib/checkout-notes";
 import { shippingMethodLabel } from "@/lib/commerce";
 import { getAdminOrder } from "@/lib/admin-store";
 
@@ -33,6 +34,18 @@ export default async function OrderDetailPage({
   const order = await getAdminOrder(decodeURIComponent(number));
   if (!order) notFound();
   const discounts = order.promoCents + order.paymentDiscountCents + order.subscribeCents + order.membershipCents;
+  const notes = decodeCheckoutNotes(order.organization);
+  const canMarkPaid = ["pending_zelle", "pending_bank", "pending_crypto"].includes(order.status);
+  const payment = canMarkPaid ? (
+    <form action={markPaidAction} className="rounded-xl border border-[#e3e8e5] bg-white p-4 shadow-sm">
+      <h2 className="font-medium">Payment verification</h2>
+      <p className="mt-2 text-sm text-[#4d6558]">Mark this order paid after the {order.paymentMethod === "zelle" ? "Zelle" : order.paymentMethod} payment is matched to the order number.</p>
+      <input type="hidden" name="number" value={order.number} />
+      <button type="submit" className="mt-3 h-11 w-full rounded-lg bg-[#087a43] text-sm font-medium text-white">
+        Mark paid
+      </button>
+    </form>
+  ) : null;
   const fulfillment = (
     <form action={markShippedAction} className="rounded-xl border border-[#e3e8e5] bg-white p-4 shadow-sm">
       <h2 className="font-medium">Fulfillment</h2>
@@ -129,6 +142,7 @@ export default async function OrderDetailPage({
           </div>
         </div>
         <div className="order-1 grid content-start gap-4 lg:sticky lg:top-4 lg:order-2 lg:self-start">
+          {payment}
           {fulfillment}
           <div className="rounded-xl border border-[#e3e8e5] bg-white p-4 text-sm shadow-sm">
             <h2 className="font-medium">Customer</h2>
@@ -139,7 +153,9 @@ export default async function OrderDetailPage({
               </Link>
             </p>
             <p>{order.phone || "—"}</p>
-            {order.organization && <p>{order.organization}</p>}
+            {notes.payerName ? <p>Paying from: {notes.payerName}</p> : null}
+            {notes.notes ? <p>Notes: {notes.notes}</p> : null}
+            {!notes.payerName && !notes.notes && order.organization ? <p>{order.organization}</p> : null}
             <p className="mt-2">{order.address1}</p>
             {order.address2 && <p>{order.address2}</p>}
             <p>

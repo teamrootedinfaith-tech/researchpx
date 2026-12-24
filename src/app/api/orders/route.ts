@@ -4,13 +4,15 @@ import { cookies } from "next/headers";
 import { promoExtras, resolvePartnerForOrder } from "@/lib/partner-store";
 import { researchPurposes } from "@/lib/commerce";
 import { prisma } from "@/lib/db";
-import { getCardProcessor, manualPaymentInstructions } from "@/lib/payments";
+import { encodeCheckoutNotes } from "@/lib/checkout-notes";
+import { zellePaymentInstructions } from "@/lib/payments";
 import { cents, quoteCart, type PaymentChoice } from "@/lib/quote";
+import { isUsState, isUsZip } from "@/lib/us-states";
+import { moneyDue, zelleRecipientName, zelleRecipientPhone } from "@/lib/zelle";
 import { isMembershipTier } from "@/lib/membership";
 import { isProfileComplete } from "@/lib/profile";
 import { normalizePhone, phoneError } from "@/lib/phone";
-import { isResearcherType } from "@/lib/researcher";
-import { cadenceMonths, type Cadence } from "@/lib/subscribe";
+import { type Cadence } from "@/lib/subscribe";
 import { lotForSku } from "@/lib/lots";
 import path from "node:path";
 import { createOrderNumber } from "@/lib/order-number";
@@ -62,31 +64,35 @@ async function placeOrder(request: Request) {
         postalCode?: string;
         country?: string;
         researcherType?: string;
+        payerName?: string;
+        orderNotes?: string;
       }
     | null;
 
   if (body?.ruo !== true || body?.terms !== true) {
     return NextResponse.json({ error: "Confirm the research-use attestation and the terms before payment." }, { status: 400 });
   }
-  if (!body.researchPurpose || !researchPurposes.includes(body.researchPurpose as (typeof researchPurposes)[number])) {
-    return NextResponse.json({ error: "Choose a laboratory research purpose." }, { status: 400 });
+  const paymentMethod: PaymentChoice = "zelle";
+  if (body.paymentMethod && body.paymentMethod !== "zelle") {
+    return NextResponse.json({ error: "Checkout accepts Zelle only." }, { status: 400 });
   }
-  const paymentMethod = body.paymentMethod;
-  if (paymentMethod !== "card" && paymentMethod !== "bank" && paymentMethod !== "crypto") {
-    return NextResponse.json({ error: "Choose a payment method." }, { status: 400 });
-  }
-  const required = ["email", "shipName", "address1", "city", "region", "postalCode", "country"] as const;
+  const required = ["email", "phone", "shipName", "address1", "city", "region", "postalCode"] as const;
   for (const field of required) {
     if (!body[field]?.trim()) return NextResponse.json({ error: "Complete the contact and shipping fields." }, { status: 400 });
   }
+  const phoneMessage = phoneError(body.phone ?? "");
+  if (phoneMessage) return NextResponse.json({ error: phoneMessage }, { status: 400 });
+  if (!isUsState(body.region ?? "")) return NextResponse.json({ error: "Choose a United States state." }, { status: 400 });
+  if (!isUsZip(body.postalCode ?? "")) return NextResponse.json({ error: "Enter a valid ZIP code." }, { status: 400 });
+  const researchPurpose = body.researchPurpose && researchPurposes.includes(body.researchPurpose as (typeof researchPurposes)[number])
+    ? body.researchPurpose
+    : "Other laboratory research";
 
   const attestedAt = new Date();
   if (user && !isProfileComplete(user)) {
-    const message = phoneError(body.phone ?? "");
     const phone = normalizePhone(body.phone ?? "");
-    if (!phone) return NextResponse.json({ error: message || "Enter a phone number." }, { status: 400 });
-    const researcherType = body.researcherType?.trim() ?? "";
-    if (!isResearcherType(researcherType)) return NextResponse.json({ error: "Choose a researcher type." }, { status: 400 });
+    if (!phone) return NextResponse.json({ error: phoneError(body.phone ?? "") || "Enter a phone number." }, { status: 400 });
+    const researcherType = body.researcherType?.trim() || user.researcherType || "Other";
     const taken = await prisma.user.findUnique({ where: { phone } });
     if (taken && taken.id !== user.id) {
       return NextResponse.json({ error: "An account with that phone number already exists." }, { status: 409 });
@@ -104,7 +110,7 @@ async function placeOrder(request: Request) {
   const extraRates = await promoExtras(body.promoCode ?? "").catch(() => ({}));
   const prices = dollarOverrides(await loadPriceOverrides());
   const quote = quoteCart({
-    lines: body.lines ?? [],
+    lines: (body.lines ?? []).map((line) => ({ sku: line.sku, quantity: line.quantity, cadence: null })),
     shippingMethod: body.shippingMethod ?? "priority",
     promoCode: body.promoCode ?? "",
     paymentMethod,
@@ -116,26 +122,9 @@ async function placeOrder(request: Request) {
   const unavailable = await stockErrorFor(quote.lines.map((line) => ({ sku: line.sku, quantity: line.quantity, label: stockLabel(line.sku) })));
   if (unavailable) return NextResponse.json({ error: unavailable }, { status: 409 });
 
-  const subscriptionLines = quote.lines.filter((line) => line.cadence);
-  if (subscriptionLines.length && !user) {
-    return NextResponse.json({ error: "Sign in to check out with a subscription." }, { status: 401 });
-  }
-  if (subscriptionLines.length && user && !user.emailVerifiedAt) {
-    return NextResponse.json({ error: "Verify your email before starting a subscription." }, { status: 403 });
-  }
-  if (subscriptionLines.length && paymentMethod !== "card") {
-    return NextResponse.json({ error: "Recurring subscriptions require card payment via Stripe." }, { status: 400 });
-  }
-
-  if (paymentMethod === "card" && !subscriptionLines.length && !getCardProcessor()) {
-    return NextResponse.json(
-      { error: "Card payments need Stripe test keys. Bank transfer and crypto can still be placed as pending." },
-      { status: 503 },
-    );
-  }
-
+  const orderLines = quote.lines;
   const number = createOrderNumber();
-  const status = paymentMethod === "card" ? "pending_card" : paymentMethod === "bank" ? "pending_bank" : "pending_crypto";
+  const status = "pending_zelle";
   const jar = await cookies();
   const attributed = await resolvePartnerForOrder({
     enteredCode: body.promoCode ?? "",
@@ -149,16 +138,16 @@ async function placeOrder(request: Request) {
       userId: user?.id ?? null,
       status,
       email: body.email!.trim(),
-      phone: body.phone?.trim() ?? user?.phone ?? "",
+      phone: normalizePhone(body.phone ?? "") || body.phone!.trim(),
       shipName: body.shipName!.trim(),
-      organization: body.organization?.trim() ?? "",
+      organization: encodeCheckoutNotes({ payerName: body.payerName, notes: body.orderNotes }) || body.organization?.trim() || "",
       address1: body.address1!.trim(),
       address2: body.address2?.trim() ?? "",
       city: body.city!.trim(),
-      region: body.region!.trim(),
+      region: body.region!.trim().toUpperCase(),
       postalCode: body.postalCode!.trim(),
-      country: body.country!.trim(),
-      researchPurpose: body.researchPurpose,
+      country: "United States",
+      researchPurpose,
       shippingMethod: quote.shippingMethod,
       merchandiseCents: cents(quote.merchandise),
       promoCode: quote.promoCode,
@@ -176,7 +165,7 @@ async function placeOrder(request: Request) {
       partnerCode: attributed.partnerCode,
       partnerId: attributed.partnerId,
       lines: {
-        create: quote.lines.map((line) => {
+        create: orderLines.map((line) => {
           const lot = lotForSku(line.sku);
           return {
             sku: line.sku,
@@ -202,51 +191,7 @@ async function placeOrder(request: Request) {
     });
   }
 
-  if (subscriptionLines.length && user) {
-    const processor = getCardProcessor();
-    const grouped = new Map<string, typeof subscriptionLines>();
-    for (const line of subscriptionLines) {
-      const key = line.cadence ?? "month";
-      grouped.set(key, [...(grouped.get(key) ?? []), line]);
-    }
-    for (const [cadence, lines] of grouped) {
-      let stripeSubscriptionId: string | null = null;
-      if (processor) {
-        const created = await processor.createSubscription({
-          orderNumber: order.number,
-          email: order.email,
-          cadence: cadence as Cadence,
-          items: lines.map((line) => ({
-            sku: line.sku,
-            name: `${line.name} ${line.size}`,
-            quantity: line.quantity,
-            unitAmountCents: cents(line.unitPrice),
-          })),
-        });
-        stripeSubscriptionId = created.subscriptionId;
-      }
-      const months = cadenceMonths(cadence as Cadence);
-      const nextDelivery = new Date();
-      nextDelivery.setMonth(nextDelivery.getMonth() + months);
-      await prisma.subscription.createMany({
-        data: lines.map((line) => ({
-          userId: user.id,
-          sku: line.sku,
-          name: line.name,
-          size: line.size,
-          pack: line.pack,
-          quantity: line.quantity,
-          cadence,
-          unitCents: cents(line.unitPrice),
-          orderNumber: order.number,
-          stripeSubscriptionId,
-          nextDeliveryAt: nextDelivery,
-        })),
-      });
-    }
-  }
-
-  const prepared = await prepareOrderConfirmation(order, { send: paymentMethod !== "card" });
+  const prepared = await prepareOrderConfirmation(order, { send: true });
   const { message, delivery, emailLines } = prepared;
   const attachedNames = new Set(message.attached);
   const confirmation = {
@@ -254,8 +199,8 @@ async function placeOrder(request: Request) {
     status: order.status,
     emailSubject: message.subject,
     emailHtml: message.html,
-    emailSent: paymentMethod === "card" ? false : delivery.sent,
-    emailNotice: paymentMethod === "card" || delivery.sent ? undefined : "Email is not configured. The confirmation was not sent.",
+    emailSent: delivery.sent,
+    emailNotice: delivery.sent ? undefined : "Email is not configured. The confirmation was not sent.",
     guest: !user,
     email: order.email,
     communityUrl: process.env.COMMUNITY_URL?.trim() || null,
@@ -267,51 +212,30 @@ async function placeOrder(request: Request) {
     createdAt: order.createdAt.toISOString(),
     total: quote.total,
     paymentDiscount: quote.paymentDiscount,
+    shipping: quote.shipping,
+    shippingMethod: quote.shippingMethod,
+    merchandise: quote.merchandise,
+    promo: quote.promo,
+    promoCode: quote.promoCode,
+    zelleRecipientName: zelleRecipientName(),
+    zelleRecipientPhone: zelleRecipientPhone(),
   };
 
-  if (paymentMethod === "card" && getCardProcessor()) {
-    const processor = getCardProcessor();
-    if (!processor) return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
-    const click = requestClick(request);
-    const payment = await processor.createPayment({
-      orderNumber: order.number,
-      amountCents: order.totalCents,
-      email: order.email,
+  const click = requestClick(request);
+  await reportPurchase({
+    conversionId: order.number,
+    eventSourceUrl: `${new URL(request.url).origin}/checkout/`,
+    identifiers: {
       twclid: click.twclid,
-    });
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { stripePaymentIntentId: payment.paymentIntentId },
-    });
-    return NextResponse.json({
-      ...confirmation,
-      clientSecret: payment.clientSecret,
-      publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
-    });
-  }
-
-  if (paymentMethod !== "card") {
-    const click = requestClick(request);
-    await reportPurchase({
-      conversionId: order.number,
-      eventSourceUrl: `${new URL(request.url).origin}/checkout/`,
-      identifiers: {
-        twclid: click.twclid,
-        email: order.email,
-        phone: order.phone,
-        ipAddress: click.ipAddress,
-        userAgent: click.userAgent,
-      },
-    });
-  }
+      email: order.email,
+      phone: order.phone,
+      ipAddress: click.ipAddress,
+      userAgent: click.userAgent,
+    },
+  });
   return NextResponse.json({
     ...confirmation,
-    instructions:
-      subscriptionLines.length && !getCardProcessor()
-        ? "The subscription is saved on the account. Card billing starts when Stripe keys are connected. The first delivery stays pending until then."
-        : paymentMethod === "card"
-          ? "Card payment is confirmed in Stripe."
-          : manualPaymentInstructions(paymentMethod),
+    instructions: zellePaymentInstructions(order.number, moneyDue(quote.total)),
   });
 }
 

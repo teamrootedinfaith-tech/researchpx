@@ -152,6 +152,16 @@ async function membershipInvoiceClientSecret(stripe: Stripe, invoice: Stripe.Sub
   }
 }
 
+export function zellePaymentInstructions(orderNumber: string, totalLabel: string) {
+  const name = process.env.ZELLE_RECIPIENT_NAME?.trim() || "Robert Krzak";
+  const phone = process.env.ZELLE_RECIPIENT_PHONE?.trim() || "708-267-3394";
+  return [
+    `Pay with Zelle. Send the exact total ${totalLabel} to ${name} at ${phone}.`,
+    `Put ONLY your order number ${orderNumber} in the memo/note. Do not write product names or anything else in the note — just the order number.`,
+    "We verify your Zelle payment and ship within 24 hours. Unpaid orders expire after 7 days.",
+  ].join(" ");
+}
+
 export function manualPaymentInstructions(method: "bank" | "crypto") {
   if (method === "bank") {
     const text = process.env.BANK_INSTRUCTIONS?.trim();
