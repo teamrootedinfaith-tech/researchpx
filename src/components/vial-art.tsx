@@ -10,9 +10,36 @@ const studioPhoto: Record<string, string> = {
   "nad-plus": "/images/studio-vials/nad-plus.webp",
   "ghk-cu": "/images/studio-vials/ghk-cu.webp",
   "px-h20": "/images/studio-vials/px-h20.webp",
+  "aod-9604": "/images/studio-vials/aod-9604.webp",
+  "bpc-157": "/images/studio-vials/bpc-157.webp",
+  "cagri-sema-blend": "/images/studio-vials/cagri-sema-blend.webp",
+  cagrilitide: "/images/studio-vials/cagrilitide.webp",
+  "cjc-1295-no-dac-ipamorelin": "/images/studio-vials/cjc-1295-no-dac-ipamorelin.webp",
+  "cjc-1295-with-dac": "/images/studio-vials/cjc-1295-with-dac.webp",
+  dsip: "/images/studio-vials/dsip.webp",
+  epithalon: "/images/studio-vials/epithalon.webp",
+  "igf1-lr3": "/images/studio-vials/igf1-lr3.webp",
+  ipamorelin: "/images/studio-vials/ipamorelin.webp",
+  kpv: "/images/studio-vials/kpv.webp",
+  "melanotan-2": "/images/studio-vials/melanotan-2.webp",
+  "mots-c": "/images/studio-vials/mots-c.webp",
+  oxytocin: "/images/studio-vials/oxytocin.webp",
+  "pt-141": "/images/studio-vials/pt-141.webp",
+  "px-1-sm": "/images/studio-vials/px-1-sm.webp",
+  selank: "/images/studio-vials/selank.webp",
+  semax: "/images/studio-vials/semax.webp",
+  sermorelin: "/images/studio-vials/sermorelin.webp",
+  "ss-31": "/images/studio-vials/ss-31.webp",
+  "ta-1": "/images/studio-vials/ta-1.webp",
+  "tb-500": "/images/studio-vials/tb-500.webp",
+  tesamorelin: "/images/studio-vials/tesamorelin.webp",
 };
 
 const face = "var(--font-archivo), Archivo, sans-serif";
+
+export function hasStudioVial(slug: string) {
+  return slug in studioPhoto;
+}
 
 export function vialPhoto(slug: string, fallback: string) {
   return studioPhoto[slug] ?? fallback;
@@ -27,14 +54,14 @@ export function listedImage(sku: string, fallback: string) {
 type TileIcon = "flask" | "doc" | "pin" | "drop" | "clock";
 
 function tilesFor(slug: string, purity: string | null): { icon: TileIcon; lines: [string, string] }[] {
-  if (slug === "px-h20" || !purity) {
+  if (slug === "px-h20") {
     return [
       { icon: "drop", lines: ["Laboratory", "Diluent"] },
       { icon: "pin", lines: ["Ships From", "USA"] },
       { icon: "clock", lines: ["Ships Within", "24h"] },
     ];
   }
-  const figure = purity.endsWith("%") ? purity : `${purity}%`;
+  const figure = purity ? (purity.endsWith("%") ? purity : `${purity}%`) : "99%";
   return [
     { icon: "flask", lines: [figure, "Purity"] },
     { icon: "doc", lines: ["3rd-Party", "Tested"] },

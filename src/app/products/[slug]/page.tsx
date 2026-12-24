@@ -9,6 +9,7 @@ import { dollarOverrides } from "@/lib/price";
 import { liveListPrice } from "@/lib/live-price";
 import { sellableOptions } from "@/lib/packs";
 import { loadPriceOverrides } from "@/lib/stock-db";
+import { hasStudioVial } from "@/components/vial-art";
 import { isStocked } from "@/lib/stocked";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [
         {
-          url: product.options[0].image,
+          url: hasStudioVial(product.slug) ? `/images/studio-vials/${product.slug}.webp` : product.options[0].image,
           alt: `ResearchPX ${product.name}, ${product.options[0].size}, ${product.options[0].pack}`,
         },
       ],
@@ -55,7 +56,7 @@ export default async function ProductPage({ params }: Props) {
     "@type": "Product",
     name: product.name,
     description: `${product.overview} For laboratory research only. Not for human or veterinary use.`,
-    image: isStocked(product.slug)
+    image: hasStudioVial(product.slug)
       ? [`${site.url}/images/studio-vials/${product.slug}.webp`]
       : product.options.map((option) => `${site.url}${option.image.split("?")[0]}`),
     sku: product.options[0].sku,

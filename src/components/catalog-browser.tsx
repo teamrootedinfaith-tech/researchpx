@@ -104,7 +104,7 @@ export function CatalogBrowser() {
               aria-pressed={selected}
               onClick={() => setGroup(item)}
               className={`inline-flex min-h-11 items-center rounded-full border px-4 text-base font-semibold ${
-                selected ? "border-2 border-[#214e3c] bg-[#e8f0e5] text-[#14342f]" : "border-[#cad3ca] bg-white"
+                selected ? "border-2 border-[#087a43] bg-[#e2f0e8] text-[#087a43]" : "border-[#cad3ca] bg-white"
               }`}
             >
               {item}
