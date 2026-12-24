@@ -36,12 +36,12 @@
 .store .bg-\[\#f6f8f7\],
 .store .bg-\[\#eef3ef\] { background-color: #efeee9 !important; }
 .store .bg-\[\#e7f3ea\],
-.store .bg-\[\#e8f0e5\] { background-color: rgba(43, 242, 138, 0.16) !important; }
+.store .bg-\[\#e8f0e5\] { background-color: #e2f0e8 !important; }
 .store :is(a, button).bg-\[\#14342f\],
 .store :is(a, button).bg-\[\#184a3c\],
 .store :is(a, button).bg-\[\#1a5c3a\] {
-  background-color: #2bf28a !important;
-  color: #031a0e !important;
+  background-color: #087a43 !important;
+  color: #fff !important;
 }
 .store .text-\[\#14342f\] { color: #0d0d0d !important; }
 .store .text-\[\#3e574c\],

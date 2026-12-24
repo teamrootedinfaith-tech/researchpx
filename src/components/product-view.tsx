@@ -18,7 +18,7 @@ import { trackXContentView } from "@/lib/x-events";
 import { stockLabel } from "@/lib/stock-label";
 import { CoaPreview } from "@/components/coa-preview";
 import { ComparePrice } from "@/components/compare-price";
-import { VialArt, salePercentFor, vialPhoto } from "@/components/vial-art";
+import { VialArt, hasStudioVial, salePercentFor, vialPhoto } from "@/components/vial-art";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { isStocked, stockedPurity } from "@/lib/stocked";
 import Link from "next/link";
@@ -80,7 +80,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
     "PX-3-RT_30mg": "/images/w1080/PX-3-RT_30mg.webp",
     "PX-3-RT_10mg__x2": "/images/w1080/PX-3-RT_10mg_x2.webp",
   };
-  const slides = isStocked(product.slug)
+  const slides = hasStudioVial(product.slug)
     ? []
     : [sizeSingle, ...(sizePair && hiRes[sizePair.sku] ? [sizePair] : [])].map((item) => ({
         src: hiRes[item.sku] ?? item.image,

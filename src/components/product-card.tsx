@@ -1,19 +1,25 @@
-import { BottleImage } from "@/components/bottle-image";
 import { ComparePrice } from "@/components/compare-price";
 import { VialArt, salePercentFor, vialPhoto } from "@/components/vial-art";
 import { moneyExact, vialCount } from "@/lib/catalog";
+import { coaBySku } from "@/lib/coa-public";
 import { resolveCompareCents } from "@/lib/compare-at";
 import { effectivePrice } from "@/lib/price";
-import { isStocked, stockedPurity } from "@/lib/stocked";
+import { stockedPurity } from "@/lib/stocked";
 import type { Product } from "@/data/catalog";
 import Link from "next/link";
+
+function catalogTilePurity(product: Product, sku: string) {
+  if (product.slug === "px-h20") return null;
+  const printed = stockedPurity[product.slug];
+  if (printed) return printed;
+  return coaBySku(product)[sku]?.purity?.trim() || "99%";
+}
 
 export function ProductCard({
   product,
   sku: preferredSku,
   priority = false,
   heading = "h2",
-  sizes = "(max-width: 768px) 46vw, 280px",
   soldOut = false,
   priceCents = {},
   compareAt = {},
@@ -22,7 +28,6 @@ export function ProductCard({
   sku?: string;
   priority?: boolean;
   heading?: "h2" | "h3";
-  sizes?: string;
   soldOut?: boolean;
   priceCents?: Record<string, number>;
   compareAt?: Record<string, number>;
@@ -51,25 +56,14 @@ export function ProductCard({
       className="group flex min-w-0 flex-col bg-white shadow-[0_10px_28px_rgb(20_52_47/0.08)] outline-none transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgb(20_52_47/0.12)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14342f]"
     >
       <span className="relative block aspect-square bg-[#e2f0e8]">
-        {isStocked(product.slug) ? (
-          <VialArt
-            slug={product.slug}
-            src={vialPhoto(product.slug, shown.image)}
-            alt={`ResearchPX ${product.name}, ${shown.size}`}
-            purity={stockedPurity[product.slug] ?? null}
-            percent={salePercentFor(price, compareCents)}
-            priority={priority}
-          />
-        ) : (
-          <BottleImage
-            src={shown.image}
-            alt={`ResearchPX ${product.name}, ${shown.size}`}
-            sizes={sizes}
-            priority={priority}
-            loading="eager"
-            className="block aspect-square w-full bg-[#e2f0e8] object-contain object-center"
-          />
-        )}
+        <VialArt
+          slug={product.slug}
+          src={vialPhoto(product.slug, shown.image)}
+          alt={`ResearchPX ${product.name}, ${shown.size}`}
+          purity={catalogTilePurity(product, shown.sku)}
+          percent={salePercentFor(price, compareCents)}
+          priority={priority}
+        />
       </span>
       <span className="flex flex-col gap-1 px-3 py-3 max-md:items-center max-md:text-center md:px-4">
         <Title className="text-base leading-tight font-semibold break-words">{product.name}</Title>
