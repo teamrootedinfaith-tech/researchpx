@@ -70,7 +70,7 @@ export function CartH20Upsell({
                         : "border-[#d8e0dc] bg-white font-semibold text-[#2b3832]"
                   }`}
                 >
-                  {oos ? <s>{option.size}</s> : `${option.size} · ${price}`}
+                  {oos ? <s className="line-through">{option.size}</s> : `${option.size} · ${price}`}
                 </button>
               );
             })}

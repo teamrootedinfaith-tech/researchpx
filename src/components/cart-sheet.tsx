@@ -132,7 +132,7 @@ function QuantityStepper({
   onIncrease: () => void;
 }) {
   return (
-    <div className="inline-flex h-[34px] items-center overflow-hidden rounded-full border border-[#dde3e0] bg-white">
+    <div className="inline-flex h-[34px] items-center overflow-hidden rounded-full border border-[#dde3e0] bg-[#ffffff]">
       <button type="button" className="h-[34px] w-[38px] text-[18px] leading-none text-[#0f1714]" aria-label={decreaseLabel} onClick={onDecrease}>
         −
       </button>
@@ -184,8 +184,8 @@ export function CartSheet() {
         overlayClassName="z-[75] bg-[rgba(15,23,20,0.45)] backdrop-blur-[4px] supports-backdrop-filter:backdrop-blur-[4px]"
         className={
           mobile
-            ? "z-[75] top-12 right-0 bottom-0 left-0 h-auto max-h-none w-full! max-w-none! gap-0 overflow-hidden rounded-t-[22px] border-0 bg-white p-0 text-[#0f1714] shadow-[0_-8px_40px_rgba(8,20,14,0.22)] duration-300 data-[side=bottom]:h-auto data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full"
-            : "z-[75] h-dvh w-full! max-w-[100vw]! gap-0 overflow-hidden border-0 bg-white p-0 text-[#0f1714] sm:max-w-md! data-[side=right]:w-full! data-[side=right]:sm:max-w-md!"
+            ? "z-[75] top-12 right-0 bottom-0 left-0 h-auto max-h-none w-full! max-w-none! gap-0 overflow-hidden rounded-t-[22px] border-0 bg-[#ffffff] p-0 text-[#0f1714] shadow-[0_-8px_40px_rgba(8,20,14,0.22)] duration-300 data-[side=bottom]:h-auto data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full"
+            : "z-[75] h-dvh w-full! max-w-[100vw]! gap-0 overflow-hidden border-0 bg-[#ffffff] p-0 text-[#0f1714] sm:max-w-md! data-[side=right]:w-full! data-[side=right]:sm:max-w-md!"
         }
       >
         {mobile ? (
@@ -308,7 +308,7 @@ export function CartSheet() {
             </>
           ) : null}
         </div>
-        <div className="shrink-0 border-t border-[#eef2f0] bg-white px-5 pt-3.5 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-6px_18px_rgba(15,23,20,0.03)]">
+        <div className="shrink-0 border-t border-[#eef2f0] bg-[#ffffff] px-5 pt-3.5 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-6px_18px_rgba(15,23,20,0.03)]">
           <p className="flex items-baseline justify-between">
             <span className="text-[15px] font-medium text-[#2b3832]">{empty ? "Your cart is empty." : "Subtotal"}</span>
             {!empty && <span className="text-[17px] font-bold tracking-[-0.01em] tabular-nums">{checkoutTotal}</span>}

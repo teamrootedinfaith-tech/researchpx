@@ -43,7 +43,7 @@ function UpsellCard({ item, onAdd, pair }: { item: DrawerUpsell; onAdd: (sku: st
   const price = stock.priceOf(item.sku, item.price) ?? item.price;
   return (
     <li className={pair ? "min-w-0" : "w-[calc((100%-10px)/2)] shrink-0 snap-start"}>
-      <article className="grid h-full grid-cols-[56px_1fr] items-center gap-x-2.5 rounded-[14px] border border-[#e6ebe8] bg-white p-2.5">
+      <article className="grid h-full grid-cols-[56px_1fr] items-center gap-x-2.5 rounded-[14px] border border-[#e6ebe8] bg-[#ffffff] p-2.5">
         <div className="size-14 overflow-hidden rounded-[11px] bg-[#e2f0e8]">
           <img src={listedImage(item.sku, item.image)} alt="" width={1024} height={1024} className="size-full scale-[1.12] object-cover object-center" />
         </div>
