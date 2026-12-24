@@ -2,6 +2,7 @@ import { catalog, type Option, type Product } from "@/data/catalog";
 import { getOption, isListed, moneyExact, packSavings, vialCount } from "@/lib/catalog";
 import { sellableOptions } from "@/lib/packs";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
+import { isStocked } from "@/lib/stocked";
 
 export type CartOffer = {
   id: string;
@@ -158,6 +159,7 @@ export function cartOffers(bag: Bag): CartOffer[] {
 
 export type DrawerUpsell = {
   sku: string;
+  slug: string;
   name: string;
   size: string;
   price: number;
@@ -167,22 +169,16 @@ export type DrawerUpsell = {
 /**
  * Single-unit companions for the Frequently added carousel.
  * PX H20 is a separate cart cell, not a card in this list.
- * Hidden and unpriced listings (Kisspeptin-10, CJC-1295 No DAC) never qualify.
+ * Only stocked.ts listings qualify. Hidden, unpriced, and unstocked products never do.
  */
 const drawerUpsellOrder: Array<{ slug: string; size: string }> = [
+  { slug: "nad-plus", size: "500 mg" },
+  { slug: "px-2-tz", size: "10 mg" },
   { slug: "glow", size: "70 mg" },
   { slug: "klow", size: "80 mg" },
-  { slug: "cjc-1295-no-dac-ipamorelin", size: "5 mg / 5 mg" },
-  { slug: "cagri-sema-blend", size: "5 mg / 5 mg" },
   { slug: "wolverine", size: "10 mg" },
   { slug: "ghk-cu", size: "50 mg" },
-  { slug: "bpc-157", size: "10 mg" },
-  { slug: "tb-500", size: "10 mg" },
-  { slug: "px-2-tz", size: "10 mg" },
-  { slug: "mots-c", size: "10 mg" },
-  { slug: "ipamorelin", size: "5 mg" },
-  { slug: "epithalon", size: "10 mg" },
-  { slug: "selank", size: "5 mg" },
+  { slug: "px-3-rt", size: "10 mg" },
 ];
 
 function slugsInCart(skus: Iterable<string>) {
@@ -194,8 +190,12 @@ function slugsInCart(skus: Iterable<string>) {
   return slugs;
 }
 
+function singleUnits(product: Product) {
+  return sellableOptions(product).filter((option) => option.price != null && vialCount(option.pack) === 1);
+}
+
 function singleUnit(product: Product, preferredSize?: string) {
-  const singles = sellableOptions(product).filter((option) => option.price != null && vialCount(option.pack) === 1);
+  const singles = singleUnits(product);
   if (!singles.length) return null;
   if (preferredSize) {
     const preferred = singles.find((option) => option.size === preferredSize);
@@ -204,19 +204,20 @@ function singleUnit(product: Product, preferredSize?: string) {
   return singles[0] ?? null;
 }
 
-export function drawerUpsells(skusInCart: Iterable<string>, limit = 4): DrawerUpsell[] {
+export function drawerUpsells(skusInCart: Iterable<string>, limit = 8): DrawerUpsell[] {
   const present = slugsInCart(skusInCart);
   const picks: DrawerUpsell[] = [];
   const seen = new Set<string>();
 
   function push(product: Product, preferredSize?: string) {
     if (product.group === "Supplies") return;
-    if (picks.length >= limit || seen.has(product.slug) || present.has(product.slug) || !isListed(product)) return;
+    if (picks.length >= limit || seen.has(product.slug) || present.has(product.slug) || !isListed(product) || !isStocked(product.slug)) return;
     const option = singleUnit(product, preferredSize);
     if (!option || option.price == null) return;
     seen.add(product.slug);
     picks.push({
       sku: option.sku,
+      slug: product.slug,
       name: product.name,
       size: option.size,
       price: option.price,
@@ -233,6 +234,19 @@ export function drawerUpsells(skusInCart: Iterable<string>, limit = 4): DrawerUp
     push(product);
   }
   return picks;
+}
+
+/** Prefer the listed size when it is in stock; otherwise the first in-stock single vial. */
+export function inStockDrawerUpsell(
+  item: DrawerUpsell,
+  outOfStock: (sku: string) => boolean,
+): DrawerUpsell | null {
+  if (!outOfStock(item.sku)) return item;
+  const product = catalog.find((entry) => entry.slug === item.slug);
+  if (!product) return null;
+  const option = singleUnits(product).find((entry) => entry.price != null && !outOfStock(entry.sku));
+  if (!option || option.price == null) return null;
+  return { ...item, sku: option.sku, size: option.size, price: option.price, image: option.image };
 }
 
 export type H20CartOption = {

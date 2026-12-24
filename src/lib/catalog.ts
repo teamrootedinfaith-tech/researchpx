@@ -19,6 +19,16 @@ export function moneyExact(amount: number) {
   }).format(amount);
 }
 
+/** Always show cents, for cart totals and line prices. */
+export function moneyCents(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
 export function lowestPrice(product: Product) {
   const prices = product.options.map((option) => option.price).filter((price): price is number => price != null);
   return prices.length ? Math.min(...prices) : null;
