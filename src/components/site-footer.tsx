@@ -33,7 +33,7 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e1d8] pt-4 text-[12.5px] text-[#56655c]">
-          <span>© 2026 researchpx.com · Card payments are processed by Stripe.</span>
+          <span>© 2026 researchpx.com · Payments accepted via Zelle.</span>
           <span className="font-bold tracking-wide text-[#0e1712]">For research use only · 21+</span>
           <EligibilityReset />
         </div>
