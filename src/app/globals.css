@@ -374,7 +374,7 @@
   font-weight: 400;
 }
 
-/* Homepage 50% OFF storewide sale hero — matches approved mock */
+/* Homepage Buy 1, Get 3 Free storewide offer hero */
 .sale-announce {
   background: #043d22;
   color: #fff;
@@ -468,8 +468,10 @@
 }
 .sale-headline .sale-big {
   display: block;
-  font-size: 116px;
+  font-size: 72px;
+  line-height: 0.92;
   color: #fff;
+  text-transform: none;
 }
 .sale-headline .sale-big small {
   font-size: 72px;
@@ -634,18 +636,18 @@
   line-height: 0.9;
 }
 .sale-seal b {
-  font-size: 44px;
+  font-size: 22px;
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 .sale-seal span {
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   margin-top: 4px;
 }
 .sale-seal small {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.12em;
   margin-top: 5px;
@@ -761,7 +763,7 @@
     padding-top: 28px;
     padding-bottom: 32px;
   }
-  .sale-headline .sale-big { font-size: 88px; }
+  .sale-headline .sale-big { font-size: 56px; }
   .sale-headline .sale-big small { font-size: 56px; }
   .sale-headline .sale-sub { font-size: 46px; }
   .sale-hero-art {
@@ -820,8 +822,8 @@
     line-height: 0.9;
   }
   .sale-headline .sale-big {
-    font-size: 66px;
-    line-height: 0.9;
+    font-size: 40px;
+    line-height: 0.95;
   }
   .sale-headline .sale-big small {
     font-size: 44px;
@@ -874,9 +876,13 @@
     border-width: 3px;
     transform: rotate(8deg);
   }
-  .sale-hero-art-m .sale-seal b { font-size: 24px; }
+  .sale-hero-art-m .sale-seal {
+    width: 86px;
+    height: 86px;
+  }
+  .sale-hero-art-m .sale-seal b { font-size: 14px; }
   .sale-hero-art-m .sale-seal span {
-    font-size: 10px;
+    font-size: 9px;
     margin-top: 2px;
   }
   .sale-hero-art-m .sale-seal small {

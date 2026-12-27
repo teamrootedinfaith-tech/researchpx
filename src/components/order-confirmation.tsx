@@ -13,6 +13,9 @@ export type ConfirmationLine = {
   lot?: string;
   image?: string;
   unitCents?: number;
+  freeVials?: number;
+  vials?: number;
+  paidCents?: number;
 };
 
 type ConfirmationData = {
@@ -22,6 +25,8 @@ type ConfirmationData = {
   lines?: ConfirmationLine[];
   total?: number;
   merchandise?: number;
+  b1g3Discount?: number;
+  freeVialCount?: number;
   promo?: number;
   shipping?: number;
   shippingMethod?: string;
@@ -198,9 +203,14 @@ export function OrderConfirmation({
                     <b className="block text-[14.5px]">{line.name}</b>
                     <span className="block text-[13px] text-[#56655c]">{line.size} · {line.quantity}</span>
                   </span>
-                  <span className="ml-auto font-bold">{typeof line.unitCents === "number" ? moneyDue((line.unitCents / 100) * line.quantity) : ""}</span>
+                  <span className="ml-auto text-right font-bold">
+                    {(line.freeVials ?? 0) > 0 ? <span className="mr-1.5 inline-flex rounded-full bg-[#087a43] px-2 py-0.5 text-[11px] font-extrabold text-white">{(line.freeVials ?? 0) >= (line.vials ?? line.quantity) ? "FREE" : `${line.freeVials} FREE`}</span> : null}
+                    {typeof line.paidCents === "number" ? moneyDue(line.paidCents / 100) : typeof line.unitCents === "number" ? moneyDue((line.unitCents / 100) * line.quantity) : ""}
+                    {(line.freeVials ?? 0) > 0 && typeof line.unitCents === "number" ? <s className="mt-0.5 block text-[12px] font-medium text-[#8a9c92]">{moneyDue((line.unitCents / 100) * line.quantity)}</s> : null}
+                  </span>
                 </div>
               ))}
+              {typeof data.freeVialCount === "number" && data.freeVialCount > 0 && typeof data.b1g3Discount === "number" ? <p className="mt-2 flex justify-between py-1 text-sm text-[#087a43]"><span>Buy 1, Get 3 Free ({data.freeVialCount} free vials)</span><span>− {moneyDue(data.b1g3Discount)}</span></p> : null}
               {typeof data.merchandise === "number" ? <p className="mt-2 flex justify-between py-1 text-sm text-[#243b30]"><span>Subtotal</span><span>{moneyDue(data.merchandise)}</span></p> : null}
               {typeof data.promo === "number" && data.promo > 0 ? <p className="flex justify-between py-1 text-sm text-[#087a43]"><span>Discount</span><span>−{moneyDue(data.promo)}</span></p> : null}
               {typeof data.shipping === "number" ? <p className="flex justify-between py-1 text-sm text-[#243b30]"><span>Shipping ({shippingLabel(data.shippingMethod)})</span><span>{data.shipping === 0 ? "Free" : moneyDue(data.shipping)}</span></p> : null}

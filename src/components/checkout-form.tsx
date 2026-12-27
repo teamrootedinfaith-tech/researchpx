@@ -6,9 +6,9 @@ import { acceptPromo, setStoredPromo, usePromoCode } from "@/components/promo-co
 import { StreetAddressInput } from "@/components/street-address-input";
 import { useStock } from "@/components/stock-provider";
 import { useTikTokCheckout } from "@/components/tiktok-pixel";
-import { getOption, vialCount } from "@/lib/catalog";
-import { resolveCompareCents } from "@/lib/compare-at";
+import { getOption } from "@/lib/catalog";
 import { shippingQuote } from "@/lib/commerce";
+import { FreePill } from "@/components/b1g3-progress";
 import { isMembershipTier } from "@/lib/membership";
 import { phoneError } from "@/lib/phone";
 import { quoteCart } from "@/lib/quote";
@@ -364,17 +364,7 @@ export function CheckoutForm() {
                 <ul>
                   {quote.lines.map((line) => {
                     const match = getOption(line.sku);
-                    const single = match?.product.options.find((item) => item.size === match.option.size && vialCount(item.pack) === 1);
-                    const base = single?.sku ?? line.sku;
-                    const basePrice = single ? stock.priceOf(single.sku, single.price) : null;
-                    const resolved = resolveCompareCents({
-                      price: line.listPrice,
-                      compareAtCents: stock.compareAt(line.sku),
-                      basePrice,
-                      baseCompareAtCents: stock.compareAt(base),
-                      units: match ? vialCount(match.option.pack) : 1,
-                    });
-                    const compare = resolved != null && resolved / 100 > line.unitPrice + 0.009 ? resolved / 100 : null;
+                    const listTotal = line.listPrice * line.quantity;
                     return (
                       <li key={line.sku} className="flex items-center gap-3.5 border-b border-[#e1e8e4] pb-[18px]">
                         <span className="relative block size-[72px] shrink-0 overflow-hidden rounded-xl border border-[#e1e8e4] bg-[#eef5f0]">
@@ -384,10 +374,11 @@ export function CheckoutForm() {
                         <span className="min-w-0 flex-1">
                           <b className="block text-[15.5px]">{line.name}</b>
                           <span className="mt-px block text-[13.5px] text-[#56655c]">{line.size} · {line.pack}</span>
+                          {line.freeVials > 0 ? <span className="mt-1 inline-flex"><FreePill freeVials={line.freeVials} vials={line.vials} /></span> : null}
                         </span>
                         <span className="text-right whitespace-nowrap">
-                          <b className="block text-[15.5px]">{moneyDue(line.unitPrice * line.quantity)}</b>
-                          {compare != null ? <s className="block text-[13px] text-[#8a9c92]">{moneyDue(compare * line.quantity)}</s> : null}
+                          <b className="block text-[15.5px]">{moneyDue(line.lineTotal)}</b>
+                          {line.freeVials > 0 ? <s className="block text-[13px] text-[#8a9c92]">{moneyDue(listTotal)}</s> : null}
                         </span>
                       </li>
                     );
@@ -411,7 +402,7 @@ export function CheckoutForm() {
                     <input id="code" className={`${fieldClass} h-[46px]`} type="text" placeholder="Enter code" value={promoInput} onChange={(event) => setPromoInput(event.target.value)} />
                     <button className="h-[46px] shrink-0 rounded-[11px] border-[1.5px] border-[#087a43] bg-white px-[18px] text-[14.5px] font-bold text-[#087a43] hover:bg-[#f1f8f4]" type="submit">Apply</button>
                   </div>
-                  <small className="mt-2 block text-[12.5px] leading-[1.45] text-[#56655c]">Partner codes take an extra 10% off on top of storewide sale prices.</small>
+                  <small className="mt-2 block text-[12.5px] leading-[1.45] text-[#56655c]">Partner codes take an extra 10% off after Buy 1, Get 3 Free is applied.</small>
                   {promoCode && quote.promo > 0 ? (
                     <p className="mt-2 text-sm font-semibold text-[#087a43]">
                       Code applied.{" "}
@@ -420,6 +411,7 @@ export function CheckoutForm() {
                   ) : promoNote ? <p className="mt-2 text-sm font-semibold text-[#8a3b32]">{promoNote}</p> : null}
                 </form>
                 <div className="pt-4 pb-1">
+                  {quote.freeVialCount > 0 ? <TotalRow label={`Buy 1, Get 3 Free (${quote.freeVialCount} free vials)`} value={`− ${moneyDue(quote.b1g3Discount)}`} sale /> : null}
                   <TotalRow label="Subtotal" value={moneyDue(quote.merchandise)} />
                   {quote.membershipSavings > 0 ? <TotalRow label="Discount" value={`−${moneyDue(quote.membershipSavings)}`} sale /> : null}
                   {quote.promo > 0 ? <TotalRow label="Discount" value={`−${moneyDue(quote.promo)}`} sale /> : null}

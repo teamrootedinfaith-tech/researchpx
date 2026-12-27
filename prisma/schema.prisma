@@ -127,6 +127,8 @@ model ProductCost {
 model ShopSetting {
   id                String   @id @default("default")
   shippingCostCents Int?
+  /** One-time flag: sale compare-at prices were promoted to full selling prices. */
+  fullPricesReady   Boolean  @default(false)
   updatedAt         DateTime @updatedAt
 }
 

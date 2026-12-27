@@ -4,9 +4,11 @@ import { moneyExact } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
 import { drawerUpsells, inStockDrawerUpsell, type DrawerUpsell } from "@/lib/offers";
 import { useStock } from "@/components/stock-provider";
+import { useCart } from "@/components/cart-provider";
 
 export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: string) => void }) {
   const stock = useStock();
+  const { b1g3 } = useCart();
   if (!stock.ready) return null;
 
   const items = drawerUpsells(skus)
@@ -16,12 +18,18 @@ export function CartUpsells({ skus, onAdd }: { skus: string[]; onAdd: (sku: stri
   if (!items.length) return null;
 
   const pair = items.length === 2;
+  const needed = b1g3.needed;
 
   return (
     <section className="mt-1 mb-1 min-w-0 max-w-full border-t border-[#eef2f0] pt-4" aria-labelledby="frequently-added" data-testid="cart-upsells">
       <h2 id="frequently-added" className="px-5 text-[12px] font-semibold tracking-[0.06em] text-[#7a8580] uppercase">
         Frequently added
       </h2>
+      {needed > 0 ? (
+        <p className="mt-1 px-5 text-[12.5px] font-semibold text-[#087a43]">
+          Add {needed} more to get 3 free
+        </p>
+      ) : null}
       <ul
         className={
           pair

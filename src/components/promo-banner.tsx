@@ -8,16 +8,12 @@ export function PromoBanner() {
   return (
     <div className="sale-announce">
       <span className="sale-announce-desk">
-        <span>
-          <b>50% OFF</b> Storewide Sale
-        </span>
-        <span className="sale-announce-dot">•</span>
-        <span>No Code Needed</span>
-        <span className="sale-announce-dot">•</span>
-        <span>Free Express Shipping Over $200</span>
+        <b>BUY 1, GET 3 FREE</b>
+        <span>MIX & MATCH ANY 4 VIALS · NO CODE NEEDED · FREE EXPRESS SHIPPING OVER $200</span>
       </span>
       <span className="sale-announce-mob">
-        <b>50% OFF</b> Storewide · Free Express $200+
+        <b>BUY 1, GET 3 FREE</b>
+        <span>· MIX & MATCH ANY 4 VIALS</span>
       </span>
     </div>
   );

@@ -13,6 +13,9 @@ export type EmailLine = {
   coaPath: string;
   image: string;
   unitCents: number;
+  freeVials?: number;
+  vials?: number;
+  paidCents?: number;
 };
 
 const steps = [
@@ -51,6 +54,9 @@ export async function buildOrderEmail(input: {
   shippingMethod?: string;
   shipping?: number;
   paymentMethod?: string;
+  b1g3Discount?: number;
+  freeVialCount?: number;
+  merchandise?: number;
 }) {
   const origin = publicSiteUrl();
   const subject = orderConfirmationSubject(input.orderNumber);
@@ -65,7 +71,11 @@ export async function buildOrderEmail(input: {
   for (const line of input.lines) {
     const href = `${origin}/documents/#request`;
     const image = line.image ? (line.image.startsWith("http") ? line.image : `${origin}${line.image}`) : "";
-    const price = moneyExact((line.unitCents / 100) * line.quantity);
+    const freeVials = line.freeVials ?? 0;
+    const vials = line.vials ?? line.quantity;
+    const paid = line.paidCents != null ? line.paidCents / 100 : (line.unitCents / 100) * line.quantity;
+    const price = freeVials > 0 && freeVials >= vials ? "FREE" : moneyExact(paid);
+    const freeNote = freeVials > 0 ? (freeVials >= vials ? "FREE" : `${freeVials} FREE`) : "";
     const action = button(href, "Request a COA");
     cards.push(`<tr><td style="padding:0 0 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#ffffff;border:1px solid #e3ebe6;border-radius:16px;">
@@ -76,7 +86,8 @@ export async function buildOrderEmail(input: {
           <td valign="top" style="padding:14px 14px 14px 12px;font-family:Arial,Helvetica,sans-serif;color:#14342f;">
             <p style="margin:0;font-size:16px;line-height:1.3;font-weight:700;">${escapeHtml(line.name)}</p>
             <p style="margin:4px 0 0;font-size:13px;line-height:1.4;color:#4d6558;">${escapeHtml(line.size)} · Qty ${line.quantity}</p>
-            <p style="margin:4px 0 8px;font-size:15px;font-weight:700;">${escapeHtml(price)}</p>
+            <p style="margin:4px 0 8px;font-size:15px;font-weight:700;">${escapeHtml(price)}${freeVials > 0 && freeVials < vials ? ` <span style="color:#8a9c92;text-decoration:line-through;font-weight:500;">${escapeHtml(moneyExact((line.unitCents / 100) * line.quantity))}</span>` : ""}</p>
+            ${freeNote ? pill(freeNote, "#087a43", "#ffffff") : ""}
             ${pill("COA on request", "#f4f7f5", "#184a3c")}
             <div style="margin-top:8px;">${action}</div>
           </td>
@@ -229,6 +240,16 @@ export async function buildOrderEmail(input: {
         </td></tr>
         ${zelleBlock}
         <tr><td bgcolor="#ffffff" style="padding:0 14px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">${cards.join("")}</table></td></tr>
+        ${
+          (input.freeVialCount ?? 0) > 0 && (input.b1g3Discount ?? 0) > 0
+            ? `<tr><td bgcolor="#ffffff" style="padding:0 22px 8px;font-family:Arial,Helvetica,sans-serif;color:#087a43;font-size:14px;font-weight:700;">Buy 1, Get 3 Free (${input.freeVialCount} free vials) − ${escapeHtml(moneyExact(input.b1g3Discount ?? 0))}</td></tr>`
+            : ""
+        }
+        ${
+          input.merchandise != null
+            ? `<tr><td bgcolor="#ffffff" style="padding:0 22px 12px;font-family:Arial,Helvetica,sans-serif;color:#14342f;font-size:14px;">Subtotal ${escapeHtml(moneyExact(input.merchandise))}</td></tr>`
+            : ""
+        }
         <tr><td bgcolor="#ffffff" style="padding:8px 18px 18px;">
           <p style="margin:0 0 10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:0.08em;color:#48745e;">WHERE IT STANDS</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;"><tr>${stepper}</tr></table>
@@ -279,8 +300,17 @@ export async function buildOrderEmail(input: {
     zelle ? `Put ONLY your order number ${input.orderNumber} in the memo/note. ${zelleMemoWarning}` : "",
     zelle ? zelleExpiryCopy : "",
     ...input.lines.map((line) => {
-      return `${line.name} ${line.size} x ${line.quantity}. ${moneyExact((line.unitCents / 100) * line.quantity)}. Certificate available on request: ${origin}/documents/#request`;
+      const freeVials = line.freeVials ?? 0;
+      const vials = line.vials ?? line.quantity;
+      const paid = line.paidCents != null ? line.paidCents / 100 : (line.unitCents / 100) * line.quantity;
+      const price = freeVials > 0 && freeVials >= vials ? "FREE" : moneyExact(paid);
+      const freeNote = freeVials > 0 ? ` ${freeVials >= vials ? "FREE" : `${freeVials} FREE`}.` : "";
+      return `${line.name} ${line.size} x ${line.quantity}. ${price}.${freeNote} Certificate available on request: ${origin}/documents/#request`;
     }),
+    (input.freeVialCount ?? 0) > 0 && (input.b1g3Discount ?? 0) > 0
+      ? `Buy 1, Get 3 Free (${input.freeVialCount} free vials) - ${moneyExact(input.b1g3Discount ?? 0)}.`
+      : "",
+    input.merchandise != null ? `Subtotal ${moneyExact(input.merchandise)}.` : "",
     "Current step: Received. Later steps are Packed & lot-verified, Shipped, Delivered.",
     shippingLine,
     input.shippingMethod

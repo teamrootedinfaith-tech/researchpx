@@ -16,7 +16,50 @@ export function pricedSkus() {
   return catalog.flatMap((product) => product.options.filter((option) => option.price != null).map((option) => option.sku));
 }
 
+let fullPricePromotion: Promise<void> | null = null;
+
+/**
+ * One-time safety net if the Vercel build skipped the data promotion.
+ * After ShopSetting.fullPricesReady is true, Admin Pricing edits are left alone.
+ */
+export async function promoteFullPricesOnce() {
+  if (!fullPricePromotion) {
+    fullPricePromotion = (async () => {
+      await prisma.$executeRawUnsafe(`ALTER TABLE "ShopSetting" ADD COLUMN IF NOT EXISTS "fullPricesReady" BOOLEAN NOT NULL DEFAULT false`);
+      await prisma.shopSetting.upsert({
+        where: { id: "default" },
+        create: { id: "default", fullPricesReady: false },
+        update: {},
+      });
+      const setting = await prisma.shopSetting.findUnique({ where: { id: "default" }, select: { fullPricesReady: true } });
+      if (setting?.fullPricesReady) return;
+      await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`
+          UPDATE "InventoryItem"
+          SET "priceCents" = "compareAtCents", "compareAtCents" = NULL
+          WHERE "compareAtCents" IS NOT NULL
+            AND "compareAtCents" > COALESCE("priceCents", 0)
+        `;
+        await tx.$executeRaw`
+          UPDATE "InventoryItem"
+          SET "compareAtCents" = NULL
+          WHERE "compareAtCents" IS NOT NULL
+        `;
+        await tx.shopSetting.update({
+          where: { id: "default" },
+          data: { fullPricesReady: true },
+        });
+      });
+    })().catch((error) => {
+      fullPricePromotion = null;
+      throw error;
+    });
+  }
+  await fullPricePromotion;
+}
+
 export async function loadPriceOverrides() {
+  await promoteFullPricesOnce();
   const rows = await prisma.inventoryItem.findMany({ select: { sku: true, priceCents: true } });
   const prices: Record<string, number> = {};
   for (const row of rows) {
@@ -26,6 +69,7 @@ export async function loadPriceOverrides() {
 }
 
 export async function loadCompareAt() {
+  await promoteFullPricesOnce();
   const rows = await prisma.inventoryItem.findMany({ select: { sku: true, compareAtCents: true } });
   const compareAt: Record<string, number> = {};
   for (const row of rows) {
@@ -35,6 +79,7 @@ export async function loadCompareAt() {
 }
 
 export async function loadOnHand() {
+  await promoteFullPricesOnce();
   const rows = await prisma.inventoryItem.findMany({ select: { sku: true, onHand: true } });
   const counts: Record<string, number> = {};
   for (const sku of pricedSkus()) counts[sku] = 0;

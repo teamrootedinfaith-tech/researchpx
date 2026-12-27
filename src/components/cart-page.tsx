@@ -1,5 +1,6 @@
 "use client";
 
+import { B1g3DiscountRow, B1g3Progress, FreePill } from "@/components/b1g3-progress";
 import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartOffers } from "@/components/cart-offers";
 import { useCart } from "@/components/cart-provider";
@@ -9,16 +10,14 @@ import { unitsFor } from "@/lib/stock";
 import { PromoApply, PromoTotals } from "@/components/promo-code";
 import { SectionHeader } from "@/components/section-header";
 import { StoreButton } from "@/components/store-button";
-import { ComparePrice } from "@/components/compare-price";
-import { getOption, moneyExact, packSavings, vialCount } from "@/lib/catalog";
+import { getOption, moneyExact } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
-import { resolveCompareCents } from "@/lib/compare-at";
 import { shippingHint } from "@/lib/offers";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
 import Link from "next/link";
 
 export function CartPage() {
-  const { bag, subscriptions, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription, clear, stockNotice } = useCart();
+  const { bag, subscriptions, subtotal, b1g3, setQuantity, setSubscriptionQuantity, remove, removeSubscription, clear, stockNotice } = useCart();
   const stock = useStock();
   const lines = Object.entries(bag);
   const empty = lines.length === 0 && subscriptions.length === 0;
@@ -35,10 +34,17 @@ export function CartPage() {
         <StoreButton href="/catalog/" className="mt-6">Browse the catalog</StoreButton>
       ) : (
         <>
-          <ul className="mt-8 divide-y rounded-xl border bg-white px-4">
+          <div className="mt-6">
+            <B1g3Progress eligibleVialCount={b1g3.eligibleVialCount} empty={empty} />
+          </div>
+          <ul className="mt-4 divide-y rounded-xl border bg-white px-4">
             {lines.map(([sku, quantity]) => {
               const match = getOption(sku);
               if (!match) return null;
+              const unit = stock.priceOf(sku, match.option.price) ?? 0;
+              const lineQuote = b1g3.lines.find((line) => line.sku === sku);
+              const freeVials = lineQuote?.freeVials ?? 0;
+              const vials = lineQuote?.vials ?? quantity;
               return (
                 <li key={sku} className="flex gap-4 py-4">
                   <img src={listedImage(sku, match.option.image)} alt="" width={1024} height={1024} className="aspect-square size-20 shrink-0 bg-[#e2f0e8] object-cover object-center" />
@@ -48,9 +54,6 @@ export function CartPage() {
                     </Link>
                     <p className="text-sm text-muted-foreground">
                       {match.option.size} · {match.option.pack}
-                      {packSavings(match.product, match.option, (id, code) => stock.priceOf(id, code) ?? code)
-                        ? ` · Save ${moneyExact(packSavings(match.product, match.option, (id, code) => stock.priceOf(id, code) ?? code)! * quantity)}`
-                        : ""}
                     </p>
                     {stock.ready && stock.outOfStock(sku) ? <p className="mt-1 text-sm font-semibold text-[#8a3b32]">Out of stock. Remove it to check out.</p> : null}
                     <div className="mt-2 flex items-center gap-2">
@@ -66,7 +69,13 @@ export function CartPage() {
                       </button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums"><ComparePrice price={(stock.priceOf(sku, match.option.price) ?? 0) * quantity} compareCents={(() => { const unit = stock.priceOf(sku, match.option.price) ?? 0; const single = match.product.options.find((item) => item.size === match.option.size && vialCount(item.pack) === 1); const base = single?.sku ?? sku; const basePrice = single ? stock.priceOf(single.sku, single.price) : null; const cents = resolveCompareCents({ price: unit, compareAtCents: stock.compareAt(sku), basePrice, baseCompareAtCents: stock.compareAt(base), units: vialCount(match.option.pack) }); return cents == null ? null : cents * quantity; })()} /></p>
+                  <div className="text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <FreePill freeVials={freeVials} vials={vials} />
+                      <p className="font-medium tabular-nums">{moneyExact(freeVials >= vials && vials > 0 ? 0 : (lineQuote?.paidTotal ?? unit * quantity))}</p>
+                    </div>
+                    {freeVials > 0 ? <p className="text-sm text-[#9aa39e] line-through">{moneyExact(unit * quantity)}</p> : null}
+                  </div>
                 </li>
               );
             })}
@@ -74,6 +83,9 @@ export function CartPage() {
               const match = getOption(line.sku);
               if (!match) return null;
               const price = subscribeUnitPrice(stock.priceOf(line.sku, match.option.price) ?? 0);
+              const lineQuote = b1g3.lines.find((item) => item.sku === line.sku);
+              const freeVials = lineQuote?.freeVials ?? 0;
+              const vials = lineQuote?.vials ?? line.quantity;
               return (
                 <li key={`${line.sku}-${line.cadence}`} className="flex gap-4 py-4">
                   <img src={listedImage(line.sku, match.option.image)} alt="" width={1024} height={1024} className="aspect-square size-20 shrink-0 bg-[#e2f0e8] object-cover object-center" />
@@ -88,7 +100,13 @@ export function CartPage() {
                       <button type="button" className="inline-flex min-h-11 items-center px-2 text-base underline" onClick={() => removeSubscription(line.sku, line.cadence)}>Remove</button>
                     </div>
                   </div>
-                  <p className="font-medium tabular-nums">{moneyExact(price * line.quantity)}</p>
+                  <div className="text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <FreePill freeVials={freeVials} vials={vials} />
+                      <p className="font-medium tabular-nums">{moneyExact(freeVials >= vials && vials > 0 ? 0 : (lineQuote?.paidTotal ?? price * line.quantity))}</p>
+                    </div>
+                    {freeVials > 0 ? <p className="text-sm text-[#9aa39e] line-through">{moneyExact(price * line.quantity)}</p> : null}
+                  </div>
                 </li>
               );
             })}
@@ -99,6 +117,7 @@ export function CartPage() {
             onAdd={(sku) => setQuantity(sku, (bag[sku] ?? 0) + 1)}
           />
           <div className="mt-6">
+            <B1g3DiscountRow freeVialCount={b1g3.freeVialCount} discount={b1g3.discount} />
             <p className="flex justify-between text-lg font-medium">
               <span>Subtotal</span>
               <span className="tabular-nums">{moneyExact(subtotal)}</span>
@@ -120,7 +139,7 @@ export function CartPage() {
             heading="Recommended for you."
           />
           <div className="mt-6 grid gap-3">
-            {stockProblem ? <StoreButton type="button" disabled>Continue to checkout</StoreButton> : <StoreButton href="/checkout/">Continue to checkout</StoreButton>}
+            {stockProblem ? <StoreButton type="button" disabled>Checkout</StoreButton> : <StoreButton href="/checkout/">Checkout</StoreButton>}
             {stockProblem ? <p className="text-sm font-semibold text-[#8a3b32]">{stockProblem}</p> : null}
             {stockNotice ? <p className="text-sm font-semibold text-[#8a3b32]">{stockNotice}</p> : null}
             <StoreButton type="button" variant="outline" onClick={clear}>Clear cart</StoreButton>

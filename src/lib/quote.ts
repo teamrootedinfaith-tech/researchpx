@@ -1,4 +1,4 @@
-import { getOption } from "@/lib/catalog";
+import { getOption, vialCount } from "@/lib/catalog";
 import {
   freeShippingThreshold,
   applyPromo,
@@ -13,6 +13,119 @@ import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib
 import { liveListPrice } from "@/lib/live-price";
 
 export type PaymentChoice = "card" | "bank" | "crypto" | "zelle";
+
+export type B1g3LineInput = {
+  sku: string;
+  quantity: number;
+  listPrice: number;
+};
+
+export type B1g3LineResult = {
+  sku: string;
+  quantity: number;
+  vials: number;
+  freeVials: number;
+  eligible: boolean;
+  listTotal: number;
+  paidTotal: number;
+};
+
+export type B1g3Quote = {
+  eligibleVialCount: number;
+  freeVialCount: number;
+  discount: number;
+  listMerchandise: number;
+  paidMerchandise: number;
+  needed: number;
+  remainder: number;
+  unlocked: boolean;
+  lines: B1g3LineResult[];
+};
+
+/** Peptide and blend vials qualify. PX H20 / Supplies never count toward or receive free B1G3 vials. */
+export function isB1g3Eligible(sku: string) {
+  const match = getOption(sku);
+  if (!match) return false;
+  return match.product.group !== "Supplies" && match.product.slug !== "px-h20";
+}
+
+export function vialsOnLine(sku: string, quantity: number) {
+  const match = getOption(sku);
+  const pack = match ? vialCount(match.option.pack) : 1;
+  return pack * quantity;
+}
+
+export function b1g3Progress(eligibleVialCount: number) {
+  const count = Math.max(0, eligibleVialCount);
+  const freeVialCount = Math.floor(count / 4) * 3;
+  const remainder = count % 4;
+  const needed = count < 4 ? 4 - count : remainder === 0 ? 0 : 4 - remainder;
+  return {
+    eligibleVialCount: count,
+    freeVialCount,
+    remainder,
+    needed,
+    unlocked: count >= 4,
+  };
+}
+
+/**
+ * Expand eligible peptide lines into individual vials, then discount the
+ * lowest-priced `floor(N / 4) * 3` vials to $0.
+ */
+export function applyB1g3(lines: B1g3LineInput[]): B1g3Quote {
+  const expanded: { lineIndex: number; unitPrice: number; order: number }[] = [];
+  const lineMeta = lines.map((line) => {
+    const vials = vialsOnLine(line.sku, line.quantity);
+    const eligible = isB1g3Eligible(line.sku);
+    const listTotal = roundMoney(line.listPrice * line.quantity);
+    const unitPrice = vials > 0 ? roundMoney(listTotal / vials) : 0;
+    return { ...line, vials, eligible, listTotal, unitPrice, freeVials: 0, paidTotal: listTotal };
+  });
+
+  let order = 0;
+  lineMeta.forEach((line, lineIndex) => {
+    if (!line.eligible) return;
+    for (let i = 0; i < line.vials; i += 1) {
+      expanded.push({ lineIndex, unitPrice: line.unitPrice, order });
+      order += 1;
+    }
+  });
+
+  const progress = b1g3Progress(expanded.length);
+  const ranked = [...expanded].sort((left, right) => left.unitPrice - right.unitPrice || left.order - right.order);
+  for (const vial of ranked.slice(0, progress.freeVialCount)) {
+    lineMeta[vial.lineIndex].freeVials += 1;
+  }
+
+  let discount = 0;
+  for (const line of lineMeta) {
+    if (line.freeVials > 0) {
+      const freeAmount = roundMoney(line.unitPrice * line.freeVials);
+      line.paidTotal = roundMoney(line.listTotal - freeAmount);
+      discount = roundMoney(discount + freeAmount);
+    }
+  }
+
+  const listMerchandise = roundMoney(lineMeta.reduce((sum, line) => sum + line.listTotal, 0));
+  const paidMerchandise = roundMoney(listMerchandise - discount);
+
+  return {
+    ...progress,
+    discount,
+    listMerchandise,
+    paidMerchandise,
+    lines: lineMeta.map((line) => ({
+      sku: line.sku,
+      quantity: line.quantity,
+      vials: line.vials,
+      freeVials: line.freeVials,
+      eligible: line.eligible,
+      listTotal: line.listTotal,
+      paidTotal: line.paidTotal,
+    })),
+  };
+}
 
 export function quoteCart(input: {
   lines: { sku: string; quantity: number; cadence?: Cadence | null }[];
@@ -50,20 +163,38 @@ export function quoteCart(input: {
       quantity: line.quantity,
       listPrice,
       unitPrice: listPrice,
+      lineTotal: roundMoney(listPrice * line.quantity),
       cadence,
       memberEligible: memberDiscountEligible(line.sku),
+      freeVials: 0,
+      vials: vialsOnLine(line.sku, line.quantity),
     });
   }
   if (!priced.length) return { ok: false as const, error: "Your cart is empty." };
 
+  const b1g3 = applyB1g3(priced.map((line) => ({ sku: line.sku, quantity: line.quantity, listPrice: line.listPrice })));
+  for (let index = 0; index < priced.length; index += 1) {
+    const free = b1g3.lines[index];
+    priced[index].freeVials = free.freeVials;
+    priced[index].lineTotal = free.paidTotal;
+    priced[index].unitPrice = priced[index].quantity > 0 ? roundMoney(free.paidTotal / priced[index].quantity) : priced[index].listPrice;
+  }
+
   const tier = input.membershipTier ?? "none";
-  const merchandise = roundMoney(priced.reduce((sum, line) => sum + line.listPrice * line.quantity, 0));
+  const listMerchandise = b1g3.listMerchandise;
+  const merchandise = b1g3.paidMerchandise;
   const subscribeAmount = roundMoney(
-    priced.reduce((sum, line) => sum + (line.cadence ? (line.listPrice - subscribeUnitPrice(line.listPrice)) * line.quantity : 0), 0),
+    priced.reduce((sum, line) => {
+      if (!line.cadence || line.lineTotal <= 0) return sum;
+      const paidUnits = Math.max(0, line.vials - line.freeVials);
+      if (paidUnits < 1 || line.vials < 1) return sum;
+      const paidShare = line.lineTotal;
+      return sum + (paidShare - subscribeUnitPrice(paidShare));
+    }, 0),
   );
   const memberRate = membershipRate(tier);
   const membershipAmount = roundMoney(
-    priced.reduce((sum, line) => sum + (line.memberEligible ? line.listPrice * line.quantity * memberRate : 0), 0),
+    priced.reduce((sum, line) => sum + (line.memberEligible ? line.lineTotal * memberRate : 0), 0),
   );
   const bankAmount = input.paymentMethod === "bank" || input.paymentMethod === "crypto" ? roundMoney(merchandise * manualPaymentDiscount) : 0;
   const candidates = [
@@ -75,12 +206,18 @@ export function quoteCart(input: {
   const winner = candidates[0]?.kind ?? "none";
 
   for (const line of priced) {
-    if (winner === "subscribe" && line.cadence) line.unitPrice = subscribeUnitPrice(line.listPrice);
-    if (winner === "membership" && line.memberEligible) line.unitPrice = roundMoney(line.listPrice * (1 - memberRate));
+    if (winner === "subscribe" && line.cadence && line.lineTotal > 0) {
+      line.lineTotal = subscribeUnitPrice(line.lineTotal);
+      line.unitPrice = line.quantity > 0 ? roundMoney(line.lineTotal / line.quantity) : line.unitPrice;
+    }
+    if (winner === "membership" && line.memberEligible && line.lineTotal > 0) {
+      line.lineTotal = roundMoney(line.lineTotal * (1 - memberRate));
+      line.unitPrice = line.quantity > 0 ? roundMoney(line.lineTotal / line.quantity) : line.unitPrice;
+    }
   }
   const subscribeSavings = winner === "subscribe" ? subscribeAmount : 0;
   const membershipSavings = winner === "membership" ? membershipAmount : 0;
-  const charged = roundMoney(priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0));
+  const charged = roundMoney(priced.reduce((sum, line) => sum + line.lineTotal, 0));
   const promoResult = applyPromo(charged, input.promoCode, input.extraRates);
   if (!promoResult.ok) return { ok: false as const, error: promoResult.error };
   const promo = promoResult.discount;
@@ -97,6 +234,12 @@ export function quoteCart(input: {
     ok: true as const,
     lines: priced,
     merchandise,
+    listMerchandise,
+    b1g3Discount: b1g3.discount,
+    freeVialCount: b1g3.freeVialCount,
+    eligibleVialCount: b1g3.eligibleVialCount,
+    b1g3Needed: b1g3.needed,
+    b1g3Unlocked: b1g3.unlocked,
     subscribeSavings,
     membershipSavings,
     appliedDiscount: winner,

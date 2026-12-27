@@ -2,6 +2,7 @@ import { getOption } from "@/lib/catalog";
 import { shippingMethodLabel } from "@/lib/commerce";
 import { buildOrderEmail } from "@/lib/order-email";
 import { sendTransactionalEmail } from "@/lib/email";
+import { applyB1g3 } from "@/lib/quote";
 
 type Line = {
   sku: string;
@@ -23,11 +24,19 @@ export async function prepareOrderConfirmation(
     shippingMethod?: string;
     shippingCents?: number;
     paymentMethod?: string;
+    merchandiseCents?: number;
     lines: Line[];
   },
   options: { send: boolean },
 ) {
-  const emailLines = order.lines.map((line) => ({
+  const b1g3 = applyB1g3(
+    order.lines.map((line) => ({
+      sku: line.sku,
+      quantity: line.quantity,
+      listPrice: line.unitCents / 100,
+    })),
+  );
+  const emailLines = order.lines.map((line, index) => ({
     name: line.name,
     size: line.size,
     quantity: line.quantity,
@@ -35,6 +44,10 @@ export async function prepareOrderConfirmation(
     coaPath: line.coaPath,
     image: getOption(line.sku)?.option.image ?? "",
     unitCents: line.unitCents,
+    sku: line.sku,
+    freeVials: b1g3.lines[index]?.freeVials ?? 0,
+    vials: b1g3.lines[index]?.vials ?? line.quantity,
+    paidCents: Math.round((b1g3.lines[index]?.paidTotal ?? (line.unitCents / 100) * line.quantity) * 100),
   }));
   const message = await buildOrderEmail({
     orderNumber: order.number,
@@ -47,6 +60,9 @@ export async function prepareOrderConfirmation(
     shippingMethod: order.shippingMethod ? shippingMethodLabel(order.shippingMethod) : undefined,
     shipping: order.shippingCents == null ? undefined : order.shippingCents / 100,
     paymentMethod: order.paymentMethod,
+    b1g3Discount: b1g3.discount,
+    freeVialCount: b1g3.freeVialCount,
+    merchandise: order.merchandiseCents == null ? b1g3.paidMerchandise : order.merchandiseCents / 100,
   });
   const delivery = options.send
     ? await sendTransactionalEmail({
@@ -57,5 +73,5 @@ export async function prepareOrderConfirmation(
         attachments: message.attachments,
       })
     : { sent: false as const };
-  return { message, delivery, emailLines };
+  return { message, delivery, emailLines, b1g3 };
 }

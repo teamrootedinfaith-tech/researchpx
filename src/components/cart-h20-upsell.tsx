@@ -48,6 +48,7 @@ export function CartH20Upsell({
         <div className="min-w-0">
           <p className="text-[11px] leading-tight font-semibold tracking-[0.01em] text-[#087a43]">Laboratory diluent</p>
           <h2 className="mt-px text-[14.5px] leading-tight font-bold tracking-[-0.01em] text-[#0f1714]">{offer.name}</h2>
+          <span className="mt-1 inline-flex rounded-full bg-[#eef2f0] px-2 py-0.5 text-[10.5px] font-semibold text-[#5b6761]">Not part of B1G3</span>
           <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="PX H20 size">
             {options.map((option) => {
               const oos = stock.ready && stock.outOfStock(option.sku);
@@ -96,6 +97,7 @@ export function CartH20Upsell({
           <p className="font-mono text-[0.68rem] tracking-[0.16em] text-[#1a5c3a] uppercase">Required for proper research</p>
           <h2 className="mt-1 text-xl font-semibold">{offer.name}</h2>
           <p className="mt-1 text-sm text-[#4d6558]">{offer.kind}</p>
+          <span className="mt-1 inline-flex rounded-full bg-[#eef2f0] px-2 py-0.5 text-[11px] font-semibold text-[#5b6761]">Not part of B1G3</span>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="PX H20 size">

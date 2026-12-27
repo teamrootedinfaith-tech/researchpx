@@ -1,4 +1,3 @@
-import { compareSavings } from "@/lib/compare-at";
 import { getOption } from "@/lib/catalog";
 
 const studioPhoto: Record<string, string> = {
@@ -121,8 +120,8 @@ function TileIconMark({ icon }: { icon: TileIcon }) {
   );
 }
 
-export function SalePill({ percent }: { percent: number | null | undefined }) {
-  if (percent == null || percent <= 0) return null;
+export function SalePill({ show }: { show: boolean }) {
+  if (!show) return null;
   return (
     <div
       style={{
@@ -157,10 +156,10 @@ export function SalePill({ percent }: { percent: number | null | undefined }) {
         }}
       >
         <i style={{ width: "1.5cqw", height: "1.5cqw", borderRadius: "50%", background: "#fff", display: "block" }} />
-        NEW YEAR SALE
+        STOREWIDE SALE
       </span>
       <span style={{ fontWeight: 800, fontSize: "4cqw", color: "#0e1712", whiteSpace: "nowrap", letterSpacing: "-0.01em" }}>
-        {percent}% OFF <em style={{ fontStyle: "normal", color: "#087a43" }}>Storewide</em>
+        BUY 1, GET 3 FREE
       </span>
     </div>
   );
@@ -171,14 +170,13 @@ export function VialArt({
   src,
   alt,
   purity,
-  percent,
   priority = false,
 }: {
   slug: string;
   src: string;
   alt: string;
   purity: string | null;
-  percent: number | null;
+  percent?: number | null;
   priority?: boolean;
 }) {
   const tiles = tilesFor(slug, purity);
@@ -221,12 +219,7 @@ export function VialArt({
           </div>
         ))}
       </div>
-      <SalePill percent={percent} />
+      <SalePill show={slug !== "px-h20"} />
     </div>
   );
-}
-
-export function salePercentFor(price: number | null, compareCents: number | null | undefined) {
-  if (price == null) return null;
-  return compareSavings(price, compareCents)?.percent ?? null;
 }
