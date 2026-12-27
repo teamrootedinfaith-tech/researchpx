@@ -97,7 +97,7 @@ export function PartnerDashboard({ view, base, tab }: { view: PartnerView; base:
 function CodeHero({ view }: { view: PartnerView }) {
   return (
     <article className="rounded-3xl bg-[#14342f] p-5 text-white max-md:text-center">
-      <p className="text-sm text-[#c9dbd2]">Your code · extra 10% off on top of storewide sales</p>
+      <p className="text-sm text-[#c9dbd2]">Your code · extra 10% off on top of Buy 1, Get 3 Free</p>
       <p className="mt-1 text-4xl font-bold tracking-tight break-all">{view.code}</p>
       <div className="mt-4 grid gap-2">
         <CopyText value={view.link} label="Copy link" className="h-12 w-full border-white bg-white text-[#14342f]" />

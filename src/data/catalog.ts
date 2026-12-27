@@ -37,8 +37,8 @@ export const catalog: Product[] = [
     components: ["GHK-Cu"],
     keywords: ["copper peptide", "glycyl-histidyl-lysine"],
     options: [
-      { sku: "ghk1", size: "50 mg", pack: "1 vial", price: 34, image: productImage("GHK-Cu_50mg.webp") },
-      { sku: "ghk2", size: "50 mg", pack: "2 vials", price: 64, image: productImage("GHK-Cu_50mg_two-pack.webp") },
+      { sku: "ghk1", size: "50 mg", pack: "1 vial", price: 50, image: productImage("GHK-Cu_50mg.webp") },
+      { sku: "ghk2", size: "50 mg", pack: "2 vials", price: 100, image: productImage("GHK-Cu_50mg_two-pack.webp") },
     ],
   },
   {
@@ -75,7 +75,7 @@ export const catalog: Product[] = [
       "GLOW brings a copper peptide complex together with BPC-157 and TB-500 in one vial. The 70 mg label gives the combined mass of all three components.",
     components: ["GHK-Cu", "BPC-157", "TB-500"],
     keywords: ["blend"],
-    options: [{ sku: "glow", size: "70 mg", pack: "1 vial", price: 89, image: productImage("GLOW_70mg.webp") }],
+    options: [{ sku: "glow", size: "70 mg", pack: "1 vial", price: 90, image: productImage("GLOW_70mg.webp") }],
   },
   {
     name: "KLOW",
@@ -86,7 +86,7 @@ export const catalog: Product[] = [
       "KLOW contains the three components found in GLOW, plus KPV. Its 80 mg label gives the total blend weight.",
     components: ["GHK-Cu", "BPC-157", "TB-500", "KPV"],
     keywords: ["blend"],
-    options: [{ sku: "klow", size: "80 mg", pack: "1 vial", price: 85, image: productImage("KLOW_80mg.webp") }],
+    options: [{ sku: "klow", size: "80 mg", pack: "1 vial", price: 90, image: productImage("KLOW_80mg.webp") }],
   },
   {
     name: "Wolverine",
@@ -98,7 +98,7 @@ export const catalog: Product[] = [
     components: ["BPC-157", "TB-500"],
     keywords: ["blend"],
     options: [
-      { sku: "wolv", size: "10 mg", pack: "1 vial", price: 57, image: productImage("Wolverine_10mg.webp") },
+      { sku: "wolv", size: "10 mg", pack: "1 vial", price: 80, image: productImage("Wolverine_10mg.webp") },
       { sku: "Wolverine_20mg", size: "20 mg", pack: "1 vial", price: 90, image: productImage("Wolverine_20mg.webp") },
     ],
   },
@@ -124,7 +124,7 @@ export const catalog: Product[] = [
     keywords: ["px h20", "diluent", "benzyl alcohol"],
     options: [
       { sku: "PX-H20_3mL", size: "3 mL", pack: "1 vial", price: 10, image: productImage("PX-H20_3mL.webp") },
-      { sku: "PX-H20_10mL", size: "10 mL", pack: "1 vial", price: 15, image: productImage("PX-H20_10mL.webp") },
+      { sku: "PX-H20_10mL", size: "10 mL", pack: "1 vial", price: 18, image: productImage("PX-H20_10mL.webp") },
     ],
   },
   {
@@ -299,7 +299,7 @@ export const catalog: Product[] = [
       "Nicotinamide adenine dinucleotide is a coenzyme involved in electron transfer. The plus sign identifies its oxidized form.",
     components: ["Nicotinamide adenine dinucleotide (NAD+)"],
     keywords: ["nad", "nicotinamide adenine dinucleotide", "coenzyme"],
-    options: [{ sku: "NAD+_500mg", size: "500 mg", pack: "1 vial", price: 60, image: productImage("NAD+_500mg.webp") }],
+    options: [{ sku: "NAD+_500mg", size: "500 mg", pack: "1 vial", price: 70, image: productImage("NAD+_500mg.webp") }],
   },
   {
     name: "Oxytocin",
@@ -333,8 +333,8 @@ export const catalog: Product[] = [
     components: ["PX 3-RT"],
     keywords: ["px 3-rt"],
     options: [
-      { sku: "PX-3-RT_10mg", size: "10 mg", pack: "1 vial", price: 75, image: productImage("PX-3-RT_10mg.webp") },
-      { sku: "PX-3-RT_30mg", size: "30 mg", pack: "1 vial", price: 155, image: productImage("PX-3-RT_30mg.webp") },
+      { sku: "PX-3-RT_10mg", size: "10 mg", pack: "1 vial", price: 80, image: productImage("PX-3-RT_10mg.webp") },
+      { sku: "PX-3-RT_30mg", size: "30 mg", pack: "1 vial", price: 240, image: productImage("PX-3-RT_30mg.webp") },
     ],
   },
   {
@@ -438,8 +438,8 @@ export const catalog: Product[] = [
     components: ["PX 2-TZ"],
     keywords: ["px 2-tz"],
     options: [
-      { sku: "PX-2-TZ_10mg", size: "10 mg", pack: "1 vial", price: 65, image: productImage("PX-2-TZ_10mg.webp") },
-      { sku: "PX-2-TZ_30mg", size: "30 mg", pack: "1 vial", price: 120, image: productImage("PX-2-TZ_30mg.webp") },
+      { sku: "PX-2-TZ_10mg", size: "10 mg", pack: "1 vial", price: 50, image: productImage("PX-2-TZ_10mg.webp") },
+      { sku: "PX-2-TZ_30mg", size: "30 mg", pack: "1 vial", price: 150, image: productImage("PX-2-TZ_30mg.webp") },
     ],
   },
 ];

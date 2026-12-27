@@ -29,7 +29,7 @@ test("server quote total uses the price override, not the catalog price", () => 
   const quote = fs.readFileSync(new URL("./quote.ts", import.meta.url), "utf8");
   const orders = fs.readFileSync(new URL("../app/api/orders/route.ts", import.meta.url), "utf8");
   assert.match(quote, /liveListPrice\(line\.sku, match\.option\.price, input\.prices\)/);
-  assert.match(quote, /listPrice \* line\.quantity/);
+  assert.match(quote, /line\.listPrice \* line\.quantity/);
   assert.match(orders, /dollarOverrides\(await loadPriceOverrides\(\)\)/);
   assert.match(orders, /prices,/);
 });

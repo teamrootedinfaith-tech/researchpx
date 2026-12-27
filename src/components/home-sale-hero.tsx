@@ -52,8 +52,8 @@ function HeroArt({ mobile = false }: { mobile?: boolean }) {
         />
       </div>
       <div className="sale-seal">
-        <b>50%</b>
-        <span>OFF</span>
+        <b>BUY 1</b>
+        <span>GET 3 FREE</span>
         <small>STOREWIDE</small>
       </div>
       <div className="sale-ship-tag">
@@ -61,11 +61,11 @@ function HeroArt({ mobile = false }: { mobile?: boolean }) {
           <TruckIcon />
         </div>
         {mobile ? (
-          <b>Free Express $200+</b>
+          <b>1 Paid + 3 Free = 4 Vials</b>
         ) : (
           <div>
-            <b>Free Express Shipping</b>
-            <span>On orders over $200</span>
+            <b>1 Paid + 3 Free = 4 Vials</b>
+            <span>Auto-applied in cart</span>
           </div>
         )}
       </div>
@@ -81,25 +81,15 @@ export function HomeSaleHero() {
           <div className="sale-hero-copy">
             <div className="sale-eyebrow">
               <i />
-              <span className="sale-d-only">New Year Sale · Storewide</span>
-              <span className="sale-m-only">New Year Sale · No Code Needed</span>
+              <span>LIMITED STOREWIDE OFFER</span>
             </div>
             <h1 id="sale-hero-heading" className="sale-headline">
-              <span className="sale-big">
-                50<small>% OFF</small>
-              </span>
-              <span className="sale-sub sale-d-only">
-                <em>Storewide</em> Sale
-              </span>
-              <span className="sale-sub sale-m-only">
-                <em>Storewide Sale</em>
-              </span>
+              <span className="sale-big">Buy 1, Get 3 Free.</span>
             </h1>
             <p className="sale-lead sale-d-only">
-              Every product is <b>half price</b>, and the prices you see <b>already include the 50% off</b>. Plus{" "}
-              <b>Free Express Shipping on orders over $200</b>.
+              Mix & match any 4 peptide vials in your cart — the 3 lowest-priced vials are automatically free. No code needed.
             </p>
-            <p className="sale-lead sale-m-only">Prices already 50% off · Free Express Shipping $200+</p>
+            <p className="sale-lead sale-m-only">Mix & match any 4 vials · 3 lowest-priced are free</p>
             <div className="sale-nocode">
               <span className="sale-nocode-chk">✓</span>
               <span>
@@ -110,13 +100,13 @@ export function HomeSaleHero() {
             <HeroArt mobile />
             <div className="sale-cta-row">
               <a className="sale-btn sale-btn-white" href="#in-stock">
-                Shop the 50% off sale →
+                Shop Buy 1, Get 3 Free →
               </a>
               <Link className="sale-btn sale-btn-ghost sale-d-only" href="/lab-results/">
-                View lab results
+                View Lab Results
               </Link>
               <Link className="sale-lab-link sale-m-only" href="/lab-results/">
-                View lab results →
+                View Lab Results →
               </Link>
             </div>
             <div className="sale-hero-trust">
@@ -141,8 +131,8 @@ export function HomeSaleHero() {
               <TagIcon />
             </div>
             <div>
-              <b>50% Off Storewide</b>
-              <span>Prices already include 50% off · no code needed</span>
+              <b>Buy 1, Get 3 Free</b>
+              <span>Mix and match any 4 vials · no code needed</span>
             </div>
           </div>
           <div className="sale-offer">

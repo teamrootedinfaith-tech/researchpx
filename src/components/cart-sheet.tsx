@@ -7,9 +7,9 @@ import { unitsFor } from "@/lib/stock";
 import { CartH20Upsell } from "@/components/cart-h20-upsell";
 import { CartUpsells } from "@/components/cart-upsells";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { getOption, moneyCents, vialCount } from "@/lib/catalog";
+import { getOption, moneyCents } from "@/lib/catalog";
 import { listedImage } from "@/components/vial-art";
-import { compareSavings, resolveCompareCents } from "@/lib/compare-at";
+import { B1g3DiscountRow, B1g3Progress, FreePill } from "@/components/b1g3-progress";
 import { freeShippingThreshold, roundMoney } from "@/lib/commerce";
 import { cadenceLabel, subscribeUnitPrice } from "@/lib/subscribe";
 import Link from "next/link";
@@ -104,12 +104,14 @@ function ShippingGoal({ subtotal, empty }: { subtotal: number; empty: boolean })
   );
 }
 
-function LinePrice({ price, compareCents }: { price: number; compareCents: number | null }) {
-  const save = compareSavings(price, compareCents);
+function LinePrice({ price, listPrice, freeVials, vials }: { price: number; listPrice: number; freeVials: number; vials: number }) {
   return (
     <div className="shrink-0 text-right whitespace-nowrap">
-      <span className="text-[15px] font-bold tracking-[-0.01em] tabular-nums">{moneyCents(price)}</span>
-      {save ? <span className="mt-0.5 block text-[12.5px] text-[#9aa39e] line-through">{moneyCents(save.compareCents / 100)}</span> : null}
+      <div className="flex items-center justify-end gap-1.5">
+        <FreePill freeVials={freeVials} vials={vials} />
+        <span className="text-[15px] font-bold tracking-[-0.01em] tabular-nums">{freeVials >= vials && vials > 0 ? moneyCents(0) : moneyCents(price)}</span>
+      </div>
+      {freeVials > 0 ? <span className="mt-0.5 block text-[12.5px] text-[#9aa39e] line-through">{moneyCents(listPrice)}</span> : null}
     </div>
   );
 }
@@ -164,7 +166,7 @@ function RemoveButton({ label, onClick }: { label: string; onClick: () => void }
 
 export function CartSheet() {
   const mobile = useMobileCartSheet();
-  const { cartOpen, setCartOpen, bag, subscriptions, count, subtotal, setQuantity, setSubscriptionQuantity, remove, removeSubscription, stockNotice } = useCart();
+  const { cartOpen, setCartOpen, bag, subscriptions, count, subtotal, b1g3, setQuantity, setSubscriptionQuantity, remove, removeSubscription, stockNotice } = useCart();
   const stock = useStock();
   const stockLines = [
     ...Object.entries(bag).map(([sku, quantity]) => ({ sku, quantity, label: stockLabel(sku) })),
@@ -206,6 +208,7 @@ export function CartSheet() {
           </SheetClose>
         </header>
         <SheetDescription className="sr-only">Review items, then check out. Shipping and partner codes are applied at checkout.</SheetDescription>
+        <B1g3Progress eligibleVialCount={b1g3.eligibleVialCount} empty={empty} />
         <ShippingGoal subtotal={subtotal} empty={empty} />
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
           {empty ? (
@@ -217,16 +220,7 @@ export function CartSheet() {
                 if (!match) return null;
                 const { product, option } = match;
                 const unit = stock.priceOf(sku, option.price) ?? 0;
-                const single = product.options.find((item) => item.size === option.size && vialCount(item.pack) === 1);
-                const base = single?.sku ?? sku;
-                const basePrice = single ? stock.priceOf(single.sku, single.price) : null;
-                const compareUnit = resolveCompareCents({
-                  price: unit,
-                  compareAtCents: stock.compareAt(sku),
-                  basePrice,
-                  baseCompareAtCents: stock.compareAt(base),
-                  units: vialCount(option.pack),
-                });
+                const lineQuote = b1g3.lines.find((line) => line.sku === sku);
                 return (
                   <li key={sku} className="grid grid-cols-[68px_1fr] gap-x-3.5 border-b border-[#eef2f0] py-4 last:border-b-0">
                     <div className="size-[68px] overflow-hidden rounded-[14px] bg-[#e2f0e8]">
@@ -244,7 +238,7 @@ export function CartSheet() {
                             {option.size} · {option.pack}
                           </p>
                         </div>
-                        <LinePrice price={unit * quantity} compareCents={compareUnit == null ? null : compareUnit * quantity} />
+                        <LinePrice price={lineQuote?.paidTotal ?? unit * quantity} listPrice={unit * quantity} freeVials={lineQuote?.freeVials ?? 0} vials={lineQuote?.vials ?? quantity} />
                       </div>
                       {stock.ready && stock.outOfStock(sku) ? <p className="mt-1 text-sm font-semibold text-[#8a3b32]">Out of stock. Remove it to check out.</p> : null}
                       <div className="mt-3 flex items-center justify-between">
@@ -267,6 +261,7 @@ export function CartSheet() {
                 const match = getOption(line.sku);
                 if (!match) return null;
                 const price = subscribeUnitPrice(stock.priceOf(line.sku, match.option.price) ?? 0);
+                const lineQuote = b1g3.lines.find((item) => item.sku === line.sku);
                 return (
                   <li key={`${line.sku}-${line.cadence}`} className="grid grid-cols-[68px_1fr] gap-x-3.5 border-b border-[#eef2f0] py-4 last:border-b-0">
                     <div className="size-[68px] overflow-hidden rounded-[14px] bg-[#e2f0e8]">
@@ -281,7 +276,7 @@ export function CartSheet() {
                           </p>
                           <p className="mt-1 text-[13px] font-medium text-[#087a43]">{cadenceLabel(line.cadence)} · Save 10%</p>
                         </div>
-                        <LinePrice price={price * line.quantity} compareCents={null} />
+                        <LinePrice price={lineQuote?.paidTotal ?? price * line.quantity} listPrice={price * line.quantity} freeVials={lineQuote?.freeVials ?? 0} vials={lineQuote?.vials ?? line.quantity} />
                       </div>
                       <div className="mt-3 flex items-center justify-between">
                         <QuantityStepper
@@ -309,6 +304,7 @@ export function CartSheet() {
           ) : null}
         </div>
         <div className="shrink-0 border-t border-[#eef2f0] bg-[#ffffff] px-5 pt-3.5 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-6px_18px_rgba(15,23,20,0.03)]">
+          {!empty ? <B1g3DiscountRow freeVialCount={b1g3.freeVialCount} discount={b1g3.discount} /> : null}
           <p className="flex items-baseline justify-between">
             <span className="text-[15px] font-medium text-[#2b3832]">{empty ? "Your cart is empty." : "Subtotal"}</span>
             {!empty && <span className="text-[17px] font-bold tracking-[-0.01em] tabular-nums">{checkoutTotal}</span>}
@@ -324,7 +320,7 @@ export function CartSheet() {
               onClick={() => setCartOpen(false)}
               className="mt-3.5 flex h-[54px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#087a43] text-[17px] font-semibold tracking-[-0.01em] text-white shadow-[0_6px_16px_rgba(8,122,67,0.22)] hover:bg-[#076537]"
             >
-              Checkout · {checkoutTotal}
+              Checkout
               <ArrowIcon />
             </Link>
           )}

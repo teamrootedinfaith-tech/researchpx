@@ -16,7 +16,7 @@ const faqs: { q: string; a: ReactNode }[] = [
     q: "Does my 10% code work on top of store sales?",
     a: (
       <>
-        <b className="text-[#0d1f17]">Yes.</b> Buyers get an extra 10% off their entire order <b className="text-[#0d1f17]">on top of whatever storewide sale is already running</b> — including our current 50% OFF sale.
+        <b className="text-[#0d1f17]">Yes.</b> Buyers get an extra 10% off their entire order <b className="text-[#0d1f17]">on top of whatever storewide sale is already running</b> — including Buy 1, Get 3 Free.
       </>
     ),
   },
@@ -110,7 +110,7 @@ export default function PartnersPage() {
             <article className="rounded-[22px] border-[1.5px] border-[#087a43] bg-[#087a43] px-[30px] pt-8 pb-[30px] text-white shadow-[0_20px_44px_rgba(8,122,67,.24)] max-[600px]:rounded-[18px] max-[600px]:px-[22px] max-[600px]:py-6">
               <p className="font-heading text-[46px] leading-none font-black tracking-[-0.035em] text-white max-[600px]:text-[38px]">Extra 10% Off</p>
               <h3 className="mt-3.5 font-heading text-[22px] font-extrabold tracking-[-0.01em] max-[600px]:mt-2.5 max-[600px]:text-[20px]">For your audience</h3>
-              <p className="mt-2.5 text-[16.5px] leading-[1.55] text-[#eaf7ef] max-[600px]:text-[15.5px]">On their <b className="text-white">entire order</b>, stacked <b className="text-white">on top of any storewide sale</b> — including our current 50% OFF sale.</p>
+              <p className="mt-2.5 text-[16.5px] leading-[1.55] text-[#eaf7ef] max-[600px]:text-[15.5px]">On their <b className="text-white">entire order</b>, stacked <b className="text-white">on top of any storewide sale</b> — including Buy 1, Get 3 Free.</p>
               <div className="mt-[18px] flex flex-nowrap items-center gap-2 font-heading text-[13px] font-extrabold tracking-[0.04em] uppercase">
                 <span className="rounded-[9px] border border-white/35 bg-white/[0.16] px-[11px] py-[7px] whitespace-nowrap">Store sale</span>
                 <i className="text-[17px] not-italic">+</i>

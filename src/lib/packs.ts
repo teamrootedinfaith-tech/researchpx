@@ -86,6 +86,16 @@ export function resolveOption(sku: string) {
     const option = sellableOptions(product).find((item) => item.sku === sku);
     if (option) return { product, option };
   }
+  const packed = /^(.*)__x(\d+)$/.exec(sku);
+  if (!packed) return undefined;
+  const count = Number(packed[2]);
+  if (!Number.isFinite(count) || count < 2) return undefined;
+  for (const product of catalog) {
+    const single = product.options.find((item) => item.sku === packed[1] && vialCount(item.pack) === 1);
+    if (!single) continue;
+    const match = sellableOptions(product).find((item) => item.size === single.size && vialCount(item.pack) === count);
+    if (match) return { product, option: { ...match, sku } };
+  }
   return undefined;
 }
 

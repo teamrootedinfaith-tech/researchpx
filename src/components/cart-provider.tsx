@@ -1,6 +1,7 @@
 "use client";
 
 import { getOption } from "@/lib/catalog";
+import { applyB1g3 } from "@/lib/quote";
 import { canSubscribe, isCadence, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { trackAddToCart } from "@/lib/tiktok";
 import { trackXAddToCart } from "@/lib/x-events";
@@ -115,6 +116,7 @@ type CartContextValue = {
   subscriptions: SubscriptionLine[];
   count: number;
   subtotal: number;
+  b1g3: ReturnType<typeof applyB1g3>;
   eligible: boolean;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
@@ -297,17 +299,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const count = Object.values(bag).reduce((total, quantity) => total + quantity, 0) + subs.reduce((total, line) => total + line.quantity, 0);
-  const subtotal = subtotalFromBag(bag, stock.priceOf) + subs.reduce((total, line) => {
-    const code = getOption(line.sku)?.option.price ?? null;
-    const price = stock.priceOf(line.sku, code);
-    return total + (price == null ? 0 : subscribeUnitPrice(price) * line.quantity);
-  }, 0);
+  const pricedLines = [
+    ...Object.entries(bag).map(([sku, quantity]) => {
+      const match = getOption(sku);
+      const price = stock.priceOf(sku, match?.option.price ?? null);
+      return { sku, quantity, listPrice: price ?? 0 };
+    }),
+    ...subs.map((line) => {
+      const code = getOption(line.sku)?.option.price ?? null;
+      const price = stock.priceOf(line.sku, code);
+      return { sku: line.sku, quantity: line.quantity, listPrice: price == null ? 0 : subscribeUnitPrice(price) };
+    }),
+  ];
+  const b1g3 = applyB1g3(pricedLines);
+  const subtotal = b1g3.paidMerchandise;
   const value = useMemo<CartContextValue>(
     () => ({
       bag,
       subscriptions: subs,
       count,
       subtotal,
+      b1g3,
       eligible,
       cartOpen,
       setCartOpen,
@@ -324,18 +336,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       resetEligibility,
       stockNotice,
     }),
-    [bag, cartOpen, clear, confirmEligibility, count, eligible, gateOpen, remove, removeSubscription, requestAdd, requestSubscribe, resetEligibility, setQuantity, setSubscriptionQuantity, stockNotice, subs, subtotal],
+    [b1g3, bag, cartOpen, clear, confirmEligibility, count, eligible, gateOpen, remove, removeSubscription, requestAdd, requestSubscribe, resetEligibility, setQuantity, setSubscriptionQuantity, stockNotice, subs, subtotal],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-function subtotalFromBag(bag: Bag, priceOf: (sku: string, codePrice: number | null) => number | null) {
-  return Object.entries(bag).reduce((total, [sku, quantity]) => {
-    const match = getOption(sku);
-    const price = priceOf(sku, match?.option.price ?? null);
-    return total + (price == null ? 0 : price * quantity);
-  }, 0);
 }
 
 export function useCart() {

@@ -11,15 +11,14 @@ import type { CoaPeek } from "@/lib/coa-public";
 import { BottleImage } from "@/components/bottle-image";
 import { materialForm, moneyExact, vialCount } from "@/lib/catalog";
 import { baseSku, sellableOptions } from "@/lib/packs";
-import { cadenceLabel, canSubscribe, subscribeDiscount, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
+import { cadenceLabel, canSubscribe, subscribeUnitPrice, type Cadence } from "@/lib/subscribe";
 import { locationSearch, locationSearchServer, replaceSearch, subscribeToLocation } from "@/lib/browser-location";
 import { trackViewContent } from "@/lib/tiktok";
 import { trackXContentView } from "@/lib/x-events";
 import { stockLabel } from "@/lib/stock-label";
 import { CoaPreview } from "@/components/coa-preview";
 import { ComparePrice } from "@/components/compare-price";
-import { VialArt, hasStudioVial, salePercentFor, vialPhoto } from "@/components/vial-art";
-import { resolveCompareCents } from "@/lib/compare-at";
+import { VialArt, hasStudioVial, vialPhoto } from "@/components/vial-art";
 import { isStocked, stockedPurity } from "@/lib/stocked";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -32,23 +31,18 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
   const requested = new URLSearchParams(search).get("sku");
   const options = sellableOptions(product);
   const requestedOption = options.find((item) => item.sku === requested);
-  const packChoices = options.filter((item) => {
-    const vials = vialCount(item.pack);
-    return item.price != null && vials >= 1 && vials <= 3;
-  });
+  const singles = options.filter((item) => item.price != null && vialCount(item.pack) === 1);
   const option =
-    packChoices.find((item) => item.sku === requested) ??
-    packChoices.find((item) => item.size === requestedOption?.size && vialCount(item.pack) === 1) ??
-    packChoices[0] ??
+    singles.find((item) => item.sku === requested) ??
+    singles.find((item) => item.size === requestedOption?.size) ??
+    singles[0] ??
     options[0];
   const sizes = [...new Set(options.map((item) => item.size))];
-  const tiers = options.filter((item) => item.size === option.size && item.price != null);
   const [subscribe, setSubscribe] = useState(false);
   const [coaOpen, setCoaOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const [cadence] = useState<Cadence>("month");
   const galleryRef = useRef<HTMLDivElement>(null);
-  const count = vialCount(option.pack);
   const peek = coaBySku[option.sku] ?? coaBySku[baseSku(option.sku)] ?? null;
   const comingSoon = option.image.endsWith("/image-coming-soon.webp");
   const related = catalog.filter((item) => {
@@ -57,10 +51,6 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
     return sku ? !stock.outOfStock(sku) : false;
   }).slice(0, 4);
   const diluent = product.group === "Supplies" ? undefined : catalog.find((item) => item.slug === "px-h20");
-  const countTiers = tiers.filter((item) => {
-    const vials = vialCount(item.pack);
-    return vials >= 1 && vials <= 3;
-  });
   function choose(nextSku: string) {
     replaceSearch((params) => {
       params.set("sku", nextSku);
@@ -86,30 +76,9 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
         src: hiRes[item.sku] ?? item.image,
         alt: `${product.name}, ${item.size}, ${item.pack}`,
       }));
-  const compareDemo = process.env.NODE_ENV !== "production" && new URLSearchParams(search).get("compareDemo") === "1";
-  function shownCompare(sku: string, price: number | null) {
-    const saved = stock.compareAt(sku);
-    if (saved != null) return saved;
-    if (compareDemo && price != null) return Math.round((price * 100) / 0.75);
-    return null;
-  }
-
   const selling = listed(option.sku, option.price);
-  const base = baseSku(option.sku);
-  const baseOption = options.find((item) => item.sku === base) ?? sizeSingle;
-  const basePrice = listed(baseOption.sku, baseOption.price);
-  const chargedCompare = selling == null ? null : resolveCompareCents({
-    price: selling,
-    compareAtCents: stock.compareAt(option.sku),
-    basePrice,
-    baseCompareAtCents: stock.compareAt(sizeSingle.sku),
-    units: vialCount(option.pack),
-  });
   const subscribed = selling != null && subscribe && canSubscribe(option.sku);
   const displayPrice = selling == null ? null : subscribed ? subscribeUnitPrice(selling) : selling;
-  const compareCents = shownCompare(option.sku, selling);
-  const compareDollars = compareCents != null ? compareCents / 100 : null;
-  const saveDollars = displayPrice != null && compareDollars != null && compareDollars > displayPrice + 0.009 ? compareDollars - displayPrice : null;
 
   return (
     <article className="pdp-page bg-white pb-8 text-[#0e1712] md:pb-16">
@@ -138,7 +107,6 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                   src={vialPhoto(product.slug, sizeSingle.image)}
                   alt={product.slug === "px-h20" ? `${product.name} laboratory diluent. Ships from the USA.` : `${product.name} research vial. Ships from the USA.`}
                   purity={product.slug === "px-h20" ? null : (stockedPurity[product.slug] ?? peek?.purity ?? null)}
-                  percent={salePercentFor(selling, chargedCompare)}
                   priority
                 />
               </div>
@@ -186,7 +154,7 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
             {displayPrice == null ? (
               <span className="text-4xl font-black text-[#087a43]">Price to be confirmed</span>
             ) : (
-              <ComparePrice price={displayPrice} compareCents={displayPrice === selling ? chargedCompare : (salePercentFor(selling, chargedCompare) ? Math.round((displayPrice * 100) / (1 - (salePercentFor(selling, chargedCompare) ?? 0) / 100)) : null)} className="text-[32px] lg:text-4xl" />
+              <ComparePrice price={displayPrice} compareCents={null} className="text-[32px] lg:text-4xl" />
             )}
           </p>
 
@@ -213,36 +181,6 @@ export function ProductView({ product, coaBySku = {} }: { product: Product; coaB
                   </button>
                 );
               })}
-              </div>
-            </div>
-          )}
-
-          {countTiers.length > 0 && (
-            <div className="mt-4">
-              <p className="font-mono text-[11px] font-bold tracking-[0.12em] text-[#55585a] uppercase">Stock up &amp; save</p>
-              <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Number of vials">
-                {countTiers.map((item) => {
-                  const vials = vialCount(item.pack);
-                  const packTotal = listed(item.sku, item.price);
-                  const singleTotal = sizeSingle.price == null ? null : (listed(sizeSingle.sku, sizeSingle.price) ?? 0) * vials;
-                  const saved = packTotal != null && singleTotal != null ? singleTotal - packTotal : 0;
-                  const current = item.sku === option.sku;
-                  const per = packTotal == null ? null : packTotal / vials;
-                  return (
-                    <button
-                      key={item.sku}
-                      type="button"
-                      aria-pressed={current}
-                      onClick={() => choose(item.sku)}
-                      className={`flex min-h-20 flex-col items-center justify-center rounded-[14px] border bg-[#fafaf8] px-1 py-2 text-center ${current ? "border-2 border-[#087a43] bg-[#2bf28a]/16" : "border-[#c9c9c3]"}`}
-                    >
-                      <b className="text-[13px] font-bold">{item.pack}</b>
-                      <strong className={`text-[22px] leading-none font-black ${current ? "text-[#087a43]" : ""}`}>{packTotal == null ? "—" : moneyExact(packTotal)}</strong>
-                      <small className="text-[11.5px] leading-tight text-[#55585a]">{per == null ? "" : `${moneyExact(per)} / vial`}</small>
-                      {saved > 0.009 ? <em className="text-[11px] font-bold text-[#087a43] not-italic">Save {moneyExact(saved)}</em> : null}
-                    </button>
-                  );
-                })}
               </div>
             </div>
           )}
