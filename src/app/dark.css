@@ -219,7 +219,4 @@ footer.text-white .text-\[\#2bf28a\] { color: #2bf28a !important; }
 footer.text-white .text-muted-foreground { color: #a3a8a5 !important; }
 .store .bg-\[\#e7f3ea\] .text-\[\#184a3c\],
 .store .bg-\[\#e7f3ea\] .text-\[\#087a43\] { color: #0d0d0d !important; }
-.store .age-gate .text-\[\#c5d0cb\] { color: #c5d0cb !important; }
-.store .age-gate .text-\[\#9aaba4\] { color: #9aaba4 !important; }
-.store .age-gate .text-\[\#d5dfdb\] { color: #d5dfdb !important; }
-.store .age-gate .text-white { color: #fff !important; }
+.store .age-gate { color: #0e1712; }
